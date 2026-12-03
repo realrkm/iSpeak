@@ -1,0 +1,40 @@
+# Python / Backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Node / Next.js Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+npm-debug.log*
+
+# Offline AI Model Binaries (provisioned locally via setup_models.py or Model Manager UI)
+models/*.gguf
+models/*.onnx
+models/*.bin
+models/*.tflite
+models/*.litertlm
+models/*.part
+models/*.exe
+models/*.dll
+
+# Local SQLite Database, Voice Clips & Backups
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/clips/*
+!data/clips/.gitkeep
+data/backups/*
+!data/backups/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

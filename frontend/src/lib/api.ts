@@ -1,0 +1,167 @@
+import type {
+  CefrLevel,
+  FSRSCard,
+  LanguageCode,
+  LanguageMeta,
+  ModelsPayload,
+  Profile,
+  PronunciationReport,
+  TutorTurnResponse,
+  Unit,
+} from "./types";
+
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API ${res.status}: ${text}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => req<{ status: string; offline_only: boolean; models: ModelsPayload }>("/api/health"),
+  listProfiles: () => req<Profile[]>("/api/profiles"),
+  createProfile: (display_name: string, avatar_color: string, daily_xp_goal = 100) =>
+    req<Profile>("/api/profiles", {
+      method: "POST",
+      body: JSON.stringify({ display_name, avatar_color, daily_xp_goal }),
+    }),
+  updateLanguageState: (
+    profileId: string,
+    lang: LanguageCode,
+    payload: { dialect_variant?: string; selected_cefr_level?: CefrLevel; scaffolding_mode?: string }
+  ) =>
+    req<Profile>(`/api/profiles/${profileId}/languages/${lang}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  getOverview: (profileId: string, lang: LanguageCode) =>
+    req<{ languages: Record<LanguageCode, LanguageMeta>; mastery_map: Record<string, unknown> }>(
+      `/api/curriculum/overview?profile_id=${encodeURIComponent(profileId)}&language_code=${lang}`
+    ),
+  getUnits: (profileId: string, lang: LanguageCode, level: CefrLevel, dialect: string) =>
+    req<{ language: LanguageMeta; units: Unit[] }>(
+      `/api/curriculum/${lang}?profile_id=${encodeURIComponent(profileId)}&cefr_level=${level}&dialect_variant=${encodeURIComponent(dialect)}`
+    ),
+  completeLesson: (payload: {
+    profile_id: string;
+    lesson_id: string;
+    overall_score: number;
+    pronunciation_score: number;
+    duration_seconds: number;
+    summary?: Record<string, unknown>;
+    weak_cards?: { target: string; phonetic: string; english: string; notes: string }[];
+  }) =>
+    req<{ completion: Record<string, unknown>; profile: Profile }>("/api/lessons/complete", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  evaluateSpeech: (payload: {
+    language_code: LanguageCode;
+    expected_text: string;
+    spoken_text: string;
+    audio_wav_base64?: string | null;
+    expected_contour?: number[];
+    save_clip?: boolean;
+  }) =>
+    req<PronunciationReport>("/api/speech/evaluate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  tutorTurn: (payload: {
+    profile_id: string;
+    session_id?: string | null;
+    lesson_id?: string | null;
+    language_code: LanguageCode;
+    dialect_variant: string;
+    cefr_level: CefrLevel;
+    scenario: Record<string, unknown>;
+    history: Record<string, unknown>[];
+    user_text: string;
+    expected_hint?: string | null;
+    audio_wav_base64?: string | null;
+    coach_mode: "flow" | "strict";
+    save_clip?: boolean;
+  }) =>
+    req<TutorTurnResponse>("/api/tutor/turn", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  tts: (text: string, language_code: string, speed = 1.0) =>
+    req<{ engine: string; bcp47: string; speed: number; audio_base64: string | null; mime_type: string | null }>(
+      "/api/speech/tts",
+      {
+        method: "POST",
+        body: JSON.stringify({ text, language_code, speed }),
+      }
+    ),
+  getLedger: (profileId: string, lang?: LanguageCode) =>
+    req<{
+      completions: Array<{
+        id: string;
+        lesson_id: string;
+        unit_id: string;
+        language_code: LanguageCode;
+        cefr_level: CefrLevel;
+        stage_type: string;
+        mastery_crowns: number;
+        overall_score: number;
+        pronunciation_score: number;
+        xp_earned: number;
+        completed_at: string;
+      }>;
+      conversations: Array<{
+        id: string;
+        language_code: LanguageCode;
+        cefr_level: CefrLevel;
+        scenario_title: string;
+        avg_pronunciation_score: number;
+        started_at: string;
+        turns: Array<{
+          id: string;
+          speaker: string;
+          target_text: string;
+          phonetic_ruby: string;
+          english_translation: string;
+          pronunciation_score: number | null;
+          audio_clip_path: string | null;
+        }>;
+      }>;
+      clips_storage: { clip_count: number; total_mb: number };
+    }>(`/api/ledger/${encodeURIComponent(profileId)}${lang ? `?language_code=${lang}` : ""}`),
+  clearClips: () => req<{ removed_clips: number }>("/api/clips", { method: "DELETE" }),
+  getFsrsDue: (profileId: string, lang?: LanguageCode) =>
+    req<FSRSCard[]>(`/api/fsrs/${encodeURIComponent(profileId)}${lang ? `?language_code=${lang}` : ""}`),
+  reviewFsrsCard: (cardId: string, rating: number) =>
+    req<{ card_id: string; interval_days: number; due_at: string }>(`/api/fsrs/${cardId}/review`, {
+      method: "POST",
+      body: JSON.stringify({ rating }),
+    }),
+  getPlacement: (lang: LanguageCode) =>
+    req<{
+      language_code: LanguageCode;
+      questions: { id: string; level: CefrLevel; prompt: string; target_sample: string; options: string[] }[];
+    }>(`/api/placement/${lang}`),
+  submitPlacement: (profileId: string, lang: LanguageCode, answers: number[]) =>
+    req<{
+      result: { recommended_level: CefrLevel; correct_count: number; total_questions: number; exam_badge: string };
+      profile: Profile;
+    }>("/api/placement/submit", {
+      method: "POST",
+      body: JSON.stringify({ profile_id: profileId, language_code: lang, answers }),
+    }),
+  getModels: () => req<ModelsPayload>("/api/models"),
+  downloadModel: (modelId: string) =>
+    req<{ model_id: string; status: string }>(`/api/models/${modelId}/download`, { method: "POST" }),
+  clipUrl: (clipName: string) => `${API_BASE}/api/clips/${encodeURIComponent(clipName)}`,
+  backupUrl: () => `${API_BASE}/api/backup/export`,
+};
