@@ -47,14 +47,25 @@ def test_all_18_language_level_tracks_have_4_stages():
             }, f"Incomplete stages in {lang} {level}: {stages}"
 
 
+def test_numbers_and_letters_foundation_units_and_quizzes():
+    for lang in SUPPORTED_LANGUAGES:
+        a1_units = get_units_for_language(lang, "A1")
+        assert len(a1_units) >= 2
+        u0 = a1_units[0]
+        assert u0["id"] == f"{lang}-a1-u0"
+        l1 = u0["lessons"][0]
+        assert len(l1["items"]) >= 4
+        assert len(l1.get("quizzes", [])) >= 3
+
+
 def test_dialect_and_script_variant_switching():
-    zh_hans = get_units_for_language("zh", "A1", "zh-Hans")[0]["lessons"][0]["items"][0]["target"]
-    zh_hant = get_units_for_language("zh", "A1", "zh-Hant")[0]["lessons"][0]["items"][0]["target"]
+    zh_hans = get_units_for_language("zh", "A1", "zh-Hans")[1]["lessons"][0]["items"][0]["target"]
+    zh_hant = get_units_for_language("zh", "A1", "zh-Hant")[1]["lessons"][0]["items"][0]["target"]
     assert "请问" in zh_hans
     assert "請問" in zh_hant
 
-    es_latam = get_units_for_language("es", "A1", "es-419")[0]["lessons"][0]["items"][0]["target"]
-    es_spain = get_units_for_language("es", "A1", "es-ES")[0]["lessons"][0]["items"][0]["target"]
+    es_latam = get_units_for_language("es", "A1", "es-419")[1]["lessons"][0]["items"][0]["target"]
+    es_spain = get_units_for_language("es", "A1", "es-ES")[1]["lessons"][0]["items"][0]["target"]
     assert es_latam != es_spain
 
 
@@ -120,8 +131,9 @@ def test_api_end_to_end_profile_lesson_tutor_and_backup(tmp_path: Path):
     assert comp.json()["completion"]["mastery_crowns"] == 3
 
     units = client.get(f"/api/curriculum/es?profile_id={pid}&cefr_level=A1").json()["units"]
-    assert units[0]["lessons"][0]["completed"] is True
-    assert units[0]["lessons"][0]["mastery_crowns"] == 3
+    u1 = next(u for u in units if u["id"] == "es-a1-u1")
+    assert u1["lessons"][0]["completed"] is True
+    assert u1["lessons"][0]["mastery_crowns"] == 3
 
     # Test Live Tutor turn with real WAV audio clip
     wav_b64 = base64.b64encode(_make_tone_wav()).decode("ascii")

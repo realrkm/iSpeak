@@ -25,6 +25,8 @@ import type {
   PronunciationReport,
   Unit,
 } from "@/lib/types";
+import { FlashcardDeck3D } from "./FlashcardDeck3D";
+import { LessonQuiz } from "./LessonQuiz";
 import { PitchCanvas } from "./PitchCanvas";
 import { VoiceOrb } from "./VoiceOrb";
 
@@ -68,6 +70,8 @@ export function LessonPlayer({
   const [audioFirst, setAudioFirst] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [activeToken, setActiveToken] = useState<GlossToken | null>(null);
+  const [vocabMode, setVocabMode] = useState<"flashcards" | "quiz" | "sheet">("flashcards");
+  const [quizScore, setQuizScore] = useState<number | null>(null);
 
   // Voice & Coaching state
   const [orbState, setOrbState] = useState<"idle" | "listening" | "thinking" | "speaking">("idle");
@@ -397,96 +401,151 @@ export function LessonPlayer({
         </div>
       </div>
 
-      {/* STAGE 1: VOCAB & GRAMMAR BUILDER */}
+      {/* STAGE 1: VOCAB & GRAMMAR BUILDER (3D FLASHCARDS + QUIZ + STUDY SHEET) */}
       {lesson.stage_type === "vocab_builder" && (
         <div className="space-y-4">
           {lesson.grammar_note && (
             <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-4 text-sm text-indigo-100">
               <div className="mb-1 text-xs font-semibold tracking-wider text-indigo-300 uppercase">
-                Grammar & Register Spotlight
+                Grammar, Sound & Register Spotlight
               </div>
               {lesson.grammar_note}
             </div>
           )}
 
-          {currentItems.map((item, idx) => {
-            const key = `v-${idx}`;
-            const hiddenByAudio = audioFirst && !revealedIds[key];
-            return (
-              <div
-                key={key}
-                className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 shadow-xl"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1">
-                    {hiddenByAudio ? (
+          {/* Mode Switcher: 3D Flashcards | Interactive Quiz | Study Sheet */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-2xl border border-slate-800 bg-slate-900/80 p-1">
+              {(
+                [
+                  { id: "flashcards", label: "1. 3D Flashcards" },
+                  { id: "quiz", label: quizScore !== null ? `2. Quiz (${quizScore}%)` : "2. Interactive Quiz" },
+                  { id: "sheet", label: "3. Full Study Sheet" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setVocabMode(tab.id)}
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                    vocabMode === tab.id ? "text-white shadow" : "text-slate-400 hover:text-slate-200"
+                  }`}
+                  style={vocabMode === tab.id ? { backgroundColor: accentHex } : undefined}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {quizScore !== null && (
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                Quiz Score Logged: {quizScore}%
+              </span>
+            )}
+          </div>
+
+          {vocabMode === "flashcards" && (
+            <FlashcardDeck3D
+              items={currentItems}
+              accentHex={accentHex}
+              showPhonetics={showPhonetics}
+              onPlayAudio={(text, speed) => playPhrase(text, speed)}
+              onSelectToken={(tok) => setActiveToken(tok)}
+              onStartQuiz={() => setVocabMode("quiz")}
+            />
+          )}
+
+          {vocabMode === "quiz" && (
+            <LessonQuiz
+              items={currentItems}
+              customQuizzes={lesson.quizzes}
+              accentHex={accentHex}
+              onPlayAudio={(text, speed) => playPhrase(text, speed)}
+              onQuizComplete={(pct) => {
+                setQuizScore(pct);
+                setScores((prev) => [...prev, pct]);
+              }}
+            />
+          )}
+
+          {vocabMode === "sheet" &&
+            currentItems.map((item, idx) => {
+              const key = `v-${idx}`;
+              const hiddenByAudio = audioFirst && !revealedIds[key];
+              return (
+                <div
+                  key={key}
+                  className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 shadow-xl"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2 flex-1">
+                      {hiddenByAudio ? (
+                        <button
+                          type="button"
+                          onClick={() => setRevealedIds((p) => ({ ...p, [key]: true }))}
+                          className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 hover:border-slate-500 hover:text-white"
+                        >
+                          Listen first, then click to reveal Target Script & English
+                        </button>
+                      ) : (
+                        <>
+                          <div className="text-2xl font-bold leading-relaxed tracking-wide text-white">
+                            {item.target}
+                          </div>
+                          {showPhonetics && (
+                            <div className="text-sm font-medium text-indigo-300">{item.phonetic}</div>
+                          )}
+                          {showEnglish ? (
+                            <div className="text-sm text-slate-300">{item.english}</div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setShowEnglish(true)}
+                              className="text-xs text-slate-500 underline hover:text-slate-300"
+                            >
+                              Tap to reveal English translation
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setRevealedIds((p) => ({ ...p, [key]: true }))}
-                        className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 hover:border-slate-500 hover:text-white"
+                        onClick={() => playPhrase(item.target, 1.0)}
+                        className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
                       >
-                        Listen first, then click to reveal Target Script & English
+                        <Volume2 className="h-4 w-4" /> 1.0x
                       </button>
-                    ) : (
-                      <>
-                        <div className="text-2xl font-bold leading-relaxed tracking-wide text-white">
-                          {item.target}
-                        </div>
-                        {showPhonetics && (
-                          <div className="text-sm font-medium text-indigo-300">{item.phonetic}</div>
-                        )}
-                        {showEnglish ? (
-                          <div className="text-sm text-slate-300">{item.english}</div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setShowEnglish(true)}
-                            className="text-xs text-slate-500 underline hover:text-slate-300"
-                          >
-                            Tap to reveal English translation
-                          </button>
-                        )}
-                      </>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => playPhrase(item.target, 0.7)}
+                        className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700"
+                      >
+                        <Gauge className="h-4 w-4" /> 0.7x Slow
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => playPhrase(item.target, 1.0)}
-                      className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-                    >
-                      <Volume2 className="h-4 w-4" /> 1.0x
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => playPhrase(item.target, 0.7)}
-                      className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700"
-                    >
-                      <Gauge className="h-4 w-4" /> 0.7x Slow
-                    </button>
-                  </div>
+                  {/* Clickable Word-Tap Gloss Popovers */}
+                  {item.tokens && item.tokens.length > 0 && !hiddenByAudio && (
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
+                      {item.tokens.map((tok, ti) => (
+                        <button
+                          key={ti}
+                          type="button"
+                          onClick={() => setActiveToken(tok)}
+                          className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400"
+                        >
+                          <span className="font-semibold text-white">{tok.text}</span>
+                          <span className="ml-1.5 text-slate-400">({tok.pos})</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                {/* Clickable Word-Tap Gloss Popovers */}
-                {item.tokens && item.tokens.length > 0 && !hiddenByAudio && (
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
-                    {item.tokens.map((tok, ti) => (
-                      <button
-                        key={ti}
-                        type="button"
-                        onClick={() => setActiveToken(tok)}
-                        className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400"
-                      >
-                        <span className="font-semibold text-white">{tok.text}</span>
-                        <span className="ml-1.5 text-slate-400">({tok.pos})</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
 
           {activeToken && (
             <div className="flex items-center justify-between rounded-2xl border border-emerald-500/40 bg-emerald-950/40 p-4 text-sm">

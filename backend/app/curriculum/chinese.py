@@ -2,13 +2,180 @@
 from __future__ import annotations
 
 CHINESE_UNITS = [
+    # ===================== A1 UNIT 0: PINYIN & NUMBERS =====================
+    {
+        "id": "zh-a1-u0",
+        "language_code": "zh",
+        "cefr_level": "A1",
+        "exam_badge": "HSK 1–2",
+        "order": 1,
+        "title": "Pinyin Sound System & Mandarin Numbers 0–100",
+        "description": "Master Pinyin initials, finals, tricky 'j/q/x' & 'zh/ch/sh' sounds, and pronounce numbers 0–100 with crisp tones.",
+        "domain": "Foundations: Pinyin & Numbers",
+        "lessons": [
+            {
+                "id": "zh-a1-u0-l1",
+                "stage_type": "vocab_builder",
+                "title": "Pinyin Letters & Numbers 0–100",
+                "subtitle": "3D Flashcards & Quiz for Pinyin pronunciation and Mandarin numbers",
+                "xp_reward": 35,
+                "grammar_note": "In Pinyin, 'q' sounds like a crisp 'ch' with tongue flat, 'x' like a light 'sh' smiling, and 'zh/ch/sh' curl the tongue tip back. In phone/room numbers, '1' is spoken as 'yāo (幺)' so it never gets confused with '7 (qī)'!",
+                "items": [
+                    {
+                        "target": "a · o · e · i · u · ü (六大单韵母)",
+                        "variant_alt": "a · o · e · i · u · ü (六大單韻母)",
+                        "phonetic": "ā · ō · ē · ī · ū · ǖ (6 core Pinyin vowels)",
+                        "english": "The 6 core Mandarin Pinyin vowels (including rounded 'ü')",
+                        "tokens": [
+                            {"text": "e (ē)", "phonetic": "uh/er hybrid", "meaning": "Relaxed back-throat vowel", "pos": "final"},
+                            {"text": "ü (ǖ)", "phonetic": "say 'ee' with rounded 'oo' lips", "meaning": "Used in 女 (nǚ, woman) & 绿 (lǜ)", "pos": "final"},
+                        ],
+                    },
+                    {
+                        "target": "j · q · x (舌面音) vs. zh · ch · sh · r (卷舌音)",
+                        "variant_alt": "j · q · x (舌面音) vs. zh · ch · sh · r (捲舌音)",
+                        "phonetic": "jī · qī · xī (flat tongue) vs. zhī · chī · shī · rī (curled)",
+                        "english": "Palatal (j, q, x) vs. Retroflex (zh, ch, sh, r) Pinyin initials",
+                        "tokens": [
+                            {"text": "q (qī)", "phonetic": "aspirated palatal 'ch'", "meaning": "Smile slightly, tongue behind bottom teeth", "pos": "initial"},
+                            {"text": "x (xī)", "phonetic": "light palatal 'sh'", "meaning": "Soft airy 'sh' as in 谢谢 (xièxie)", "pos": "initial"},
+                            {"text": "zh / ch / sh", "phonetic": "tongue curled back", "meaning": "As in 中国 (Zhōngguó)", "pos": "initial"},
+                        ],
+                    },
+                    {
+                        "target": "零 (0) · 一 (1) · 二 (2) · 三 (3) · 四 (4) · 五 (5) · 六 (6) · 七 (7) · 八 (8) · 九 (9) · 十 (10)",
+                        "variant_alt": "零 (0) · 一 (1) · 二 (2) · 三 (3) · 四 (4) · 五 (5) · 六 (6) · 七 (7) · 八 (8) · 九 (9) · 十 (10)",
+                        "phonetic": "líng, yī, èr, sān, sì, wǔ, liù, qī, bā, jiǔ, shí",
+                        "english": "Mandarin numbers 0 through 10 with exact tones",
+                        "tokens": [
+                            {"text": "四 (sì)", "phonetic": "T4 sharp fall", "meaning": "4 (flat 's')", "pos": "number"},
+                            {"text": "七 (qī)", "phonetic": "T1 high flat", "meaning": "7 (palatal 'q')", "pos": "number"},
+                            {"text": "十 (shí)", "phonetic": "T2 rising", "meaning": "10 (curled 'sh')", "pos": "number"},
+                            {"text": "幺 (yāo)", "phonetic": "T1 high flat", "meaning": "Spoken '1' in phone & room numbers", "pos": "number"},
+                        ],
+                    },
+                    {
+                        "target": "二十 (20) · 三十五 (35) · 五十 (50) · 一百 (100)",
+                        "variant_alt": "二十 (20) · 三十五 (35) · 五十 (50) · 一百 (100)",
+                        "phonetic": "èrshí · sānshíwǔ · wǔshí · yìbǎi",
+                        "english": "Tens and hundreds: 20, 35, 50, and 100",
+                        "tokens": [
+                            {"text": "二十", "phonetic": "èrshí (T4+T2)", "meaning": "20", "pos": "number"},
+                            {"text": "三十五", "phonetic": "sānshíwǔ", "meaning": "35", "pos": "number"},
+                            {"text": "一百", "phonetic": "yìbǎi (yī→yì before T3)", "meaning": "100 (tone sandhi on 一)", "pos": "number"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "Why do native Mandarin speakers often say 'yāo (幺)' instead of 'yī (一)' in phone numbers?",
+                        "audio_text": "幺三八，零零七",
+                        "options": [
+                            "To avoid confusing 'yī (1)' with 'qī (7)' over the phone",
+                            "Because 'yī' is only used for dates",
+                            "Because 'yāo' means 10",
+                            "It is only used in Traditional Chinese",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Because yī (1) and qī (7) rhyme in Tone 1, saying yāo (幺) makes phone and room digits crystal clear!",
+                    },
+                    {
+                        "question": "Listen and distinguish '四 (sì)' vs. '十 (shí)':",
+                        "audio_text": "四，十，四十",
+                        "options": [
+                            "4 is Tone 2 rising; 10 is Tone 4 falling",
+                            "4 (sì) is flat 's' + Tone 4 falling; 10 (shí) is curled 'sh' + Tone 2 rising",
+                            "Both are pronounced with Tone 1",
+                            "Both use a curled tongue",
+                        ],
+                        "correct_index": 1,
+                        "explanation": "四 (sì, 4) drops sharply with a flat tongue, while 十 (shí, 10) rises smoothly with a curled retroflex 'sh'.",
+                    },
+                    {
+                        "question": "How do you form the Pinyin vowel 'ü' (as in 女 nǚ)?",
+                        "audio_text": "女，绿",
+                        "options": [
+                            "Say 'ee' with your tongue while rounding your lips tightly into 'oo'",
+                            "Pronounce it identically to English 'uh'",
+                            "Pronounce it like 'ow'",
+                            "Drop the vowel completely",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Start saying 'ee', keep your tongue forward, and round your lips as if whistling 'oo'.",
+                    },
+                ],
+            },
+            {
+                "id": "zh-a1-u0-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Pinyin Initials & Number Tone Lab",
+                "subtitle": "Drill 0–10 tones and tricky Pinyin contrasts with live F0 curves",
+                "xp_reward": 40,
+                "focus_feature": "Pinyin Initials & Cardinal Number Tones",
+                "items": [
+                    {
+                        "target": "一 (yī) · 二 (èr) · 三 (sān) · 四 (sì) · 五 (wǔ)",
+                        "variant_alt": "一 (yī) · 二 (èr) · 三 (sān) · 四 (sì) · 五 (wǔ)",
+                        "phonetic": "yī (T1) · èr (T4) · sān (T1) · sì (T4) · wǔ (T3)",
+                        "english": "1, 2, 3, 4, 5",
+                        "tip": "Hold yī and sān high and steady; slice èr and sì sharply downward; dip low on wǔ.",
+                        "expected_contour": [0.85, 0.85, 0.85, 0.25, 0.84, 0.84, 0.85, 0.22, 0.35, 0.18],
+                    },
+                    {
+                        "target": "六 (liù) · 七 (qī) · 八 (bā) · 九 (jiǔ) · 十 (shí)",
+                        "variant_alt": "六 (liù) · 七 (qī) · 八 (bā) · 九 (jiǔ) · 十 (shí)",
+                        "phonetic": "liù (T4) · qī (T1) · bā (T1) · jiǔ (T3) · shí (T2)",
+                        "english": "6, 7, 8, 9, 10",
+                        "tip": "Keep 'qī' light and high, dip low on 'jiǔ', and finish with a crisp upward rise on 'shí'.",
+                        "expected_contour": [0.85, 0.28, 0.84, 0.84, 0.84, 0.32, 0.2, 0.45, 0.82],
+                    },
+                ],
+            },
+            {
+                "id": "zh-a1-u0-l3",
+                "stage_type": "guided_speaking",
+                "title": "Stating Prices & Phone Digits Aloud",
+                "subtitle": "Combine numbers and tones smoothly at conversational speed",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "请问一共多少钱？您的房间号是多少？",
+                        "prompt_variant_alt": "請問一共多少錢？您的房間號是多少？",
+                        "prompt_phonetic": "qǐngwèn yígòng duōshao qián? nín de fángjiānhào shì duōshao?",
+                        "prompt_english": "Excuse me, how much is it in total? And what is your room number?",
+                        "expected_target": "一共三十八块，我的房间号是八零幺。",
+                        "expected_phonetic": "yígòng sānshíbā kuài, wǒ de fángjiānhào shì bā líng yāo",
+                        "expected_english": "It's 38 yuan in total, and my room number is 801.",
+                    }
+                ],
+            },
+            {
+                "id": "zh-a1-u0-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Shanghai Package & Digits Verification",
+                "subtitle": "Confirm your building, room number, and phone digits with a courier",
+                "xp_reward": 55,
+                "scenario": {
+                    "persona": "Xiao Wang, a friendly express courier calling from your lobby in Shanghai",
+                    "opening_target": "您好，您的快递到了！请问您的楼层、房间号和手机尾号四位是多少？",
+                    "opening_phonetic": "nín hǎo, nín de kuàidì dào le! qǐngwèn nín de lóucéng, fángjiānhào hé shǒujī wěihào sì wèi shì duōshao?",
+                    "opening_english": "Hello, your package has arrived! May I confirm your floor, room number, and last four phone digits?",
+                    "objectives": [
+                        "State your floor and room number with accurate tones",
+                        "Read four phone digits clearly (try using 'yāo' for 1)",
+                        "Thank the courier politely",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A1 / HSK 1-2 =====================
     {
         "id": "zh-a1-u1",
         "language_code": "zh",
         "cefr_level": "A1",
         "exam_badge": "HSK 1–2",
-        "order": 1,
+        "order": 2,
         "title": "Four Tones, Greetings & Tea House Ordering",
         "description": "Lock in Mandarin's 4 tones + neutral tone, polite greetings, and ordering tea or dim sum.",
         "domain": "Daily Life",

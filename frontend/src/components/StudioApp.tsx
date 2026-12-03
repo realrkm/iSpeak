@@ -610,38 +610,67 @@ export function StudioApp() {
                     {dueCards.slice(0, 1).map((card) => {
                       const flipped = flippedCardId === card.id;
                       return (
-                        <div
-                          key={card.id}
-                          className="rounded-3xl border border-slate-700 bg-slate-950/80 p-6 text-center space-y-4"
-                        >
-                          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                            {card.cefr_level} · {card.card_type.replace("_", " ")} ({dueCards.length} due)
-                          </div>
-                          <div className="text-xl font-bold text-white">{card.front_prompt}</div>
-
-                          {!flipped ? (
-                            <button
-                              type="button"
-                              onClick={() => setFlippedCardId(card.id)}
-                              className="rounded-2xl px-6 py-3 text-sm font-semibold text-white"
-                              style={{ backgroundColor: accent.hex }}
+                        <div key={card.id} className="perspective-1200 mx-auto max-w-2xl">
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setFlippedCardId(flipped ? null : card.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === " " || e.key === "Enter") {
+                                e.preventDefault();
+                                setFlippedCardId(flipped ? null : card.id);
+                              }
+                            }}
+                            className={`preserve-3d relative min-h-[280px] w-full cursor-pointer transition-transform duration-500 ease-out ${
+                              flipped ? "rotate-y-180" : ""
+                            }`}
+                          >
+                            {/* 3D Front */}
+                            <div
+                              className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border bg-gradient-to-br from-slate-900 to-slate-950 p-6 text-center shadow-2xl"
+                              style={{ borderColor: `${accent.hex}55` }}
                             >
-                              Reveal Target Script & Audio
-                            </button>
-                          ) : (
-                            <div className="space-y-4 border-t border-slate-800 pt-4">
-                              <div className="text-2xl font-bold text-emerald-300">
-                                {card.target_script}
+                              <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                                {card.cefr_level} · {card.card_type.replace("_", " ")} ({dueCards.length} due)
                               </div>
-                              <div className="text-sm text-indigo-300">{card.phonetic_ruby}</div>
-                              {card.notes && <div className="text-xs text-slate-400">{card.notes}</div>}
-                              <button
-                                type="button"
-                                onClick={() => void speakOffline(card.target_script, dialectVariant, 0.9)}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white"
-                              >
-                                <Volume2 className="h-4 w-4" /> Listen Native
-                              </button>
+                              <div className="my-auto text-2xl font-bold text-white">{card.front_prompt}</div>
+                              <div className="text-xs text-slate-400">Tap 3D Card to Flip &amp; Reveal ↻</div>
+                            </div>
+
+                            {/* 3D Back */}
+                            <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-slate-900 via-[#0b1622] to-slate-950 p-6 text-center shadow-2xl">
+                              <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                                Target Script &amp; Pronunciation
+                              </div>
+                              <div className="my-auto space-y-2">
+                                <div className="text-2xl font-bold text-emerald-300">
+                                  {card.target_script}
+                                </div>
+                                <div className="text-sm text-indigo-300">{card.phonetic_ruby}</div>
+                                {card.notes && <div className="text-xs text-slate-400">{card.notes}</div>}
+                                <div className="flex justify-center gap-2 pt-2">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void speakOffline(card.target_script, dialectVariant, 1.0);
+                                    }}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-white"
+                                  >
+                                    <Volume2 className="h-3.5 w-3.5" /> 1.0x
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void speakOffline(card.target_script, dialectVariant, 0.7);
+                                    }}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-amber-300"
+                                  >
+                                    0.7x Slow
+                                  </button>
+                                </div>
+                              </div>
                               <div className="grid grid-cols-4 gap-2 pt-2">
                                 {[
                                   { r: 1, label: "Again", cls: "bg-rose-500/20 text-rose-300" },
@@ -652,7 +681,8 @@ export function StudioApp() {
                                   <button
                                     key={btn.r}
                                     type="button"
-                                    onClick={async () => {
+                                    onClick={async (e) => {
+                                      e.stopPropagation();
                                       await api.reviewFsrsCard(card.id, btn.r);
                                       setFlippedCardId(null);
                                       if (activeProfile) {
@@ -667,7 +697,7 @@ export function StudioApp() {
                                 ))}
                               </div>
                             </div>
-                          )}
+                          </div>
                         </div>
                       );
                     })}

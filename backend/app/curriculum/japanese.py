@@ -2,13 +2,171 @@
 from __future__ import annotations
 
 JAPANESE_UNITS = [
+    # ===================== A1 UNIT 0: KANA & NUMBERS =====================
+    {
+        "id": "ja-a1-u0",
+        "language_code": "ja",
+        "cefr_level": "A1",
+        "exam_badge": "JLPT N5",
+        "order": 1,
+        "title": "Hiragana, Katakana & Numbers 1–100",
+        "description": "Master Japanese Kana vowels, core consonant rows, and essential numbers 0–100 with accurate mora rhythm.",
+        "domain": "Foundations: Kana & Numbers",
+        "lessons": [
+            {
+                "id": "ja-a1-u0-l1",
+                "stage_type": "vocab_builder",
+                "title": "Core Kana Syllables & Numbers 1–100",
+                "subtitle": "3D Flashcards & Quiz for Hiragana, Katakana, and Japanese numbers",
+                "xp_reward": 35,
+                "grammar_note": "Japanese has 5 crisp vowels (あ a, い i, う u, え e, お o) and every Kana character takes exactly one equal beat (mora). Numbers 4 (よん yon) and 7 (なな nana) are preferred in daily speech.",
+                "items": [
+                    {
+                        "target": "あ・い・う・え・お ／ ア・イ・ウ・エ・オ",
+                        "phonetic": "a · i · u · e · o (5 core Hiragana & Katakana vowels)",
+                        "english": "A, I, U, E, O — The 5 foundational Japanese vowels",
+                        "tokens": [
+                            {"text": "あ / ア", "phonetic": "a (ah)", "meaning": "Hiragana / Katakana 'a'", "pos": "kana"},
+                            {"text": "い / イ", "phonetic": "i (ee)", "meaning": "Hiragana / Katakana 'i'", "pos": "kana"},
+                            {"text": "う / ウ", "phonetic": "u (unrounded oo)", "meaning": "Keep lips relaxed, not puckered", "pos": "kana"},
+                            {"text": "え / エ", "phonetic": "e (eh)", "meaning": "Crisp 'eh'", "pos": "kana"},
+                            {"text": "お / オ", "phonetic": "o (oh)", "meaning": "Short pure 'oh'", "pos": "kana"},
+                        ],
+                    },
+                    {
+                        "target": "し (shi) · つ (tsu) · ふ (fu) · ら り る れ ろ (ra ri ru re ro)",
+                        "phonetic": "shi · tsu · fu (bilabial) · tapped r-row",
+                        "english": "Key Japanese Kana sounds that differ from English",
+                        "tokens": [
+                            {"text": "つ (tsu)", "phonetic": "tsu", "meaning": "Like 'ts' in 'cats'", "pos": "kana"},
+                            {"text": "ふ (fu)", "phonetic": "ɸu", "meaning": "Blow softly between both lips (no teeth)", "pos": "kana"},
+                            {"text": "ら行 (ra-row)", "phonetic": "light tap", "meaning": "Midway between English 'l' and 'd'", "pos": "kana"},
+                        ],
+                    },
+                    {
+                        "target": "一 (いち) · 二 (に) · 三 (さん) · 四 (よん) · 五 (ご) · 六 (ろく) · 七 (なな) · 八 (はち) · 九 (きゅう) · 十 (じゅう)",
+                        "phonetic": "ichi, ni, san, yon, go, roku, nana, hachi, kyū, jū",
+                        "english": "Numbers 1 through 10 in Japanese",
+                        "tokens": [
+                            {"text": "四 (よん)", "phonetic": "yon (HL)", "meaning": "4 (preferred over 'shi')", "pos": "number"},
+                            {"text": "七 (なな)", "phonetic": "nana (HL)", "meaning": "7 (preferred over 'shichi')", "pos": "number"},
+                            {"text": "九 (きゅう)", "phonetic": "kyū (HL)", "meaning": "9 (long vowel ū)", "pos": "number"},
+                            {"text": "十 (じゅう)", "phonetic": "jū (HL)", "meaning": "10 (long vowel ū)", "pos": "number"},
+                        ],
+                    },
+                    {
+                        "target": "二十 (にじゅう) · 五十 (ごじゅう) · 百 (ひゃく) · 三百 (さんびゃく)",
+                        "phonetic": "nijū (20) · gojū (50) · hyaku (100) · sanbyaku (300)",
+                        "english": "Tens and hundreds: 20, 50, 100, and 300",
+                        "tokens": [
+                            {"text": "二十", "phonetic": "にじゅう · nijū", "meaning": "20 (2 × 10)", "pos": "number"},
+                            {"text": "百", "phonetic": "ひゃく · hyaku", "meaning": "100", "pos": "number"},
+                            {"text": "三百", "phonetic": "さんびゃく · sanbyaku", "meaning": "300 (sound change h→b)", "pos": "number"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How is the Japanese Kana 'ふ (fu)' pronounced natively?",
+                        "audio_text": "ふ、ふじさん",
+                        "options": [
+                            "By gently blowing air between both lips without biting the lower lip",
+                            "With upper teeth firmly biting the lower lip like English 'f'",
+                            "Like a hard 'p'",
+                            "Completely silent",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Japanese 'ふ' is a soft bilabial fricative produced between both lips, halfway between 'h' and 'f'.",
+                    },
+                    {
+                        "question": "Listen and choose the correct numbers for 'よん、なな、ひゃく':",
+                        "audio_text": "よん、なな、ひゃく",
+                        "options": [
+                            "3, 6, 10",
+                            "4, 7, 100",
+                            "5, 8, 50",
+                            "4, 9, 1000",
+                        ],
+                        "correct_index": 1,
+                        "explanation": "よん (yon) = 4, なな (nana) = 7, and ひゃく (hyaku) = 100.",
+                    },
+                    {
+                        "question": "How is 300 pronounced in Japanese (watch the consonant voicing change)?",
+                        "audio_text": "さんびゃく",
+                        "options": ["さんひゃく (sanhyaku)", "さんびゃく (sanbyaku)", "さんぴゃく (sanpyaku)", "みひゃく (mihyaku)"],
+                        "correct_index": 1,
+                        "explanation": "300 undergoes rendaku sound voicing: 三百 is pronounced さんびゃく (sanbyaku).",
+                    },
+                ],
+            },
+            {
+                "id": "ja-a1-u0-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Kana Rhythm & Number Pitch Lab",
+                "subtitle": "Practice even mora timing across Kana rows and numbers 1–100",
+                "xp_reward": 35,
+                "focus_feature": "Japanese Kana Morae & Number Pitch",
+                "items": [
+                    {
+                        "target": "あ・い・う・え・お ・ つ・ふ・ら・り・る",
+                        "phonetic": "a-i-u-e-o · tsu-fu-ra-ri-ru",
+                        "english": "Core vowels + tricky Kana consonants",
+                        "tip": "Give every single Kana character the exact same beat length. Keep 'う' relaxed without rounding your lips tightly.",
+                        "expected_contour": [0.5, 0.6, 0.55, 0.55, 0.45, 0.6, 0.55, 0.5],
+                    },
+                    {
+                        "target": "いち、に、さん、よん、ご、なな、きゅう、じゅう、ひゃく",
+                        "phonetic": "i-chi, ni, sa-n, yo-n, go, na-na, kyū, jū, hya-ku",
+                        "english": "1, 2, 3, 4, 5, 7, 9, 10, 100",
+                        "tip": "Hold the long 'ū' in きゅう (kyū) and じゅう (jū) for two full beats!",
+                        "expected_contour": [0.4, 0.7, 0.72, 0.45, 0.72, 0.4, 0.75, 0.4],
+                    },
+                ],
+            },
+            {
+                "id": "ja-a1-u0-l3",
+                "stage_type": "guided_speaking",
+                "title": "Saying Prices & Room Numbers in Japanese",
+                "subtitle": "Speak Japanese numbers smoothly in everyday situations",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "お部屋番号は何番ですか。また、コーヒーはおいくらですか。",
+                        "prompt_phonetic": "おへや ばんごう は なんばん ですか。また、コーヒー は おいくら ですか。",
+                        "prompt_english": "What is your room number? Also, how much is the coffee?",
+                        "expected_target": "部屋番号は三百五番です。コーヒーは五百円です。",
+                        "expected_phonetic": "へや ばんごう は さんびゃく ご ばん です。コーヒー は ごひゃく えん です。",
+                        "expected_english": "The room number is 305. The coffee is 500 yen.",
+                    }
+                ],
+            },
+            {
+                "id": "ja-a1-u0-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Tokyo Reception & Numbers Check",
+                "subtitle": "Give your name clearly in Kana syllables, party count, and phone digits",
+                "xp_reward": 55,
+                "scenario": {
+                    "persona": "Yuki, reception host at a modern Tokyo coworking lounge",
+                    "opening_target": "こんにちは！受付へようこそ。お名前と、お電話番号の下四桁を教えていただけますか。",
+                    "opening_phonetic": "こんにちは！うけつけ へ ようこそ。おなまえ と、おでんわ ばんごう の しも よんけた を おしえて いただけますか。",
+                    "opening_english": "Hello! Welcome to reception. Could you tell me your name and the last four digits of your phone number?",
+                    "objectives": [
+                        "Pronounce your name clearly with Japanese Kana rhythm",
+                        "Speak four phone digits using ichi–kyū / zero",
+                        "Confirm a floor or room number politely",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A1 / JLPT N5 =====================
     {
         "id": "ja-a1-u1",
         "language_code": "ja",
         "cefr_level": "A1",
         "exam_badge": "JLPT N5",
-        "order": 1,
+        "order": 2,
         "title": "Tokyo Introductions & Izakaya Ordering",
         "description": "Master crisp Japanese mora timing, polite Desu/Masu greetings, and ordering naturally.",
         "domain": "Daily Life",

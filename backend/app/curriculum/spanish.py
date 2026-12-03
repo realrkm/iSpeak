@@ -2,13 +2,174 @@
 from __future__ import annotations
 
 SPANISH_UNITS = [
+    # ===================== A1 UNIT 0: ALPHABET & NUMBERS =====================
+    {
+        "id": "es-a1-u0",
+        "language_code": "es",
+        "cefr_level": "A1",
+        "exam_badge": "DELE A1",
+        "order": 1,
+        "title": "Spanish Alphabet, Pure Vowels & Numbers 0–100",
+        "description": "Master the 27-letter Spanish alphabet (including Ñ, LL, RR, silent H) and pronounce numbers 0–100 with native clarity.",
+        "domain": "Foundations: Letters & Numbers",
+        "lessons": [
+            {
+                "id": "es-a1-u0-l1",
+                "stage_type": "vocab_builder",
+                "title": "Letters, Special Consonants & Numbers",
+                "subtitle": "3D Flashcards & Quiz for Spanish letters and numbers 0–100",
+                "xp_reward": 35,
+                "grammar_note": "Spanish vowels (A, E, I, O, U) are always pure and crisp. The letter H is completely silent ('hola' = O-la), Ñ sounds like 'ny' in 'canyon', and in Spain Z/Ce/Ci uses the soft 'th' distinción.",
+                "items": [
+                    {
+                        "target": "A · E · I · O · U (Las cinco vocales puras)",
+                        "phonetic": "ah · eh · ee · oh · oo",
+                        "english": "A, E, I, O, U — The five pure Spanish vowels",
+                        "tokens": [
+                            {"text": "A (ah)", "phonetic": "/a/ as in 'father'", "meaning": "Always open 'ah'", "pos": "vowel"},
+                            {"text": "E (eh)", "phonetic": "/e/ as in 'met'", "meaning": "Never 'ey'", "pos": "vowel"},
+                            {"text": "I (ee)", "phonetic": "/i/ as in 'machine'", "meaning": "Short crisp 'ee'", "pos": "vowel"},
+                            {"text": "O (oh)", "phonetic": "/o/ as in 'more'", "meaning": "Never 'ow'", "pos": "vowel"},
+                            {"text": "U (oo)", "phonetic": "/u/ as in 'flute'", "meaning": "Rounded 'oo'", "pos": "vowel"},
+                        ],
+                    },
+                    {
+                        "target": "Ñ (eñe) · LL (doble ele) · RR (doble erre) · H (hache muda)",
+                        "phonetic": "E-ñe (ny) · YO/LYO · RRR (trill) · H (silent)",
+                        "english": "Signature Spanish letters: Ñ, LL, RR, and silent H",
+                        "tokens": [
+                            {"text": "Ñ (mañana)", "phonetic": "ma-ÑA-na", "meaning": "'ny' sound (tomorrow)", "pos": "letter"},
+                            {"text": "H (hola)", "phonetic": "O-la", "meaning": "Always silent", "pos": "letter"},
+                            {"text": "J (jugo)", "phonetic": "HU-go", "meaning": "Crisp breathy 'h'", "pos": "letter"},
+                        ],
+                    },
+                    {
+                        "target": "cero, uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez",
+                        "variant_alt": "cero (θe-ro), uno, dos, tres, cuatro, cinco (θin-ko), seis, siete, ocho, nueve, diez (dyeθ)",
+                        "phonetic": "SE-ro, U-no, dos, tres, KWA-tro, SIN-ko, seys, SYE-te, O-cho, NWE-be, dyes",
+                        "english": "Numbers 0 through 10",
+                        "tokens": [
+                            {"text": "cero (0)", "phonetic": "SE-ro / THE-ro", "meaning": "zero", "pos": "number"},
+                            {"text": "cinco (5)", "phonetic": "SIN-ko / THIN-ko", "meaning": "five", "pos": "number"},
+                            {"text": "siete (7)", "phonetic": "SYE-te", "meaning": "seven", "pos": "number"},
+                            {"text": "diez (10)", "phonetic": "dyes / dyeth", "meaning": "ten", "pos": "number"},
+                        ],
+                    },
+                    {
+                        "target": "quince (15), veinte (20), treinta (30), cincuenta (50), cien (100)",
+                        "variant_alt": "quince (15), veinte (20), treinta (30), cincuenta (50), cien (100)",
+                        "phonetic": "KIN-se, BEYN-te, TREYN-ta, sin-KWEN-ta, syen",
+                        "english": "Key benchmark numbers: 15, 20, 30, 50, and 100",
+                        "tokens": [
+                            {"text": "quince", "phonetic": "KIN-se", "meaning": "15 (qu = hard 'k')", "pos": "number"},
+                            {"text": "veinte", "phonetic": "BEYN-te", "meaning": "20 (v sounds like soft 'b')", "pos": "number"},
+                            {"text": "cincuenta", "phonetic": "sin-KWEN-ta", "meaning": "50", "pos": "number"},
+                            {"text": "cien", "phonetic": "syen", "meaning": "100", "pos": "number"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How is the Spanish letter 'H' pronounced in 'hola' and 'hotel'?",
+                        "audio_text": "hola, hotel",
+                        "options": [
+                            "Completely silent (O-la, o-TEL)",
+                            "Like a strong English 'H' (HO-la)",
+                            "Like a rolled 'R'",
+                            "Like 'ch' in 'chair'",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Spanish 'H' (hache) is always silent unless paired as 'ch'.",
+                    },
+                    {
+                        "question": "Listen and pick the correct meaning for 'quince' and 'cincuenta':",
+                        "audio_text": "quince, cincuenta",
+                        "options": [
+                            "5 and 15",
+                            "15 and 50",
+                            "50 and 100",
+                            "14 and 40",
+                        ],
+                        "correct_index": 1,
+                        "explanation": "'quince' (KIN-se) is 15 and 'cincuenta' (sin-KWEN-ta) is 50.",
+                    },
+                    {
+                        "question": "Which letter makes the 'ny' sound in 'mañana' and 'español'?",
+                        "audio_text": "mañana, español",
+                        "options": ["N", "Ñ (eñe)", "LL", "J"],
+                        "correct_index": 1,
+                        "explanation": "Ñ (eñe) is its own letter in the Spanish alphabet pronounced like 'ny' in 'canyon'.",
+                    },
+                ],
+            },
+            {
+                "id": "es-a1-u0-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Alphabet & Number Pronunciation Lab",
+                "subtitle": "Practice pure vowels, Ñ/J consonants, and crisp number stress",
+                "xp_reward": 35,
+                "focus_feature": "Spanish Letters & Cardinal Number Stress",
+                "items": [
+                    {
+                        "target": "A, E, I, O, U — mañana, año, español",
+                        "phonetic": "ah, eh, ee, oh, oo — ma-ÑA-na, A-ño, es-pa-ÑOL",
+                        "english": "Five pure vowels + Ñ practice",
+                        "tip": "Keep each vowel pure with zero English glide. Press the middle of your tongue gently to the palate for Ñ.",
+                        "expected_contour": [0.6, 0.65, 0.7, 0.55, 0.45, 0.72, 0.4],
+                    },
+                    {
+                        "target": "cero, cinco, siete, quince, veinte, cien",
+                        "phonetic": "SE-ro, SIN-ko, SYE-te, KIN-se, BEYN-te, syen",
+                        "english": "0, 5, 7, 15, 20, 100",
+                        "tip": "Pronounce 'v' in 'veinte' softly like a light 'b', and keep 'qu' in 'quince' a crisp 'k' (never 'kw').",
+                        "expected_contour": [0.7, 0.35, 0.72, 0.35, 0.75, 0.38, 0.7, 0.4],
+                    },
+                ],
+            },
+            {
+                "id": "es-a1-u0-l3",
+                "stage_type": "guided_speaking",
+                "title": "Spelling Names & Saying Numbers Aloud",
+                "subtitle": "Practice spelling aloud and stating prices/room numbers",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "¿Cuál es su número de habitación y cuánto cuesta el café?",
+                        "prompt_phonetic": "¿kwal es su NÚ-me-ro de a-bi-ta-SYÓN i KWAN-to KWES-ta el ka-FÉ?",
+                        "prompt_english": "What is your room number and how much does the coffee cost?",
+                        "expected_target": "Mi habitación es la doscientos quince y el café cuesta cincuenta pesos.",
+                        "expected_phonetic": "mi a-bi-ta-SYÓN es la do-SYEN-tos KIN-se i el ka-FÉ KWES-ta sin-KWEN-ta PE-sos",
+                        "expected_english": "My room is 215 and the coffee costs 50 pesos.",
+                    }
+                ],
+            },
+            {
+                "id": "es-a1-u0-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Spelling & Phone Number Check-In",
+                "subtitle": "Spell your name letter-by-letter and share your phone digits aloud",
+                "xp_reward": 55,
+                "scenario": {
+                    "persona": "Clara, a friendly Spanish receptionist registering your visitor pass",
+                    "opening_target": "¡Hola! Para registrar su pase, ¿cómo se deletrea su apellido y cuál es su número de teléfono?",
+                    "opening_phonetic": "O-la! PA-ra re-his-TRAR su PA-se, ¿KO-mo se de-le-TRE-a su a-pe-YI-do i kwal es su NÚ-me-ro de te-LÉ-fo-no?",
+                    "opening_english": "Hello! To register your pass, how do you spell your last name and what is your phone number?",
+                    "objectives": [
+                        "Spell your name using Spanish letter names",
+                        "Say at least four digits clearly in Spanish",
+                        "Confirm a room or pass number between 10 and 100",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A1 BEGINNER =====================
     {
         "id": "es-a1-u1",
         "language_code": "es",
         "cefr_level": "A1",
         "exam_badge": "DELE A1",
-        "order": 1,
+        "order": 2,
         "title": "First Greetings & Café Essentials",
         "description": "Master pure Spanish vowels, polite greetings, and ordering coffee or pastries with confidence.",
         "domain": "Daily Life",

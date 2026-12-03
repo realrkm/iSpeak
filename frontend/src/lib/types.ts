@@ -79,6 +79,14 @@ export interface RoleplayScenario {
   objectives: string[];
 }
 
+export interface QuizQuestion {
+  question: string;
+  audio_text?: string;
+  options: string[];
+  correct_index: number;
+  explanation?: string;
+}
+
 export interface Lesson {
   id: string;
   stage_type: StageType;
@@ -88,6 +96,7 @@ export interface Lesson {
   grammar_note?: string;
   focus_feature?: string;
   items?: LessonItem[];
+  quizzes?: QuizQuestion[];
   prompts?: SpeakingPrompt[];
   scenario?: RoleplayScenario;
   completed?: boolean;
