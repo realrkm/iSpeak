@@ -26,7 +26,7 @@ const backendPort = Number(process.env.ISPEAK_BACKEND_PORT || 8000);
 // Loopback-only HTTPS agent for proxying /api/* to local FastAPI (127.0.0.1:8000)
 const localBackendAgent = new https.Agent({ rejectUnauthorized: false });
 
-const app = next({ dev, hostname: "localhost", port });
+const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 
 function proxyApiToBackend(req, res) {

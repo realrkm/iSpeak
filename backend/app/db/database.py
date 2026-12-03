@@ -217,6 +217,44 @@ class Database:
         with self.connect() as conn:
             return self._create_profile_in_conn(conn, display_name, avatar_color, daily_xp_goal)
 
+    def update_profile(
+        self,
+        profile_id: str,
+        display_name: str | None = None,
+        avatar_color: str | None = None,
+        daily_xp_goal: int | None = None,
+    ) -> dict[str, Any]:
+        with self.connect() as conn:
+            row = conn.execute("SELECT id FROM profiles WHERE id = ?", (profile_id,)).fetchone()
+            if not row:
+                raise KeyError(f"Profile not found: {profile_id}")
+
+            updates: list[str] = []
+            values: list[Any] = []
+            if display_name is not None:
+                updates.append("display_name = ?")
+                values.append(display_name)
+            if avatar_color is not None:
+                updates.append("avatar_color = ?")
+                values.append(avatar_color)
+            if daily_xp_goal is not None:
+                updates.append("daily_xp_goal = ?")
+                values.append(daily_xp_goal)
+            if updates:
+                values.append(profile_id)
+                conn.execute(
+                    f"UPDATE profiles SET {', '.join(updates)} WHERE id = ?",
+                    tuple(values),
+                )
+            return self._row_to_profile(conn, profile_id)
+
+    def delete_profile(self, profile_id: str) -> None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT id FROM profiles WHERE id = ?", (profile_id,)).fetchone()
+            if not row:
+                raise KeyError(f"Profile not found: {profile_id}")
+            conn.execute("DELETE FROM profiles WHERE id = ?", (profile_id,))
+
     def update_language_state(
         self,
         profile_id: str,

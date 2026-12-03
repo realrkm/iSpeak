@@ -28,6 +28,9 @@ import {
   MasteryLedgerView,
   type NavTab,
   OfflineModelsView,
+  LoginView,
+  SettingsView,
+  ProfileView,
   StatisticsCard,
   VoiceInteractionPanel,
 } from "./ui";
@@ -52,6 +55,7 @@ export function StudioApp() {
   const [greeting, setGreeting] = useState("Good morning");
   const [clientNow, setClientNow] = useState<Date | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>("path");
+  const [signedIn, setSignedIn] = useState(true);
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string>("");
@@ -102,6 +106,7 @@ export function StudioApp() {
         } else if (saved === "light") {
           setDarkMode(false);
         }
+        setSignedIn(window.localStorage.getItem("ispeak_session") === "active");
       } catch {
         // ignore storage errors
       }
@@ -361,6 +366,26 @@ export function StudioApp() {
 
   const totalLangXp = langState?.total_xp || 0;
 
+  if (!signedIn) {
+    return (
+      <LoginView
+        profiles={profiles}
+        onSelectProfile={(profileId) => {
+          setActiveProfileId(profileId);
+          window.localStorage.setItem("ispeak_session", "active");
+          setSignedIn(true);
+        }}
+        onCreateProfile={async (name) => {
+          const prof = await api.createProfile(name, AVATAR_SWATCHES[profiles.length % AVATAR_SWATCHES.length], 100);
+          setProfiles((prev) => [...prev, prof]);
+          setActiveProfileId(prof.id);
+          window.localStorage.setItem("ispeak_session", "active");
+          setSignedIn(true);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <AppShell
@@ -392,6 +417,8 @@ export function StudioApp() {
         }}
         onCreateNewProfile={() => setShowNewProfile(true)}
         onOpenPlacement={() => void openPlacement()}
+        onOpenSettings={() => setActiveTab("settings")}
+        onOpenProfile={() => setActiveTab("profile")}
         onRetryBackend={() => void loadBootstrap()}
         onResetToDashboard={() => {
           setActiveLesson(null);
@@ -591,6 +618,31 @@ export function StudioApp() {
               await api.clearClips();
               if (activeProfile) {
                 setLedger(await api.getLedger(activeProfile.id, activeLang));
+              }
+            }}
+          />
+        ) : activeTab === "settings" ? (
+          <SettingsView
+            darkMode={darkMode}
+            onToggleDarkMode={() => setDarkMode((d) => !d)}
+          />
+        ) : activeTab === "profile" ? (
+          <ProfileView
+            profile={activeProfile}
+            languageCode={activeLang}
+            wordsMastered={wordsMastered}
+            onUpdateProfile={(updated) =>
+              setProfiles((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+            }
+            onDeleteProfile={async (profileId) => {
+              await api.deleteProfile(profileId);
+              const remaining = profiles.filter((p) => p.id !== profileId);
+              setProfiles(remaining);
+              if (remaining.length > 0) {
+                setActiveProfileId(remaining[0].id);
+              } else {
+                window.localStorage.removeItem("ispeak_session");
+                setSignedIn(false);
               }
             }}
           />

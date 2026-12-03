@@ -37,6 +37,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ display_name, avatar_color, daily_xp_goal }),
     }),
+  updateProfile: (
+    profileId: string,
+    payload: { display_name?: string; avatar_color?: string; daily_xp_goal?: number }
+  ) =>
+    req<Profile>(`/api/profiles/${encodeURIComponent(profileId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteProfile: (profileId: string) =>
+    req<{ deleted: boolean }>(`/api/profiles/${encodeURIComponent(profileId)}`, {
+      method: "DELETE",
+    }),
   updateLanguageState: (
     profileId: string,
     lang: LanguageCode,

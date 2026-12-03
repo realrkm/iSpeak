@@ -1,0 +1,199 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Bell,
+  CloudOff,
+  Database,
+  Languages,
+  Mic,
+  Moon,
+  Palette,
+  ShieldCheck,
+  Sun,
+  Volume2,
+} from "lucide-react";
+
+interface SettingsViewProps {
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
+}
+
+const settingSections = [
+  { id: "general", label: "General", icon: Palette },
+  { id: "language", label: "Language & Learning", icon: Languages },
+  { id: "audio", label: "Audio & Voice", icon: Mic },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "storage", label: "Data & Storage", icon: Database },
+  { id: "about", label: "About", icon: ShieldCheck },
+];
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-7 w-12 rounded-full transition ${checked ? "bg-[#4338CA]" : "bg-slate-300 dark:bg-slate-700"}`}
+    >
+      <span
+        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${checked ? "left-6" : "left-1"}`}
+      />
+    </button>
+  );
+}
+
+export function SettingsView({ darkMode, onToggleDarkMode }: SettingsViewProps) {
+  const [activeSection, setActiveSection] = useState("general");
+  const [preferences, setPreferences] = useState({
+    animations: true,
+    autosave: true,
+    offline: true,
+    notifications: true,
+    voiceAutoPlay: true,
+  });
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("ispeak_preferences");
+      if (saved) setPreferences((prev) => ({ ...prev, ...JSON.parse(saved) }));
+    } catch {
+      // Ignore malformed local preferences.
+    }
+  }, []);
+
+  const updatePreference = (key: keyof typeof preferences, value: boolean) => {
+    setPreferences((prev) => {
+      const next = { ...prev, [key]: value };
+      try {
+        window.localStorage.setItem("ispeak_preferences", JSON.stringify(next));
+      } catch {
+        // Preferences remain active for this session.
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-studio-primary text-2xl font-extrabold sm:text-3xl">Settings</h1>
+        <p className="text-studio-muted mt-1 text-sm">Customize your iSpeak experience and learning preferences.</p>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="m3-card h-fit rounded-3xl p-3">
+          {settingSections.map((section) => {
+            const Icon = section.icon;
+            const active = activeSection === section.id;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => setActiveSection(section.id)}
+                className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-bold transition ${
+                  active ? "m3-btn-primary text-white" : "text-studio-secondary hover:bg-indigo-500/[0.07]"
+                }`}
+              >
+                <Icon className="h-4.5 w-4.5" />
+                {section.label}
+              </button>
+            );
+          })}
+        </aside>
+
+        <section className="m3-card rounded-3xl p-5 sm:p-6">
+          {activeSection === "general" && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="text-studio-primary text-lg font-extrabold">General</h2>
+                <p className="text-studio-muted text-sm">Appearance and interface behavior.</p>
+              </div>
+              <div className="m3-subcard flex items-center justify-between rounded-2xl p-4">
+                <div className="flex items-center gap-3">
+                  {darkMode ? <Moon className="h-5 w-5 text-indigo-400" /> : <Sun className="h-5 w-5 text-amber-500" />}
+                  <div><div className="text-studio-primary text-sm font-bold">Theme</div><div className="text-studio-muted text-xs">{darkMode ? "Dark" : "Light"} mode</div></div>
+                </div>
+                <button type="button" onClick={onToggleDarkMode} className="m3-btn-primary rounded-full px-4 py-2 text-xs font-bold text-white">
+                  {darkMode ? "Switch to Light" : "Switch to Dark"}
+                </button>
+              </div>
+              {[
+                ["animations", "Interface animations", "Use smooth transitions and visual feedback"],
+                ["autosave", "Auto-save progress", "Save learning and review progress automatically"],
+              ].map(([key, label, description]) => (
+                <div key={key} className="m3-subcard flex items-center justify-between rounded-2xl p-4">
+                  <div><div className="text-studio-primary text-sm font-bold">{label}</div><div className="text-studio-muted text-xs">{description}</div></div>
+                  <Toggle checked={preferences[key as keyof typeof preferences]} onChange={(v) => updatePreference(key as keyof typeof preferences, v)} label={label} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeSection === "language" && (
+            <div className="space-y-5">
+              <h2 className="text-studio-primary text-lg font-extrabold">Language &amp; Learning</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {["Interface language", "Scaffolding level", "Daily study goal", "Learning reminder"].map((label) => (
+                  <label key={label} className="m3-subcard rounded-2xl p-4 text-sm font-bold text-studio-primary">
+                    {label}
+                    <select className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)]">
+                      <option>{label === "Interface language" ? "English" : label === "Daily study goal" ? "30 minutes" : "Adaptive"}</option>
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeSection === "audio" && (
+            <div className="space-y-4">
+              <h2 className="text-studio-primary text-lg font-extrabold">Audio &amp; Voice</h2>
+              {[
+                ["voiceAutoPlay", "Auto-play tutor audio", "Play target-language responses after AI turns"],
+                ["offline", "Prefer offline voice", "Use local TTS and ASR whenever available"],
+              ].map(([key, label, description]) => (
+                <div key={key} className="m3-subcard flex items-center justify-between rounded-2xl p-4">
+                  <div className="flex items-center gap-3"><Volume2 className="h-5 w-5 text-indigo-500" /><div><div className="text-studio-primary text-sm font-bold">{label}</div><div className="text-studio-muted text-xs">{description}</div></div></div>
+                  <Toggle checked={preferences[key as keyof typeof preferences]} onChange={(v) => updatePreference(key as keyof typeof preferences, v)} label={label} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeSection === "notifications" && (
+            <div className="m3-subcard flex items-center justify-between rounded-2xl p-4">
+              <div><div className="text-studio-primary text-sm font-bold">Learning notifications</div><div className="text-studio-muted text-xs">Remind me about due reviews and daily goals</div></div>
+              <Toggle checked={preferences.notifications} onChange={(v) => updatePreference("notifications", v)} label="Learning notifications" />
+            </div>
+          )}
+
+          {activeSection === "storage" && (
+            <div className="space-y-4">
+              <h2 className="text-studio-primary text-lg font-extrabold">Data &amp; Storage</h2>
+              <div className="m3-subcard flex items-center gap-3 rounded-2xl p-4"><CloudOff className="h-5 w-5 text-emerald-500" /><div><div className="text-studio-primary text-sm font-bold">Offline-first storage</div><div className="text-studio-muted text-xs">Progress and voice clips remain on this device.</div></div></div>
+            </div>
+          )}
+
+          {activeSection === "about" && (
+            <div className="m3-subcard space-y-2 rounded-2xl p-5">
+              <h2 className="text-studio-primary text-lg font-extrabold">About iSpeak</h2>
+              <p className="text-studio-secondary text-sm">Private, 100% local multilingual learning with CEFR curriculum, FSRS review, and on-device voice AI.</p>
+              <div className="text-studio-muted text-xs">Version 1.0 · Local HTTPS Edition</div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

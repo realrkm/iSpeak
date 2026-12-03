@@ -27,6 +27,8 @@ export interface AppShellProps {
   onSelectProfile: (profileId: string) => void;
   onCreateNewProfile: () => void;
   onOpenPlacement: () => void;
+  onOpenSettings: () => void;
+  onOpenProfile: () => void;
   onRetryBackend: () => void;
   onResetToDashboard: () => void;
   children: React.ReactNode;
@@ -52,6 +54,8 @@ export function AppShell({
   onSelectProfile,
   onCreateNewProfile,
   onOpenPlacement,
+  onOpenSettings,
+  onOpenProfile,
   onRetryBackend,
   onResetToDashboard,
   children,
@@ -74,6 +78,8 @@ export function AppShell({
         onSelectProfile={onSelectProfile}
         onCreateNewProfile={onCreateNewProfile}
         onOpenPlacement={onOpenPlacement}
+        onOpenSettings={onOpenSettings}
+        onOpenProfile={onOpenProfile}
         onOpenMobileDrawer={() => setDrawerOpen(true)}
         onResetToDashboard={onResetToDashboard}
       />

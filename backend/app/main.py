@@ -51,6 +51,12 @@ class CreateProfileRequest(BaseModel):
     daily_xp_goal: int = Field(100, ge=20, le=500)
 
 
+class UpdateProfileRequest(BaseModel):
+    display_name: str | None = Field(None, min_length=1, max_length=40)
+    avatar_color: str | None = None
+    daily_xp_goal: int | None = Field(None, ge=20, le=500)
+
+
 class UpdateLanguageStateRequest(BaseModel):
     dialect_variant: str | None = None
     selected_cefr_level: str | None = None
@@ -143,6 +149,28 @@ def list_profiles() -> list[dict[str, Any]]:
 @app.post("/api/profiles")
 def create_profile(req: CreateProfileRequest) -> dict[str, Any]:
     return db.create_profile(req.display_name, req.avatar_color, req.daily_xp_goal)
+
+
+@app.patch("/api/profiles/{profile_id}")
+def update_profile(profile_id: str, req: UpdateProfileRequest) -> dict[str, Any]:
+    try:
+        return db.update_profile(
+            profile_id,
+            display_name=req.display_name,
+            avatar_color=req.avatar_color,
+            daily_xp_goal=req.daily_xp_goal,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.delete("/api/profiles/{profile_id}")
+def delete_profile(profile_id: str) -> dict[str, bool]:
+    try:
+        db.delete_profile(profile_id)
+        return {"deleted": True}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 @app.patch("/api/profiles/{profile_id}/languages/{language_code}")

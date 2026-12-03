@@ -12,7 +12,7 @@ import {
 import type { ModelsPayload } from "@/lib/types";
 import { OfflineEngineStatus } from "./OfflineEngineStatus";
 
-export type NavTab = "path" | "tutor" | "review" | "ledger" | "models";
+export type NavTab = "path" | "tutor" | "review" | "ledger" | "models" | "settings" | "profile";
 
 export interface SidebarNavigationProps {
   activeTab: NavTab;

@@ -10,6 +10,7 @@ export interface ProfileSwitcherProps {
   activeLang: LanguageCode;
   onSelectProfile: (profileId: string) => void;
   onCreateNewProfile: () => void;
+  onOpenProfile: () => void;
 }
 
 function getCleanName(name: string): string {
@@ -29,6 +30,7 @@ export function ProfileSwitcher({
   activeLang,
   onSelectProfile,
   onCreateNewProfile,
+  onOpenProfile,
 }: ProfileSwitcherProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -118,6 +120,17 @@ export function ProfileSwitcher({
           </div>
 
           <div className="mt-2 border-t border-slate-200/70 pt-2 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onOpenProfile();
+              }}
+              className="mb-1 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-studio-primary hover:bg-slate-500/10"
+            >
+              <Sparkles className="h-4 w-4" />
+              My Profile
+            </button>
             <button
               type="button"
               onClick={() => {

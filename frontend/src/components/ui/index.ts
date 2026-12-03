@@ -16,3 +16,6 @@ export { SidebarNavigation, PRIMARY_NAV_ITEMS, type NavTab } from "./SidebarNavi
 export { StatisticsCard } from "./StatisticsCard";
 export { TopNavigation } from "./TopNavigation";
 export { VoiceInteractionPanel } from "./VoiceInteractionPanel";
+export { SettingsView } from "./SettingsView";
+export { ProfileView } from "./ProfileView";
+export { LoginView } from "./LoginView";

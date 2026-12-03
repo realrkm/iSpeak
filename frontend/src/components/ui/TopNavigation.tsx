@@ -31,6 +31,8 @@ export interface TopNavigationProps {
   onSelectProfile: (profileId: string) => void;
   onCreateNewProfile: () => void;
   onOpenPlacement: () => void;
+  onOpenSettings: () => void;
+  onOpenProfile: () => void;
   onOpenMobileDrawer: () => void;
   onResetToDashboard: () => void;
 }
@@ -49,6 +51,8 @@ export function TopNavigation({
   onSelectProfile,
   onCreateNewProfile,
   onOpenPlacement,
+  onOpenSettings,
+  onOpenProfile,
   onOpenMobileDrawer,
   onResetToDashboard,
 }: TopNavigationProps) {
@@ -158,6 +162,7 @@ export function TopNavigation({
             activeLang={activeLang}
             onSelectProfile={onSelectProfile}
             onCreateNewProfile={onCreateNewProfile}
+            onOpenProfile={onOpenProfile}
           />
 
           {/* Quick Theme Button */}
@@ -179,7 +184,7 @@ export function TopNavigation({
           <div ref={settingsRef} className="relative">
             <button
               type="button"
-              onClick={() => setSettingsOpen((v) => !v)}
+              onClick={onOpenSettings}
               aria-label="Studio settings and preferences"
               className="m3-subcard text-studio-secondary hover:text-studio-primary flex h-9 w-9 items-center justify-center rounded-full transition"
             >
