@@ -1,4 +1,4 @@
-export type LanguageCode = "es" | "ja" | "zh" | "sw";
+export type LanguageCode = "es" | "ja" | "zh" | "sw" | "fr";
 export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type ScaffoldingMode = "adaptive" | "always_on" | "audio_first";
 export type StageType = "vocab_builder" | "phonetics_lab" | "guided_speaking" | "voice_roleplay";

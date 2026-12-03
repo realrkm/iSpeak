@@ -12,32 +12,47 @@ interface LessonQuizProps {
   onQuizComplete: (scorePct: number) => void;
 }
 
-function buildFallbackQuizzes(items: LessonItem[]): QuizQuestion[] {
+function buildAugmentedQuizzes(items: LessonItem[], customQuizzes?: QuizQuestion[]): QuizQuestion[] {
+  const base: QuizQuestion[] = [...(customQuizzes || [])];
   const genericDistractors = [
     "Where is the train station located?",
     "Please send the updated contract tomorrow.",
     "One cup of cold water without ice, please.",
     "We should review the quarterly metrics carefully.",
   ];
-  return items.map((item, idx) => {
-    const otherEnglish = items
-      .filter((_, i) => i !== idx)
-      .map((it) => it.english);
+  const targetPool = items.map((i) => i.target);
+
+  items.forEach((item, idx) => {
+    // 1. Listening & Meaning question
+    const otherEnglish = items.filter((_, i) => i !== idx).map((it) => it.english);
     const pool = [...otherEnglish, ...genericDistractors].filter((t) => t !== item.english);
-    const distractors = pool.slice(0, 3);
-    const options = [item.english, ...distractors];
-    // Deterministic rotation so correct answer isn't always index 0
+    const options = [item.english, ...pool.slice(0, 3)];
     const shift = idx % options.length;
     const rotated = [...options.slice(shift), ...options.slice(0, shift)];
-    const correctIndex = rotated.indexOf(item.english);
-    return {
+    base.push({
       question: `Listen and choose the matching English meaning for: "${item.target}"`,
       audio_text: item.target,
       options: rotated,
-      correct_index: correctIndex,
+      correct_index: rotated.indexOf(item.english),
       explanation: `Phonetics: ${item.phonetic}`,
-    };
+    });
+
+    // 2. Reverse Recall (English -> Target Script) if we have >= 2 distinct items
+    if (targetPool.length >= 2 && idx < 2) {
+      const otherTargets = targetPool.filter((t) => t !== item.target);
+      const revOpts = [item.target, ...otherTargets.slice(0, 3)];
+      const rShift = (idx + 1) % revOpts.length;
+      const revRot = [...revOpts.slice(rShift), ...revOpts.slice(0, rShift)];
+      base.push({
+        question: `Active Recall: Select the target phrase for "${item.english}"`,
+        audio_text: item.target,
+        options: revRot,
+        correct_index: revRot.indexOf(item.target),
+        explanation: `Pronunciation: ${item.phonetic}`,
+      });
+    }
   });
+  return base.slice(0, 6);
 }
 
 export function LessonQuiz({
@@ -48,7 +63,7 @@ export function LessonQuiz({
   onQuizComplete,
 }: LessonQuizProps) {
   const questions = useMemo(
-    () => (customQuizzes && customQuizzes.length > 0 ? customQuizzes : buildFallbackQuizzes(items)),
+    () => buildAugmentedQuizzes(items, customQuizzes),
     [customQuizzes, items]
   );
 

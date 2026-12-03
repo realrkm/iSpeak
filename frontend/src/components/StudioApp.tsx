@@ -78,6 +78,14 @@ const ACCENT_MAP: Record<
     name: "Kiswahili",
     flagLabel: "SW",
   },
+  fr: {
+    hex: "#0ea5e9",
+    softBg: "rgba(14, 165, 233, 0.15)",
+    gradient: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
+    badge: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
+    name: "Français",
+    flagLabel: "FR",
+  },
 };
 
 const STAGE_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
@@ -134,7 +142,9 @@ export function StudioApp() {
         ? "ja-JP"
         : activeLang === "sw"
           ? "sw-KE"
-          : "zh-Hans");
+          : activeLang === "fr"
+            ? "fr-FR"
+            : "zh-Hans");
   const accent = ACCENT_MAP[activeLang];
 
   const loadBootstrap = useCallback(async () => {
@@ -309,8 +319,8 @@ export function StudioApp() {
           </div>
 
           {/* Language Switcher Pills */}
-          <div className="studio-subcard flex items-center gap-1 rounded-2xl p-1.5">
-            {(["es", "ja", "zh", "sw"] as LanguageCode[]).map((code) => {
+          <div className="studio-subcard flex flex-wrap items-center gap-1 rounded-2xl p-1.5">
+            {(["es", "ja", "zh", "sw", "fr"] as LanguageCode[]).map((code) => {
               const isSelected = activeLang === code;
               return (
                 <button

@@ -97,6 +97,25 @@ SUPPORTED_LANGUAGES = {
             "C2": "CHAKITA C2",
         },
     },
+    "fr": {
+        "code": "fr",
+        "name": "French",
+        "native_name": "Français",
+        "accent": "sky",
+        "default_variant": "fr-FR",
+        "variants": [
+            {"code": "fr-FR", "label": "Metropolitan French (France)"},
+            {"code": "fr-CA", "label": "Canadian French (Québécois)"},
+        ],
+        "exam_map": {
+            "A1": "DELF A1",
+            "A2": "DELF A2",
+            "B1": "DELF B1",
+            "B2": "DELF B2",
+            "C1": "DALF C1",
+            "C2": "DALF C2",
+        },
+    },
 }
 
 CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]

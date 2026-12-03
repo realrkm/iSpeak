@@ -21,6 +21,9 @@ LANG_BCP47 = {
     "sw": "sw-KE",
     "sw-KE": "sw-KE",
     "sw-KE-coast": "sw-KE",
+    "fr": "fr-FR",
+    "fr-FR": "fr-FR",
+    "fr-CA": "fr-CA",
     "en": "en-US",
 }
 

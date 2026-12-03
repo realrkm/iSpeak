@@ -14,6 +14,9 @@ const BCP47_MAP: Record<string, string> = {
   sw: "sw-KE",
   "sw-KE": "sw-KE",
   "sw-KE-coast": "sw-KE",
+  fr: "fr-FR",
+  "fr-FR": "fr-FR",
+  "fr-CA": "fr-CA",
   en: "en-US",
 };
 

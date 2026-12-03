@@ -33,18 +33,21 @@ def _make_tone_wav(freq_start: float = 160.0, freq_end: float = 280.0, duration:
     return buf.getvalue()
 
 
-def test_all_18_language_level_tracks_have_4_stages():
+def test_all_30_language_level_tracks_and_deep_units_have_4_stages():
+    assert set(SUPPORTED_LANGUAGES.keys()) == {"es", "ja", "zh", "sw", "fr"}
     for lang in SUPPORTED_LANGUAGES:
         for level in CEFR_LEVELS:
             units = get_units_for_language(lang, level)
-            assert len(units) >= 1, f"Missing curated unit for {lang} {level}"
-            stages = {lesson["stage_type"] for lesson in units[0]["lessons"]}
-            assert stages == {
-                "vocab_builder",
-                "phonetics_lab",
-                "guided_speaking",
-                "voice_roleplay",
-            }, f"Incomplete stages in {lang} {level}: {stages}"
+            min_units = 4 if level == "A1" else 2
+            assert len(units) >= min_units, f"Expected >= {min_units} units for {lang} {level}, got {len(units)}"
+            for u in units:
+                stages = {lesson["stage_type"] for lesson in u["lessons"]}
+                assert stages == {
+                    "vocab_builder",
+                    "phonetics_lab",
+                    "guided_speaking",
+                    "voice_roleplay",
+                }, f"Incomplete stages in {u['id']}: {stages}"
 
 
 def test_numbers_and_letters_foundation_units_and_quizzes():
@@ -75,6 +78,10 @@ def test_dialect_and_script_variant_switching():
     sw_std = get_units_for_language("sw", "A1", "sw-KE")[1]["lessons"][0]["items"][0]["target"]
     sw_coast = get_units_for_language("sw", "A1", "sw-KE-coast")[1]["lessons"][0]["items"][0]["target"]
     assert sw_std != sw_coast
+
+    fr_fr = get_units_for_language("fr", "A1", "fr-FR")[1]["lessons"][0]["items"][0]["target"]
+    fr_ca = get_units_for_language("fr", "A1", "fr-CA")[1]["lessons"][0]["items"][0]["target"]
+    assert fr_fr != fr_ca
 
 
 def test_f0_pitch_extraction_and_pronunciation_scoring():

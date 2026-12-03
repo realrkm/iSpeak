@@ -266,6 +266,47 @@ class GemmaMoERouter:
                     "Polished Kenyan farewell etiquette.",
                 ),
             ]
+        elif language_code == "fr":
+            is_ca = dialect_variant == "fr-CA"
+            replies = [
+                (
+                    "Parfait, je vous remercie. Souhaitez-vous que nous examinions les clauses de livraison plus en détail ?"
+                    if is_advanced
+                    else (
+                        "Super, ça marche ! Est-ce que vous aimeriez ajouter autre chose aujourd'hui ?"
+                        if is_ca
+                        else "Très bien, avec plaisir ! Souhaitez-vous ajouter autre chose ou préféreriez-vous revoir les détails ?"
+                    ),
+                    "par-FÈ, zhə voo rə-mèr-SEE. swè-té-VOO kə noo-zek-za-mee-NYÕ lè kloz də lee-vrè-ZÕ ?"
+                    if is_advanced
+                    else "trè BYẼ, a-vek plè-ZEER ! swè-té-VOO a-zhoo-TÉ o-trə shoz ?",
+                    "Perfect, thank you. Would you like us to examine the delivery clauses in greater detail?"
+                    if is_advanced
+                    else "Very well, gladly! Would you like to add anything else or review the details?",
+                    "Clean French syntax! Keep linking phrases smoothly with 'cependant', 'en revanche', or 'sous réserve que'.",
+                    "Impeccable formal vouvoiement register." if is_advanced else ("Warm Québécois phrasing." if is_ca else "Natural polite French etiquette."),
+                ),
+                (
+                    "Excellente proposition. Si nous validons ce calendrier aujourd'hui, nous pourrons finaliser l'accord dès demain."
+                    if is_advanced
+                    else "Bien sûr, je vous prépare cela tout de suite. Avez-vous besoin d'autre chose ?",
+                    "ek-sè-LÃT pro-po-zee-SYÕ. see noo va-lee-DÕ sə ka-lã-dree-YÉ..."
+                    if is_advanced
+                    else "byẽ SÜR, zhə voo pré-PAR sə-LA too də SWEET.",
+                    "Excellent proposal. If we validate this timeline today, we can finalize the agreement tomorrow."
+                    if is_advanced
+                    else "Of course, I'll prepare that right away. Do you need anything else?",
+                    "Great verb control! Watch silent final consonants and obligatory liaisons.",
+                    "Executive Paris/Geneva boardroom tone." if is_advanced else "Warm Parisian café etiquette.",
+                ),
+                (
+                    "Ce fut un réel plaisir d'échanger avec vous. Excellente continuation et à très bientôt !",
+                    "sə fü œ̃ ré-ÈL plè-ZEER dé-shã-ZHÉ a-vek VOO. a trè byẽ-TO !",
+                    "It was a true pleasure speaking with you. Wishing you all the best and see you very soon!",
+                    "All French mission objectives achieved!",
+                    "Polished French farewell etiquette.",
+                ),
+            ]
         else:  # zh
             use_trad = dialect_variant == "zh-Hant"
             replies = [

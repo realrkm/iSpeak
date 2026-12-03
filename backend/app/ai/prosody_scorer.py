@@ -201,6 +201,7 @@ def score_pronunciation(
             "ja": "Great mora rhythm and pitch balance! Your Japanese delivery sounded smooth and polite.",
             "zh": "Superb tonal control! Your Mandarin pitch contours tracked the native tone shapes closely.",
             "sw": "Hongera! Your Kiswahili pure vowels and penultimate syllable stress sound warm and natural.",
+            "fr": "Très bien ! Your French nasal vowels, liaison, and phrase-final rhythm sounded smooth and natural.",
         }.get(language_code, "Great pronunciation!")
     elif trouble_tokens:
         sample = ", ".join(trouble_tokens[:3])
@@ -209,6 +210,7 @@ def score_pronunciation(
             "ja": f"Focus on even mora beats and High/Low pitch drop on '{sample}'. Listen at 0.7x speed and mirror the pitch contour.",
             "zh": f"Tighten the Mandarin tone contour on '{sample}'—check whether the pitch should stay flat (T1), rise (T2), dip low (T3), or fall sharply (T4).",
             "sw": f"Focus on pure vowels and placing stress on the second-to-last syllable in '{sample}'. Listen at 0.7x speed and try once more.",
+            "fr": f"Refine silent final letters, nasal vowels, and smooth liaison on '{sample}'. Listen at 0.7x speed and shadow it cleanly.",
         }.get(language_code, f"Retry '{sample}' slowly.")
     else:
         coaching_tip = {
@@ -216,6 +218,7 @@ def score_pronunciation(
             "ja": "Accurate phrasing! Keep long vowels a full two beats and soften final 'desu/masu' vowels.",
             "zh": "Words are right—widen your pitch range slightly between high Tone 1/4 peaks and low Tone 3 valleys.",
             "sw": "Mzuri sana! Keep every Kiswahili vowel pure and land cleanly on the penultimate syllable.",
+            "fr": "Bien joué ! Keep syllables even across each phrase and lift gently on the final syllable.",
         }.get(language_code, "Nice effort—try matching the reference pitch curve.")
 
     meaning_blocking = overall_score < 62.0

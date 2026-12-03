@@ -6,15 +6,18 @@ from typing import Any
 
 from app.config import CEFR_LEVELS, CEFR_META, SUPPORTED_LANGUAGES
 from app.curriculum.chinese import CHINESE_UNITS
+from app.curriculum.deep_expansion import build_expansion_units
+from app.curriculum.french import FRENCH_UNITS
 from app.curriculum.japanese import JAPANESE_UNITS
 from app.curriculum.spanish import SPANISH_UNITS
 from app.curriculum.swahili import SWAHILI_UNITS
 
 ALL_UNITS: dict[str, list[dict[str, Any]]] = {
-    "es": SPANISH_UNITS,
-    "ja": JAPANESE_UNITS,
-    "zh": CHINESE_UNITS,
-    "sw": SWAHILI_UNITS,
+    "es": SPANISH_UNITS + build_expansion_units("es"),
+    "ja": JAPANESE_UNITS + build_expansion_units("ja"),
+    "zh": CHINESE_UNITS + build_expansion_units("zh"),
+    "sw": SWAHILI_UNITS + build_expansion_units("sw"),
+    "fr": FRENCH_UNITS + build_expansion_units("fr"),
 }
 
 PLACEMENT_QUESTIONS: dict[str, list[dict[str, Any]]] = {
@@ -182,6 +185,47 @@ PLACEMENT_QUESTIONS: dict[str, list[dict[str, Any]]] = {
             "correct_index": 1,
         },
     ],
+    "fr": [
+        {
+            "id": "fr-pl-1",
+            "level": "A1",
+            "prompt": "How do you politely order a coffee at a café in France?",
+            "target_sample": "Bonjour, je voudrais un café, s'il vous plaît.",
+            "options": [
+                "Bonjour, je voudrais un café, s'il vous plaît.",
+                "Donne café vite.",
+                "Je suis un café.",
+                "Café au revoir.",
+            ],
+            "correct_index": 0,
+        },
+        {
+            "id": "fr-pl-2",
+            "level": "B1",
+            "prompt": "Choose the accurate subjunctive sentence in French:",
+            "target_sample": "Il est essentiel que nous finissions avant vendredi.",
+            "options": [
+                "Il est essentiel que nous finirons avant vendredi.",
+                "Il est essentiel que nous finissions avant vendredi.",
+                "Il est essentiel finirions vendredi.",
+                "Il est essentiel que nous avons fini hier.",
+            ],
+            "correct_index": 1,
+        },
+        {
+            "id": "fr-pl-3",
+            "level": "C1",
+            "prompt": "Select the most natural DALF C1 executive contract clause:",
+            "target_sample": "Nous serions disposés à prolonger le contrat sous réserve qu'un SLA soit garanti.",
+            "options": [
+                "On veut plus de temps si ça marche.",
+                "Nous serions disposés à prolonger le contrat sous réserve qu'un SLA soit garanti.",
+                "Prolongerons contrat parce que oui.",
+                "Sous réserve que pas cher.",
+            ],
+            "correct_index": 1,
+        },
+    ],
 }
 
 
@@ -209,12 +253,12 @@ def get_units_for_language(
     units = ALL_UNITS.get(language_code, [])
     if cefr_level:
         units = [u for u in units if u["cefr_level"] == cefr_level]
-    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast")
+    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast", "fr-CA")
     return _apply_variant(copy.deepcopy(units), use_alt)
 
 
 def get_lesson_by_id(lesson_id: str, dialect_variant: str | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast")
+    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast", "fr-CA")
     for lang_units in ALL_UNITS.values():
         for unit in lang_units:
             for lesson in unit["lessons"]:
