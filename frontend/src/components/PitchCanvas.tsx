@@ -77,21 +77,21 @@ export function PitchCanvas({
   }, [referenceContour, userContour, accentHex]);
 
   return (
-    <div className="rounded-2xl border border-slate-800/70 bg-slate-950/60 p-3 dark:bg-slate-950/70">
-      <div className="mb-1.5 flex items-center justify-between text-xs text-slate-400">
-        <span className="font-medium tracking-wide uppercase">{label}</span>
-        <div className="flex items-center gap-3">
+    <div className="studio-card rounded-2xl p-4">
+      <div className="text-studio-muted mb-2 flex items-center justify-between text-xs font-bold">
+        <span className="tracking-wider uppercase">{label}</span>
+        <div className="flex items-center gap-3.5">
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-slate-400" />
             Native Target
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-1 w-4 rounded-full" style={{ backgroundColor: accentHex }} />
+            <span className="inline-block h-1.5 w-4 rounded-full" style={{ backgroundColor: accentHex }} />
             Your Voice
           </span>
         </div>
       </div>
-      <canvas ref={canvasRef} className="h-[104px] w-full" />
+      <canvas ref={canvasRef} className="h-[112px] w-full" />
     </div>
   );
 }

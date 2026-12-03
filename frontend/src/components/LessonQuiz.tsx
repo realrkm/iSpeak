@@ -109,29 +109,29 @@ export function LessonQuiz({
   }
 
   return (
-    <div className="mx-auto max-w-2xl rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl space-y-5">
-      <div className="flex items-center justify-between text-xs text-slate-400">
-        <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-300">
+    <div className="studio-card mx-auto max-w-2xl space-y-5 rounded-3xl p-6 sm:p-7">
+      <div className="text-studio-muted flex items-center justify-between text-xs font-bold uppercase tracking-wider">
+        <span className="inline-flex items-center gap-1.5 text-indigo-500 dark:text-indigo-300">
           <HelpCircle className="h-4 w-4" /> Question {qIdx + 1} of {questions.length}
         </span>
-        <span className="font-semibold text-emerald-400">Score: {correctCount}/{qIdx + (answered ? 1 : 0)}</span>
+        <span className="text-emerald-500">Score: {correctCount}/{qIdx + (answered ? 1 : 0)}</span>
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-lg font-bold leading-snug text-white">{q.question}</h3>
+        <h3 className="text-studio-primary text-xl font-extrabold leading-snug">{q.question}</h3>
         {q.audio_text && (
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 1.0)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+              className="studio-subcard text-studio-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-85"
             >
               <Volume2 className="h-4 w-4" /> Play Audio (1.0x)
             </button>
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 0.7)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700"
+              className="studio-subcard inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-amber-500 hover:opacity-85"
             >
               <Gauge className="h-4 w-4" /> 0.7x Slow
             </button>
@@ -139,16 +139,16 @@ export function LessonQuiz({
         )}
       </div>
 
-      <div className="grid gap-2.5">
+      <div className="grid gap-3">
         {q.options.map((opt, oi) => {
-          let cls = "border-slate-800 bg-slate-950/70 text-slate-200 hover:border-slate-600";
+          let cls = "studio-subcard text-studio-primary hover:border-indigo-400";
           if (answered) {
             if (oi === q.correct_index) {
-              cls = "border-emerald-500/60 bg-emerald-950/50 text-emerald-200";
+              cls = "border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 font-bold";
             } else if (oi === selected) {
-              cls = "border-rose-500/60 bg-rose-950/50 text-rose-200";
+              cls = "border-rose-500/60 bg-rose-500/15 text-rose-700 dark:text-rose-200";
             } else {
-              cls = "border-slate-800/60 bg-slate-950/40 text-slate-500";
+              cls = "studio-subcard text-studio-muted opacity-60";
             }
           }
           return (
@@ -157,12 +157,12 @@ export function LessonQuiz({
               type="button"
               disabled={answered}
               onClick={() => choose(oi)}
-              className={`flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition ${cls}`}
+              className={`flex min-h-[52px] items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-[15px] font-medium transition ${cls}`}
             >
               <span>{opt}</span>
-              {answered && oi === q.correct_index && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />}
+              {answered && oi === q.correct_index && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />}
               {answered && oi === selected && oi !== q.correct_index && (
-                <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
               )}
             </button>
           );

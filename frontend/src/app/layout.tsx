@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "iSpeak — Offline Multilingual AI Voice Studio",
   description:
-    "100% offline Spanish, Japanese, and Mandarin Chinese language training from A1 Beginner to C2 Professional powered by Google Gemma MoE.",
+    "100% offline Spanish, Japanese, Mandarin Chinese, and Kiswahili language training from A1 Beginner to C2 Professional powered by Google Gemma MoE.",
 };
 
 export default function RootLayout({

@@ -1,16 +1,84 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --surface-0: #f6f8fc;
+  --surface-1: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --surface-0: #060913;
+  --surface-1: #0d1323;
+  --surface-2: #141c31;
+  --surface-glass: rgba(10, 15, 30, 0.84);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.65), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
   color-scheme: dark;
 }
 
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: "Inter", "Segoe UI", "Noto Sans JP", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  background-color: var(--surface-0);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", "Noto Sans JP", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+}
+
+/* Semantic Studio Surface Utilities */
+.studio-card {
+  background-color: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.studio-subcard {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.studio-glass {
+  background-color: var(--surface-glass);
+  border-color: var(--border-subtle);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.text-studio-primary {
+  color: var(--text-primary);
+}
+
+.text-studio-secondary {
+  color: var(--text-secondary);
+}
+
+.text-studio-muted {
+  color: var(--text-muted);
 }
 
 ruby rt {
-  font-size: 0.65em;
-  color: #a5b4fc;
+  font-size: 0.68em;
+  font-weight: 600;
+  color: #818cf8;
 }
 
 /* 3D Flashcard Perspective & Flip Utilities */
@@ -30,4 +98,3 @@ ruby rt {
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
-

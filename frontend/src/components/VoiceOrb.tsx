@@ -50,7 +50,7 @@ export function VoiceOrb({ state, volume, accentHex, onToggle, vadEnabled }: Voi
         </span>
       </button>
 
-      <div className="text-center text-xs font-medium text-slate-400">
+      <div className="text-studio-secondary text-center text-sm font-semibold">
         {state === "listening"
           ? vadEnabled
             ? "Listening (Hands-Free VAD — pause to send)"

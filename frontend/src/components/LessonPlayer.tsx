@@ -344,24 +344,24 @@ export function LessonPlayer({
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       {/* Lesson Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 px-5 py-3.5">
-        <div className="flex items-center gap-3">
+      <div className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4">
+        <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onExit}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            className="studio-subcard text-studio-primary flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold hover:opacity-85"
           >
             <ArrowLeft className="h-4 w-4" /> Path
           </button>
           <div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="font-semibold text-slate-200">{unit.cefr_level}</span>
+            <div className="text-studio-muted flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
+              <span className="text-studio-primary">{unit.cefr_level}</span>
               <span>•</span>
               <span>{unit.exam_badge}</span>
               <span>•</span>
               <span className="capitalize">{lesson.stage_type.replace("_", " ")}</span>
             </div>
-            <h2 className="text-base font-bold text-white">{lesson.title}</h2>
+            <h2 className="text-studio-primary text-lg font-extrabold sm:text-xl">{lesson.title}</h2>
           </div>
         </div>
 
@@ -370,35 +370,35 @@ export function LessonPlayer({
           <button
             type="button"
             onClick={() => setShowPhonetics((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
               showPhonetics
-                ? "bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40"
-                : "bg-slate-800 text-slate-400"
+                ? "bg-indigo-500/15 text-indigo-600 ring-1 ring-indigo-500/40 dark:text-indigo-300"
+                : "studio-subcard text-studio-muted"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" /> Phonetics
+            <Sparkles className="h-4 w-4" /> Phonetics
           </button>
           <button
             type="button"
             onClick={() => setShowEnglish((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
               showEnglish
-                ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                : "bg-slate-800 text-slate-400"
+                ? "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/40 dark:text-emerald-300"
+                : "studio-subcard text-studio-muted"
             }`}
           >
-            <Eye className="h-3.5 w-3.5" /> English
+            <Eye className="h-4 w-4" /> English
           </button>
           <button
             type="button"
             onClick={() => setAudioFirst((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
               audioFirst
-                ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40"
-                : "bg-slate-800 text-slate-400"
+                ? "bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/40 dark:text-amber-300"
+                : "studio-subcard text-studio-muted"
             }`}
           >
-            <Ear className="h-3.5 w-3.5" /> Audio-First
+            <Ear className="h-4 w-4" /> Audio-First
           </button>
         </div>
       </div>
@@ -407,9 +407,9 @@ export function LessonPlayer({
       {lesson.stage_type === "vocab_builder" && (
         <div className="space-y-4">
           {lesson.grammar_note && (
-            <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-4 text-sm text-indigo-100">
-              <div className="mb-1 text-xs font-semibold tracking-wider text-indigo-300 uppercase">
-                Grammar, Sound & Register Spotlight
+            <div className="rounded-3xl border border-indigo-500/30 bg-indigo-500/10 p-5 text-[15px] leading-relaxed text-studio-primary">
+              <div className="mb-1.5 text-xs font-bold tracking-wider text-indigo-600 uppercase dark:text-indigo-300">
+                Grammar, Sound &amp; Register Spotlight
               </div>
               {lesson.grammar_note}
             </div>
@@ -417,7 +417,7 @@ export function LessonPlayer({
 
           {/* Mode Switcher: Three.js 3D Cards | Games & Puzzles | Interactive Quiz | Study Sheet */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap rounded-2xl border border-slate-800 bg-slate-900/80 p-1">
+            <div className="studio-card inline-flex flex-wrap rounded-2xl p-1.5">
               {(
                 [
                   { id: "flashcards", label: "1. Three.js 3D Cards" },
@@ -430,8 +430,8 @@ export function LessonPlayer({
                   key={tab.id}
                   type="button"
                   onClick={() => setVocabMode(tab.id)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                    vocabMode === tab.id ? "text-white shadow" : "text-slate-400 hover:text-slate-200"
+                  className={`min-h-[40px] rounded-xl px-4 py-2 text-sm font-bold transition ${
+                    vocabMode === tab.id ? "text-white shadow-md" : "text-studio-secondary hover:opacity-80"
                   }`}
                   style={vocabMode === tab.id ? { backgroundColor: accentHex } : undefined}
                 >
