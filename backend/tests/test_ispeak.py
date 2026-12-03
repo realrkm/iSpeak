@@ -50,10 +50,14 @@ def test_all_18_language_level_tracks_have_4_stages():
 def test_numbers_and_letters_foundation_units_and_quizzes():
     for lang in SUPPORTED_LANGUAGES:
         a1_units = get_units_for_language(lang, "A1")
-        assert len(a1_units) >= 2
-        u0 = a1_units[0]
-        assert u0["id"] == f"{lang}-a1-u0"
-        l1 = u0["lessons"][0]
+        # 4 expert-sequenced novice foundation units: u0 (Letters/Numbers), u1 (Greetings), u2 (Core Structure), u3 (Time/Routine)
+        assert len(a1_units) >= 4
+        ids = [u["id"] for u in a1_units[:4]]
+        assert ids == [f"{lang}-a1-u0", f"{lang}-a1-u1", f"{lang}-a1-u2", f"{lang}-a1-u3"]
+        for u in a1_units:
+            stages = {lesson["stage_type"] for lesson in u["lessons"]}
+            assert stages == {"vocab_builder", "phonetics_lab", "guided_speaking", "voice_roleplay"}
+        l1 = a1_units[0]["lessons"][0]
         assert len(l1["items"]) >= 4
         assert len(l1.get("quizzes", [])) >= 3
 

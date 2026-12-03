@@ -160,8 +160,8 @@ sequenceDiagram
 
 ## Curated Curriculum Matrix (18 Tracks)
 
-Every language ships offline across all **6 CEFR tiers** with **4 structured lesson stages per unit** (including dedicated foundational **Letters/Kana/Pinyin & Numbers 0–100 Pronunciation** A1 units in Spanish, Japanese, and Mandarin):
-1. **Stage 1 — Vocab & Grammar Builder (3D Flashcards + Interactive Quiz + Study Sheet):** True 3D flip flashcards with Reverse Recall mode, audio-enabled multiple-choice quizzes, clickable word-tap popovers, `1.0x`/`0.7x` audio, and Audio-First ear-training toggle.
+Every language ships offline across all **6 CEFR tiers** with **4 structured lesson stages per unit**—starting with a **4-unit novice-to-confident A1 foundation** (*Letters/Kana/Pinyin & Numbers 0–100*, *Greetings & Ordering*, *Core Sentence Structure / Particles / Measure Words*, and *Time, Weekdays & Daily Routine*):
+1. **Stage 1 — Vocab & Grammar Builder (Three.js 3D Cards + Games & Puzzles + Quiz + Study Sheet):** Real WebGL **Three.js** interactive 3D flip flashcards with hover parallax & studio lighting, an **Interactive Games & Puzzles Arcade** (*Pairs Match Arena*, *Sentence Tile Unscramble Puzzle*, *Audio Speed Sprint*), audio-enabled quizzes, clickable word-tap popovers, and `1.0x`/`0.7x` audio.
 2. **Stage 2 — Phonetics & Tone Lab:** Minimal-pair & numbers/letters shadowing with live F0 Pitch Curve comparison and syllable-level color coding.
 3. **Stage 3 — Guided Speaking Drills:** Realistic Q&A prompts scored immediately with spoken coaching tips.
 4. **Stage 4 — Boss Mission (Live Voice Roleplay):** Goal-driven multi-turn voice conversation with live mission objective tracking and Google Gemma MoE coaching.

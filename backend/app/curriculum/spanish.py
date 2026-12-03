@@ -293,6 +293,264 @@ SPANISH_UNITS = [
             },
         ],
     },
+    # ===================== A1 UNIT 3: PRONOUNS, SER/ESTAR & CORE VERBS =====================
+    {
+        "id": "es-a1-u2",
+        "language_code": "es",
+        "cefr_level": "A1",
+        "exam_badge": "DELE A1",
+        "order": 3,
+        "title": "Pronouns, Ser vs. Estar & Core Sentence Building",
+        "description": "Think like a Spanish speaker from day one: master grammatical gender, Ser vs. Estar, Tener, and core question words.",
+        "domain": "Core Grammar & Structure",
+        "lessons": [
+            {
+                "id": "es-a1-u2-l1",
+                "stage_type": "vocab_builder",
+                "title": "Ser vs. Estar, Gender & Question Words",
+                "subtitle": "Master the two 'to be' verbs and build real sentences",
+                "xp_reward": 40,
+                "grammar_note": "Use SER for permanent identity, origin, and profession ('Soy ingeniero'). Use ESTAR for location and temporary feelings/states ('Estoy en Madrid, estoy feliz'). Use TENER for age and hunger ('Tengo veinte años').",
+                "items": [
+                    {
+                        "target": "Yo soy estudiante, pero hoy estoy muy cansado.",
+                        "variant_alt": "Soy estudiante, pero hoy estoy muy cansado.",
+                        "phonetic": "yo soy es-tu-DYAN-te, PE-ro oy es-TOY mwi kan-SA-do",
+                        "english": "I am a student (identity: ser), but today I am very tired (state: estar).",
+                        "tokens": [
+                            {"text": "Yo soy", "phonetic": "yo soy", "meaning": "I am (identity/origin)", "pos": "verb (ser)"},
+                            {"text": "estudiante", "phonetic": "es-tu-DYAN-te", "meaning": "student", "pos": "noun"},
+                            {"text": "pero hoy", "phonetic": "PE-ro oy", "meaning": "but today", "pos": "conjunction"},
+                            {"text": "estoy cansado", "phonetic": "es-TOY kan-SA-do", "meaning": "I am tired (state)", "pos": "verb (estar)"},
+                        ],
+                    },
+                    {
+                        "target": "El libro está en la mesa y la ventana está abierta.",
+                        "phonetic": "el LI-bro es-TÁ en la ME-sa i la ben-TA-na es-TÁ a-BYER-ta",
+                        "english": "The book is on the table and the window is open.",
+                        "tokens": [
+                            {"text": "El libro", "phonetic": "el LI-bro", "meaning": "the book (masculine)", "pos": "noun"},
+                            {"text": "está en", "phonetic": "es-TÁ en", "meaning": "is located on/in", "pos": "verb (estar)"},
+                            {"text": "la mesa", "phonetic": "la ME-sa", "meaning": "the table (feminine)", "pos": "noun"},
+                            {"text": "abierta", "phonetic": "a-BYER-ta", "meaning": "open (fem. agreement)", "pos": "adjective"},
+                        ],
+                    },
+                    {
+                        "target": "¿Dónde vives? Tengo veinticinco años y tengo hambre.",
+                        "variant_alt": "¿Dónde vives? Tengo veinticinco años y tengo hambre.",
+                        "phonetic": "¿DON-de BI-bes? TEN-go beyn-ti-SIN-ko A-ños i TEN-go AM-bre",
+                        "english": "Where do you live? I am 25 years old and I am hungry.",
+                        "tokens": [
+                            {"text": "¿Dónde?", "phonetic": "DON-de", "meaning": "Where?", "pos": "question"},
+                            {"text": "Tengo años", "phonetic": "TEN-go A-ños", "meaning": "I am ... years old (lit. I have)", "pos": "verb (tener)"},
+                            {"text": "tengo hambre", "phonetic": "TEN-go AM-bre", "meaning": "I am hungry", "pos": "idiom"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "Which verb completes 'Madrid ____ en España' (location)?",
+                        "audio_text": "Madrid está en España",
+                        "options": ["es (ser)", "está (estar)", "tiene (tener)", "hay"],
+                        "correct_index": 1,
+                        "explanation": "Locations ALWAYS use ESTAR, even when a city never moves!",
+                    },
+                    {
+                        "question": "How do you say 'I am 30 years old' naturally in Spanish?",
+                        "audio_text": "Tengo treinta años",
+                        "options": ["Soy treinta años", "Estoy treinta años", "Tengo treinta años", "Hago treinta años"],
+                        "correct_index": 2,
+                        "explanation": "Spanish uses TENER ('to have') for age: Tengo treinta años.",
+                    },
+                    {
+                        "question": "Why does 'la ventana abierta' end in '-a'?",
+                        "audio_text": "la ventana está abierta",
+                        "options": [
+                            "Adjectives match the feminine gender of 'la ventana'",
+                            "All Spanish adjectives end in '-a'",
+                            "It indicates past tense",
+                            "It is plural",
+                        ],
+                        "correct_index": 0,
+                        "explanation": "Spanish articles and adjectives agree in gender and number with the noun.",
+                    },
+                ],
+            },
+            {
+                "id": "es-a1-u2-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Question Word Stress & Soft B/V",
+                "subtitle": "Deliver crisp accented question words and natural soft B/V",
+                "xp_reward": 35,
+                "focus_feature": "Interrogative Stress & Bilabial B/V",
+                "items": [
+                    {
+                        "target": "¿Qué? · ¿Quién? · ¿Dónde? · ¿Cuándo? · ¿Por qué?",
+                        "phonetic": "ké · kyen · DON-de · KWAN-do · por KÉ",
+                        "english": "What? · Who? · Where? · When? · Why?",
+                        "tip": "All Spanish question words carry a written accent and receive a strong pitch peak.",
+                        "expected_contour": [0.8, 0.78, 0.82, 0.4, 0.8, 0.4, 0.45, 0.85],
+                    },
+                ],
+            },
+            {
+                "id": "es-a1-u2-l3",
+                "stage_type": "guided_speaking",
+                "title": "Introducing Yourself with Ser, Estar & Tener",
+                "subtitle": "Combine identity, origin, age, and mood in one fluent response",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "¡Hola! ¿De dónde eres, a qué te dedicas y cómo estás hoy?",
+                        "prompt_phonetic": "O-la! ¿de DON-de E-res, a ké te de-DI-kas i KO-mo es-TÁS oy?",
+                        "prompt_english": "Hi! Where are you from, what do you do, and how are you today?",
+                        "expected_target": "Soy de Canadá, soy diseñador y hoy estoy muy contento.",
+                        "expected_phonetic": "soy de ka-na-DÁ, soy di-se-ña-DOR i oy es-TOY mwi kon-TEN-to",
+                        "expected_english": "I am from Canada, I am a designer, and today I am very happy.",
+                    }
+                ],
+            },
+            {
+                "id": "es-a1-u2-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: First Day at a Spanish Language Exchange",
+                "subtitle": "Introduce your background, location, and ask questions using Ser/Estar/Tener",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Diego, a warm host at a local Spanish-English language exchange meetup",
+                    "opening_target": "¡Bienvenido al intercambio! ¿Cómo te llamas, de dónde eres y cómo estás hoy?",
+                    "opening_phonetic": "byen-be-NI-do al in-ter-KAM-byo! ¿KO-mo te YA-mas, de DON-de E-res i KO-mo es-TÁS oy?",
+                    "opening_english": "Welcome to the exchange! What is your name, where are you from, and how are you today?",
+                    "objectives": [
+                        "State your origin or profession using SER",
+                        "Describe how you feel or where you are using ESTAR",
+                        "Ask Diego a question using ¿Dónde?, ¿Qué?, or ¿Cuántos?",
+                    ],
+                },
+            },
+        ],
+    },
+    # ===================== A1 UNIT 4: TIME, DAYS & DAILY ROUTINE =====================
+    {
+        "id": "es-a1-u3",
+        "language_code": "es",
+        "cefr_level": "A1",
+        "exam_badge": "DELE A1",
+        "order": 4,
+        "title": "Time, Days of the Week & Daily Routine",
+        "description": "Tell time naturally, master days of the week, and conjugate regular -ar, -er, and -ir verbs in daily life.",
+        "domain": "Time & Daily Life",
+        "lessons": [
+            {
+                "id": "es-a1-u3-l1",
+                "stage_type": "vocab_builder",
+                "title": "Telling Time, Days & Regular Present Verbs",
+                "subtitle": "3D Flashcards, Quiz & Games for daily schedules",
+                "xp_reward": 40,
+                "grammar_note": "Days of the week in Spanish are lowercase ('lunes, martes...') and use 'el' for 'on' ('el lunes' = on Monday). Regular present verbs follow crisp patterns: hablar→hablo, comer→como, vivir→vivo.",
+                "items": [
+                    {
+                        "target": "Son las ocho y media de la mañana.",
+                        "phonetic": "son las O-cho i ME-dya de la ma-ÑA-na",
+                        "english": "It is 8:30 in the morning.",
+                        "tokens": [
+                            {"text": "Son las ocho", "phonetic": "son las O-cho", "meaning": "It is eight o'clock", "pos": "time"},
+                            {"text": "y media", "phonetic": "i ME-dya", "meaning": "and a half (:30)", "pos": "time"},
+                            {"text": "de la mañana", "phonetic": "de la ma-ÑA-na", "meaning": "in the morning (AM)", "pos": "phrase"},
+                        ],
+                    },
+                    {
+                        "target": "De lunes a viernes trabajo, estudio español y como en casa.",
+                        "phonetic": "de LU-nes a BYER-nes tra-BA-ho, es-TU-dyo es-pa-ÑOL i KO-mo en KA-sa",
+                        "english": "From Monday to Friday I work, study Spanish, and eat at home.",
+                        "tokens": [
+                            {"text": "De lunes a viernes", "phonetic": "de LU-nes a BYER-nes", "meaning": "Monday to Friday", "pos": "phrase"},
+                            {"text": "trabajo", "phonetic": "tra-BA-ho", "meaning": "I work (-ar verb)", "pos": "verb"},
+                            {"text": "como", "phonetic": "KO-mo", "meaning": "I eat (-er verb)", "pos": "verb"},
+                        ],
+                    },
+                    {
+                        "target": "Los sábados y domingos vivo tranquilo con mi familia.",
+                        "phonetic": "los SÁ-ba-dos i do-MIN-gos BI-bo tran-KI-lo kon mi fa-MI-lya",
+                        "english": "On Saturdays and Sundays I live peacefully with my family.",
+                        "tokens": [
+                            {"text": "Los sábados", "phonetic": "los SÁ-ba-dos", "meaning": "On Saturdays", "pos": "time"},
+                            {"text": "vivo", "phonetic": "BI-bo", "meaning": "I live (-ir verb)", "pos": "verb"},
+                            {"text": "con mi familia", "phonetic": "kon mi fa-MI-lya", "meaning": "with my family", "pos": "phrase"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How do you say 'It is 1:15' in Spanish (singular hour)?",
+                        "audio_text": "Es la una y cuarto",
+                        "options": ["Son las una y cuarto", "Es la una y cuarto", "Está una y media", "Tengo una y cuarto"],
+                        "correct_index": 1,
+                        "explanation": "Use 'Es la una' (singular) for 1:00–1:59, and 'Son las...' for 2:00–12:59!",
+                    },
+                    {
+                        "question": "Which phrase means 'On Mondays I study Spanish'?",
+                        "audio_text": "Los lunes estudio español",
+                        "options": ["En lunes estudio español", "Los lunes estudio español", "A lunes estudio español", "Por lunes estudio español"],
+                        "correct_index": 1,
+                        "explanation": "Spanish uses 'el lunes' (on Monday) and 'los lunes' (on Mondays)—never 'en lunes'.",
+                    },
+                ],
+            },
+            {
+                "id": "es-a1-u3-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Days & Routine Rhythm",
+                "subtitle": "Keep weekday stress crisp, especially miércoles & sábado",
+                "xp_reward": 35,
+                "focus_feature": "Antepenultimate Stress (Esdrújulas)",
+                "items": [
+                    {
+                        "target": "lunes, martes, miércoles, jueves, viernes, sábado, domingo",
+                        "phonetic": "LU-nes, MAR-tes, MYÉR-ko-les, HWE-bes, BYER-nes, SÁ-ba-do, do-MIN-go",
+                        "english": "Monday through Sunday",
+                        "tip": "Hit the accented first syllable sharply on 'MYÉR-ko-les' and 'SÁ-ba-do'.",
+                        "expected_contour": [0.7, 0.35, 0.72, 0.35, 0.85, 0.3, 0.72, 0.35, 0.84, 0.3],
+                    }
+                ],
+            },
+            {
+                "id": "es-a1-u3-l3",
+                "stage_type": "guided_speaking",
+                "title": "Sharing Your Weekly Schedule",
+                "subtitle": "Describe what time you wake up and study aloud",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "¿A qué hora trabajas y qué haces los fines de semana?",
+                        "prompt_phonetic": "¿a ké O-ra tra-BA-has i ké A-ses los FI-nes de se-MA-na?",
+                        "prompt_english": "What time do you work and what do you do on weekends?",
+                        "expected_target": "Trabajo a las nueve de la mañana y los sábados descanso con mi familia.",
+                        "expected_phonetic": "tra-BA-ho a las NWE-be de la ma-ÑA-na i los SÁ-ba-dos des-KAN-so kon mi fa-MI-lya",
+                        "expected_english": "I work at 9 AM and on Saturdays I rest with my family.",
+                    }
+                ],
+            },
+            {
+                "id": "es-a1-u3-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Planning a Weekend Meetup",
+                "subtitle": "Coordinate day, time, and activity with your Spanish friend",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Mateo, your Spanish friend trying to schedule coffee or lunch this week",
+                    "opening_target": "¡Hola! ¿Qué día estás libre esta semana y a qué hora nos vemos?",
+                    "opening_phonetic": "O-la! ¿ké DÍ-a es-TÁS LI-bre ES-ta se-MA-na i a ké O-ra nos BE-mos?",
+                    "opening_english": "Hi! What day are you free this week and what time should we meet?",
+                    "objectives": [
+                        "Name a day of the week using 'el' or 'los'",
+                        "Propose a specific time using 'a las...'",
+                        "Describe one part of your routine using a regular present verb",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A2 ELEMENTARY =====================
     {
         "id": "es-a2-u1",

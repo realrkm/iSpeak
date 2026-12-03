@@ -262,6 +262,248 @@ JAPANESE_UNITS = [
             },
         ],
     },
+    # ===================== A1 UNIT 3: SOV WORD ORDER & CORE PARTICLES =====================
+    {
+        "id": "ja-a1-u2",
+        "language_code": "ja",
+        "cefr_level": "A1",
+        "exam_badge": "JLPT N5",
+        "order": 3,
+        "title": "Japanese Word Order (SOV) & Core Particles",
+        "description": "Unlock how Japanese sentences actually work: Subject-Object-Verb order and the 5 essential particles (は, を, に, で, の).",
+        "domain": "Core Grammar & Structure",
+        "lessons": [
+            {
+                "id": "ja-a1-u2-l1",
+                "stage_type": "vocab_builder",
+                "title": "Core Particles (は・を・に・で・の) & Polite Verbs",
+                "subtitle": "Build complete Japanese sentences with Desu / Masu & negative forms",
+                "xp_reward": 40,
+                "grammar_note": "In Japanese, the verb ALWAYS comes at the end! Particles act like GPS tags attached AFTER nouns: は (wa) marks topic, を (o) marks direct object, に (ni) marks destination/time, で (de) marks action location, and の (no) shows possession.",
+                "items": [
+                    {
+                        "target": "私はカフェでコーヒーを飲みます。",
+                        "phonetic": "わたし は カフェ で コーヒー を のみます (Watashi wa kafe de kōhī o nomimasu)",
+                        "english": "I drink coffee at the café.",
+                        "tokens": [
+                            {"text": "私は", "phonetic": "watashi wa", "meaning": "As for me (topic)", "pos": "topic"},
+                            {"text": "カフェで", "phonetic": "kafe de", "meaning": "at the café (action place)", "pos": "location"},
+                            {"text": "コーヒーを", "phonetic": "kōhī o", "meaning": "coffee (object)", "pos": "object"},
+                            {"text": "飲みます", "phonetic": "nomimasu", "meaning": "drink (polite)", "pos": "verb"},
+                        ],
+                    },
+                    {
+                        "target": "これは私の日本語の本です。",
+                        "phonetic": "これ は わたし の にほんご の ほん です (Kore wa watashi no Nihongo no hon desu)",
+                        "english": "This is my Japanese book.",
+                        "tokens": [
+                            {"text": "これは", "phonetic": "kore wa", "meaning": "This (topic)", "pos": "pronoun"},
+                            {"text": "私の", "phonetic": "watashi no", "meaning": "my (possessive の)", "pos": "modifier"},
+                            {"text": "日本語の本", "phonetic": "Nihongo no hon", "meaning": "Japanese book", "pos": "noun phrase"},
+                            {"text": "です", "phonetic": "desu", "meaning": "is (polite copula)", "pos": "copula"},
+                        ],
+                    },
+                    {
+                        "target": "今日は会社に行きません。家で勉強します。",
+                        "phonetic": "きょう は かいしゃ に いきません。いえ で べんきょう します (Kyō wa kaisha ni ikimasen. Ie de benkyō shimasu)",
+                        "english": "Today I am not going to the office. I study at home.",
+                        "tokens": [
+                            {"text": "会社に", "phonetic": "kaisha ni", "meaning": "to the company (destination)", "pos": "destination"},
+                            {"text": "行きません", "phonetic": "ikimasen", "meaning": "do not go (negative)", "pos": "verb"},
+                            {"text": "家で", "phonetic": "ie de", "meaning": "at home (action place)", "pos": "location"},
+                            {"text": "勉強します", "phonetic": "benkyō shimasu", "meaning": "study", "pos": "verb"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "Which particle marks the location where an action happens ('I study AT home')?",
+                        "audio_text": "家で勉強します",
+                        "options": ["を (o)", "で (de)", "の (no)", "か (ka)"],
+                        "correct_index": 1,
+                        "explanation": "で (de) marks the place where an action occurs, whereas に (ni) marks a destination or static existence.",
+                    },
+                    {
+                        "question": "Where does the main verb always go in a standard Japanese sentence?",
+                        "audio_text": "私はコーヒーを飲みます",
+                        "options": ["At the very beginning", "Right after the topic は", "At the very end (SOV order)", "Before the object を"],
+                        "correct_index": 2,
+                        "explanation": "Japanese is strictly Subject–Object–Verb (SOV): verbs come at the end of the clause.",
+                    },
+                    {
+                        "question": "How do you make '行きます (ikimasu — go)' polite negative ('do not go')?",
+                        "audio_text": "行きません",
+                        "options": ["行きない", "行きません (ikimasen)", "行きでした", "行きますか"],
+                        "correct_index": 1,
+                        "explanation": "Change '-masu' to '-masen' for polite negative: 行きます → 行きません.",
+                    },
+                ],
+            },
+            {
+                "id": "ja-a1-u2-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Particle Flow & Question Intonation (か)",
+                "subtitle": "Attach particles smoothly to nouns without unnatural pauses",
+                "xp_reward": 35,
+                "focus_feature": "Noun + Particle Pitch Cohesion",
+                "items": [
+                    {
+                        "target": "何を食べますか。どこに行きますか。",
+                        "phonetic": "なに を たべますか。どこ に いきますか (Nani o tabemasu ka? Doko ni ikimasu ka?)",
+                        "english": "What will you eat? Where are you going?",
+                        "tip": "Treat 'nani-o' and 'doko-ni' as single smooth breath units and lift slightly on final 'ka'.",
+                        "expected_contour": [0.7, 0.4, 0.55, 0.65, 0.78, 0.72, 0.4, 0.55, 0.75],
+                    }
+                ],
+            },
+            {
+                "id": "ja-a1-u2-l3",
+                "stage_type": "guided_speaking",
+                "title": "Describing Your Plans with Particles",
+                "subtitle": "Answer where you are going and what you will do aloud",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "今日はどこに行きますか。そこで何をしますか。",
+                        "prompt_phonetic": "きょう は どこ に いきますか。そこで なに を しますか。",
+                        "prompt_english": "Where are you going today? What will you do there?",
+                        "expected_target": "図書館に行きます。図書館で日本語を勉強します。",
+                        "expected_phonetic": "としょかん に いきます。としょかん で にほんご を べんきょう します。",
+                        "expected_english": "I am going to the library. I will study Japanese at the library.",
+                    }
+                ],
+            },
+            {
+                "id": "ja-a1-u2-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Chatting with a Tokyo Classmate",
+                "subtitle": "Talk about what you eat, study, and where you go using core particles",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Aoi, your friendly university classmate in Tokyo",
+                    "opening_target": "こんにちは！今日の午後、どこに行きますか。一緒にカフェで勉強しませんか。",
+                    "opening_phonetic": "こんにちは！きょう の ごご、どこ に いきますか。いっしょ に カフェ で べんきょう しませんか。",
+                    "opening_english": "Hi! Where are you going this afternoon? Would you like to study together at a café?",
+                    "objectives": [
+                        "Use に (ni) to state a destination",
+                        "Use で (de) + を (o) to describe an activity",
+                        "Use a polite -masu or -masen verb ending cleanly",
+                    ],
+                },
+            },
+        ],
+    },
+    # ===================== A1 UNIT 4: TIME, DAYS & DAILY ROUTINE =====================
+    {
+        "id": "ja-a1-u3",
+        "language_code": "ja",
+        "cefr_level": "A1",
+        "exam_badge": "JLPT N5",
+        "order": 4,
+        "title": "Time, Days of the Week & Daily Routine",
+        "description": "Tell time (時・分), master days of the week (月〜日), and narrate your daily habits smoothly.",
+        "domain": "Time & Daily Life",
+        "lessons": [
+            {
+                "id": "ja-a1-u3-l1",
+                "stage_type": "vocab_builder",
+                "title": "Telling Time, Weekdays & Daily Verbs",
+                "subtitle": "3D Flashcards, Quiz & Games for Japanese schedules",
+                "xp_reward": 40,
+                "grammar_note": "Attach に (ni) after specific clock times ('七時に起きます' = wake up at 7:00), but NOT after relative words like 今日 (today) or 毎日 (every day).",
+                "items": [
+                    {
+                        "target": "毎日七時半に起きて、八時に朝ご飯を食べます。",
+                        "phonetic": "まいにち しちじはん に おきて、はちじ に あさごはん を たべます",
+                        "english": "Every day I wake up at 7:30 and eat breakfast at 8:00.",
+                        "tokens": [
+                            {"text": "毎日", "phonetic": "まいにち · mainichi", "meaning": "every day", "pos": "time"},
+                            {"text": "七時半に", "phonetic": "しちじはん に · shichiji-han ni", "meaning": "at 7:30", "pos": "time"},
+                            {"text": "朝ご飯", "phonetic": "あさごはん · asagohan", "meaning": "breakfast", "pos": "noun"},
+                        ],
+                    },
+                    {
+                        "target": "月曜日から金曜日まで働きます。週末は家族と過ごします。",
+                        "phonetic": "げつようび から きんようび まで はたらきます。しゅうまつ は かぞく と すごします",
+                        "english": "I work from Monday to Friday. On weekends I spend time with family.",
+                        "tokens": [
+                            {"text": "月曜日から", "phonetic": "げつようび から", "meaning": "from Monday", "pos": "time"},
+                            {"text": "金曜日まで", "phonetic": "きんようび まで", "meaning": "until Friday", "pos": "time"},
+                            {"text": "家族と", "phonetic": "かぞく と · kazoku to", "meaning": "with family", "pos": "phrase"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How is '4:00' pronounced in Japanese time?",
+                        "audio_text": "四時です",
+                        "options": ["よんじ (yonji)", "よじ (yoji)", "しじ (shiji)", "よつじ (yotsuji)"],
+                        "correct_index": 1,
+                        "explanation": "4:00 is irregular: 四時 is always よじ (yoji), and 9:00 is くじ (kuji).",
+                    },
+                    {
+                        "question": "Which particle pair means 'from Monday to Friday'?",
+                        "audio_text": "月曜日から金曜日まで",
+                        "options": ["は…を", "から…まで (kara...made)", "で…に", "の…と"],
+                        "correct_index": 1,
+                        "explanation": "から (kara) = from, まで (made) = until/to.",
+                    },
+                ],
+            },
+            {
+                "id": "ja-a1-u3-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Clock Times & Special Readings",
+                "subtitle": "Master yoji (4:00), shichiji (7:00), kuji (9:00), and han (:30)",
+                "xp_reward": 35,
+                "focus_feature": "Irregular Time Readings",
+                "items": [
+                    {
+                        "target": "四時 (よじ) · 七時 (しちじ) · 九時 (くじ) · 半 (はん)",
+                        "phonetic": "yo-ji (4:00) · shi-chi-ji (7:00) · ku-ji (9:00) · han (:30)",
+                        "english": "4:00, 7:00, 9:00, and half-past",
+                        "tip": "Keep 'yoji' and 'kuji' crisp with two short beats—never say 'yonji' or 'kyūji'.",
+                        "expected_contour": [0.75, 0.35, 0.45, 0.72, 0.35, 0.75, 0.35, 0.7],
+                    }
+                ],
+            },
+            {
+                "id": "ja-a1-u3-l3",
+                "stage_type": "guided_speaking",
+                "title": "Telling Your Daily Routine Aloud",
+                "subtitle": "State your wake-up time and work schedule clearly",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "毎朝何時に起きますか。仕事は何時から何時までですか。",
+                        "prompt_phonetic": "まいあさ なんじ に おきますか。しごと は なんじ から なんじ まで ですか。",
+                        "prompt_english": "What time do you wake up every morning? From what time to what time is work?",
+                        "expected_target": "七時に起きます。仕事は九時から五時までです。",
+                        "expected_phonetic": "しちじ に おきます。しごと は くじ から ごじ まで です。",
+                        "expected_english": "I wake up at 7:00. Work is from 9:00 to 5:00.",
+                    }
+                ],
+            },
+            {
+                "id": "ja-a1-u3-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Scheduling a Dinner in Tokyo",
+                "subtitle": "Agree on a day of the week and clock time with your friend",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Ren, your friend in Tokyo coordinating dinner this week",
+                    "opening_target": "今週の金曜日か土曜日、何時に会えますか。七時半はどうですか。",
+                    "opening_phonetic": "こんしゅう の きんようび か どようび、なんじ に あえますか。しちじはん は どう ですか。",
+                    "opening_english": "This Friday or Saturday, what time can we meet? How about 7:30?",
+                    "objectives": [
+                        "Confirm a day of the week clearly",
+                        "State a time using 〜時 (ji) or 〜時半 (ji-han)",
+                        "Mention one part of your daily schedule",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A2 / JLPT N4 =====================
     {
         "id": "ja-a2-u1",

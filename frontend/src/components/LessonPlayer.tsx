@@ -26,6 +26,7 @@ import type {
   Unit,
 } from "@/lib/types";
 import { FlashcardDeck3D } from "./FlashcardDeck3D";
+import { LessonGames } from "./LessonGames";
 import { LessonQuiz } from "./LessonQuiz";
 import { PitchCanvas } from "./PitchCanvas";
 import { VoiceOrb } from "./VoiceOrb";
@@ -70,8 +71,9 @@ export function LessonPlayer({
   const [audioFirst, setAudioFirst] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [activeToken, setActiveToken] = useState<GlossToken | null>(null);
-  const [vocabMode, setVocabMode] = useState<"flashcards" | "quiz" | "sheet">("flashcards");
+  const [vocabMode, setVocabMode] = useState<"flashcards" | "games" | "quiz" | "sheet">("flashcards");
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [gameScore, setGameScore] = useState<number | null>(null);
 
   // Voice & Coaching state
   const [orbState, setOrbState] = useState<"idle" | "listening" | "thinking" | "speaking">("idle");
@@ -413,21 +415,22 @@ export function LessonPlayer({
             </div>
           )}
 
-          {/* Mode Switcher: 3D Flashcards | Interactive Quiz | Study Sheet */}
+          {/* Mode Switcher: Three.js 3D Cards | Games & Puzzles | Interactive Quiz | Study Sheet */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-2xl border border-slate-800 bg-slate-900/80 p-1">
+            <div className="inline-flex flex-wrap rounded-2xl border border-slate-800 bg-slate-900/80 p-1">
               {(
                 [
-                  { id: "flashcards", label: "1. 3D Flashcards" },
-                  { id: "quiz", label: quizScore !== null ? `2. Quiz (${quizScore}%)` : "2. Interactive Quiz" },
-                  { id: "sheet", label: "3. Full Study Sheet" },
+                  { id: "flashcards", label: "1. Three.js 3D Cards" },
+                  { id: "games", label: gameScore !== null ? `2. Games (${gameScore}%)` : "2. Games & Puzzles" },
+                  { id: "quiz", label: quizScore !== null ? `3. Quiz (${quizScore}%)` : "3. Interactive Quiz" },
+                  { id: "sheet", label: "4. Study Sheet" },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setVocabMode(tab.id)}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     vocabMode === tab.id ? "text-white shadow" : "text-slate-400 hover:text-slate-200"
                   }`}
                   style={vocabMode === tab.id ? { backgroundColor: accentHex } : undefined}
@@ -436,9 +439,11 @@ export function LessonPlayer({
                 </button>
               ))}
             </div>
-            {quizScore !== null && (
+            {(quizScore !== null || gameScore !== null) && (
               <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                Quiz Score Logged: {quizScore}%
+                {quizScore !== null ? `Quiz ${quizScore}%` : ""}
+                {quizScore !== null && gameScore !== null ? " · " : ""}
+                {gameScore !== null ? `Game ${gameScore}%` : ""}
               </span>
             )}
           </div>
@@ -450,7 +455,20 @@ export function LessonPlayer({
               showPhonetics={showPhonetics}
               onPlayAudio={(text, speed) => playPhrase(text, speed)}
               onSelectToken={(tok) => setActiveToken(tok)}
+              onStartGames={() => setVocabMode("games")}
               onStartQuiz={() => setVocabMode("quiz")}
+            />
+          )}
+
+          {vocabMode === "games" && (
+            <LessonGames
+              items={currentItems}
+              accentHex={accentHex}
+              onPlayAudio={(text, speed) => playPhrase(text, speed)}
+              onGameScore={(pct) => {
+                setGameScore((prev) => (prev === null ? pct : Math.max(prev, pct)));
+                setScores((prev) => [...prev, pct]);
+              }}
             />
           )}
 

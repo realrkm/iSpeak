@@ -276,6 +276,254 @@ CHINESE_UNITS = [
             },
         ],
     },
+    # ===================== A1 UNIT 3: SVO STRUCTURE, MEASURE WORDS & NEGATION =====================
+    {
+        "id": "zh-a1-u2",
+        "language_code": "zh",
+        "cefr_level": "A1",
+        "exam_badge": "HSK 1–2",
+        "order": 3,
+        "title": "Core Sentence Structure, Measure Words & Negation",
+        "description": "Master Mandarin's rock-solid logic: SVO order, 是/有/在, 不 vs. 没 negation, measure words (个, 杯, 本), and 吗 questions.",
+        "domain": "Core Grammar & Structure",
+        "lessons": [
+            {
+                "id": "zh-a1-u2-l1",
+                "stage_type": "vocab_builder",
+                "title": "是 / 有 / 在, Measure Words & Questions",
+                "subtitle": "Build crisp, accurate Mandarin sentences without verb conjugation",
+                "xp_reward": 40,
+                "grammar_note": "Good news: Chinese verbs NEVER conjugate for tense or person! Remember three golden rules: (1) Always place a Measure Word between a number and noun (一本书, 两杯茶), (2) Negate 有 with 没 (没有), and most other verbs with 不, (3) Add 吗 at the end to turn any statement into a yes/no question.",
+                "items": [
+                    {
+                        "target": "我是工程师，我在上海工作。",
+                        "variant_alt": "我是工程師，我在上海工作。",
+                        "phonetic": "wǒ shì gōngchéngshī, wǒ zài Shànghǎi gōngzuò",
+                        "english": "I am an engineer; I work in Shanghai.",
+                        "tokens": [
+                            {"text": "我是", "phonetic": "wǒ shì", "meaning": "I am (noun = noun)", "pos": "verb"},
+                            {"text": "工程师", "phonetic": "gōngchéngshī", "meaning": "engineer", "pos": "noun"},
+                            {"text": "在上海", "phonetic": "zài Shànghǎi", "meaning": "in Shanghai (place before verb)", "pos": "preposition"},
+                            {"text": "工作", "phonetic": "gōngzuò", "meaning": "to work", "pos": "verb"},
+                        ],
+                    },
+                    {
+                        "target": "我有两本中文书，但是我没有词典。",
+                        "variant_alt": "我有兩本中文書，但是我沒有詞典。",
+                        "phonetic": "wǒ yǒu liǎng běn Zhōngwén shū, dànshì wǒ méiyǒu cídiǎn",
+                        "english": "I have two Chinese books, but I don't have a dictionary.",
+                        "tokens": [
+                            {"text": "两本", "phonetic": "liǎng běn", "meaning": "two + measure word for books", "pos": "measure"},
+                            {"text": "中文书", "phonetic": "Zhōngwén shū", "meaning": "Chinese book", "pos": "noun"},
+                            {"text": "没有", "phonetic": "méiyǒu", "meaning": "do not have (never 不有!)", "pos": "negation"},
+                        ],
+                    },
+                    {
+                        "target": "你喜欢喝咖啡吗？我不喝咖啡，我喜欢喝茶。",
+                        "variant_alt": "你喜歡喝咖啡嗎？我不喝咖啡，我喜歡喝茶。",
+                        "phonetic": "nǐ xǐhuan hē kāfēi ma? wǒ bù hē kāfēi, wǒ xǐhuan hē chá",
+                        "english": "Do you like drinking coffee? I don't drink coffee, I like drinking tea.",
+                        "tokens": [
+                            {"text": "吗", "phonetic": "ma (neutral tone)", "meaning": "yes/no question particle", "pos": "particle"},
+                            {"text": "不喝", "phonetic": "bù hē", "meaning": "do not drink", "pos": "negation"},
+                            {"text": "喜欢", "phonetic": "xǐhuan", "meaning": "to like", "pos": "verb"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How do you correctly say 'I do not have time' in Mandarin?",
+                        "audio_text": "我没有时间",
+                        "options": ["我不有时间", "我没有时间 (wǒ méiyǒu shíjiān)", "我不是时间", "我没是时间"],
+                        "correct_index": 1,
+                        "explanation": "The verb 有 (yǒu, to have) is ALWAYS negated with 没 (méi) → 没有 (méiyǒu).",
+                    },
+                    {
+                        "question": "Which number word is used before a measure word for 'two books'?",
+                        "audio_text": "两本书",
+                        "options": ["二本书 (èr běn shū)", "两本书 (liǎng běn shū)", "二书", "两书"],
+                        "correct_index": 1,
+                        "explanation": "Use 两 (liǎng) instead of 二 (èr) right before measure words: 两本书, 两个人, 两杯茶.",
+                    },
+                    {
+                        "question": "Where does the location '在上海 (in Shanghai)' go in 'I work in Shanghai'?",
+                        "audio_text": "我在上海工作",
+                        "options": ["After the verb (我工作在上海)", "Before the verb (我在上海工作)", "At the very end after 吗", "Before the subject"],
+                        "correct_index": 1,
+                        "explanation": "Mandarin follows Subject + Time + Place + Verb: 我在上海工作.",
+                    },
+                ],
+            },
+            {
+                "id": "zh-a1-u2-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Tone Sandhi on 不 (bù → bú)",
+                "subtitle": "Master when 不 shifts from Tone 4 to rising Tone 2",
+                "xp_reward": 35,
+                "focus_feature": "不 (bù) Tone Sandhi Rule",
+                "items": [
+                    {
+                        "target": "不是 (bú shì) · 不去 (bú qù) vs. 不喝 (bù hē) · 不忙 (bù máng)",
+                        "variant_alt": "不是 (bú shì) · 不去 (bú qù) vs. 不喝 (bù hē) · 不忙 (bù máng)",
+                        "phonetic": "bú shì (T2+T4) · bú qù (T2+T4) vs. bù hē (T4+T1) · bù máng (T4+T2)",
+                        "english": "is not / not going vs. not drinking / not busy",
+                        "tip": "Before another 4th tone, 不 rises to Tone 2 (bú shì)! Before Tones 1, 2, or 3 it stays Tone 4 (bù).",
+                        "expected_contour": [0.45, 0.82, 0.85, 0.25, 0.85, 0.28, 0.84, 0.84],
+                    }
+                ],
+            },
+            {
+                "id": "zh-a1-u2-l3",
+                "stage_type": "guided_speaking",
+                "title": "Introducing Your Work & Preferences",
+                "subtitle": "Combine 是, 在, and 喜欢 in natural Mandarin word order",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "你在哪里工作？你喜欢喝茶还是咖啡？",
+                        "prompt_phonetic": "nǐ zài nǎlǐ gōngzuò? nǐ xǐhuan hē chá háishì kāfēi?",
+                        "prompt_english": "Where do you work? Do you prefer drinking tea or coffee?",
+                        "expected_target": "我在北京工作，我喜欢喝绿茶，不喝咖啡。",
+                        "expected_phonetic": "wǒ zài Běijīng gōngzuò, wǒ xǐhuan hē lǜchá, bù hē kāfēi",
+                        "expected_english": "I work in Beijing; I like drinking green tea and don't drink coffee.",
+                    }
+                ],
+            },
+            {
+                "id": "zh-a1-u2-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Meeting a New Colleague in Beijing",
+                "subtitle": "Introduce your job, city, and preferences using 是/有/在 & measure words",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Li Ming, a friendly new coworker welcoming you on your first day",
+                    "opening_target": "你好！欢迎加入我们团队。请问你现在住在哪里？平时喜欢喝茶还是咖啡？",
+                    "opening_phonetic": "nǐ hǎo! huānyíng jiārù wǒmen tuánduì. qǐngwèn nǐ xiànzài zhù zài nǎlǐ? píngshí xǐhuan hē chá háishì kāfēi?",
+                    "opening_english": "Hello! Welcome to our team. Where do you live right now, and do you usually like tea or coffee?",
+                    "objectives": [
+                        "Introduce your role or background using 是 (shì)",
+                        "Use 在 (zài) + place before a verb",
+                        "Use at least one measure word (个 / 杯 / 本) or 没有/不 negation",
+                    ],
+                },
+            },
+        ],
+    },
+    # ===================== A1 UNIT 4: TIME, DAYS & DAILY ROUTINE =====================
+    {
+        "id": "zh-a1-u3",
+        "language_code": "zh",
+        "cefr_level": "A1",
+        "exam_badge": "HSK 1–2",
+        "order": 4,
+        "title": "Time, Days of the Week & Daily Routine",
+        "description": "Tell clock time (点/分/半), use Mandarin's logical calendar (星期一–日), and narrate your daily schedule.",
+        "domain": "Time & Daily Life",
+        "lessons": [
+            {
+                "id": "zh-a1-u3-l1",
+                "stage_type": "vocab_builder",
+                "title": "Clock Time, Weekdays & Daily Schedule",
+                "subtitle": "3D Flashcards, Quiz & Games for Mandarin dates and routines",
+                "xp_reward": 40,
+                "grammar_note": "Mandarin dates go from BIG to SMALL: Year → Month (月) → Day (号) → Weekday (星期一=Mon ... 星期六=Sat, 星期天/日=Sun). Always place time right after the subject!",
+                "items": [
+                    {
+                        "target": "我每天早上七点半起床，九点上班。",
+                        "variant_alt": "我每天早上七點半起床，九點上班。",
+                        "phonetic": "wǒ měitiān zǎoshang qī diǎn bàn qǐchuáng, jiǔ diǎn shàngbān",
+                        "english": "Every morning I get up at 7:30 and start work at 9:00.",
+                        "tokens": [
+                            {"text": "每天早上", "phonetic": "měitiān zǎoshang", "meaning": "every morning", "pos": "time"},
+                            {"text": "七点半", "phonetic": "qī diǎn bàn", "meaning": "7:30 (点=o'clock, 半=half)", "pos": "time"},
+                            {"text": "起床", "phonetic": "qǐchuáng", "meaning": "get out of bed", "pos": "verb"},
+                            {"text": "上班", "phonetic": "shàngbān", "meaning": "go to work", "pos": "verb"},
+                        ],
+                    },
+                    {
+                        "target": "星期一到星期五我学习中文，星期天我和家人一起吃饭。",
+                        "variant_alt": "星期一到星期五我學習中文，星期天我和家人一起吃飯。",
+                        "phonetic": "xīngqīyī dào xīngqīwǔ wǒ xuéxí Zhōngwén, xīngqītiān wǒ hé jiārén yìqǐ chīfàn",
+                        "english": "Monday to Friday I study Chinese; on Sunday I eat together with my family.",
+                        "tokens": [
+                            {"text": "星期一到星期五", "phonetic": "xīngqīyī dào xīngqīwǔ", "meaning": "Monday to Friday", "pos": "time"},
+                            {"text": "星期天", "phonetic": "xīngqītiān", "meaning": "Sunday", "pos": "time"},
+                            {"text": "和家人一起", "phonetic": "hé jiārén yìqǐ", "meaning": "together with family", "pos": "phrase"},
+                        ],
+                    },
+                ],
+                "quizzes": [
+                    {
+                        "question": "How do you say '2:30' in Mandarin?",
+                        "audio_text": "两点半",
+                        "options": ["二点半 (èr diǎn bàn)", "两点半 (liǎng diǎn bàn)", "半两点", "二点三"],
+                        "correct_index": 1,
+                        "explanation": "Clock hour 2:00 always uses 两 (liǎng): 两点 (2:00), 两点半 (2:30).",
+                    },
+                    {
+                        "question": "What day of the week is '星期三 (xīngqīsān)'?",
+                        "audio_text": "星期三",
+                        "options": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+                        "correct_index": 2,
+                        "explanation": "Mandarin weekdays simply count 1–6: 星期一 (Mon), 星期二 (Tue), 星期三 (Wed)!",
+                    },
+                ],
+            },
+            {
+                "id": "zh-a1-u3-l2",
+                "stage_type": "phonetics_lab",
+                "title": "Weekdays & Time Expression Tones",
+                "subtitle": "Keep 'xīngqī' high and level before each weekday number",
+                "xp_reward": 35,
+                "focus_feature": "High-Level T1 Anchor (xīngqī)",
+                "items": [
+                    {
+                        "target": "星期一 · 星期三 · 星期五 · 星期天 · 两点半",
+                        "variant_alt": "星期一 · 星期三 · 星期五 · 星期天 · 兩點半",
+                        "phonetic": "xīngqīyī · xīngqīsān · xīngqīwǔ · xīngqītiān · liǎng diǎn bàn",
+                        "english": "Monday, Wednesday, Friday, Sunday, 2:30",
+                        "tip": "Hold 'xīngqī' cleanly at Tone 1 height, then let the final number carry its own distinct tone.",
+                        "expected_contour": [0.85, 0.85, 0.85, 0.85, 0.85, 0.25, 0.85, 0.35, 0.85, 0.25],
+                    }
+                ],
+            },
+            {
+                "id": "zh-a1-u3-l3",
+                "stage_type": "guided_speaking",
+                "title": "Describing Your Daily Routine",
+                "subtitle": "Put Time right after the subject and speak smoothly",
+                "xp_reward": 40,
+                "prompts": [
+                    {
+                        "prompt_target": "你每天几点起床？周末通常做什么？",
+                        "prompt_phonetic": "nǐ měitiān jǐ diǎn qǐchuáng? zhōumò tōngcháng zuò shénme?",
+                        "prompt_english": "What time do you get up every day? What do you usually do on weekends?",
+                        "expected_target": "我每天七点半起床，星期六上午学习中文，下午休息。",
+                        "expected_phonetic": "wǒ měitiān qī diǎn bàn qǐchuáng, xīngqīliù shàngwǔ xuéxí Zhōngwén, xiàwǔ xiūxi",
+                        "expected_english": "Every day I wake up at 7:30; Saturday morning I study Chinese and rest in the afternoon.",
+                    }
+                ],
+            },
+            {
+                "id": "zh-a1-u3-l4",
+                "stage_type": "voice_roleplay",
+                "title": "Boss Mission: Scheduling Lunch in Mandarin",
+                "subtitle": "Pick a weekday and clock time to meet your friend",
+                "xp_reward": 60,
+                "scenario": {
+                    "persona": "Linlin, your friend inviting you to lunch this week",
+                    "opening_target": "你好！这周星期四或者星期五，你几点有空？我们中午十二点半一起吃饭吧？",
+                    "opening_phonetic": "nǐ hǎo! zhè zhōu xīngqīsì huòzhě xīngqīwǔ, nǐ jǐ diǎn yǒukòng? wǒmen zhōngwǔ shí'èr diǎn bàn yìqǐ chīfàn ba?",
+                    "opening_english": "Hi! This Thursday or Friday, what time are you free? Shall we have lunch together at 12:30?",
+                    "objectives": [
+                        "Confirm a weekday using 星期…",
+                        "State a clock time using 点 / 半",
+                        "Mention one activity from your daily schedule",
+                    ],
+                },
+            },
+        ],
+    },
     # ===================== A2 / HSK 3 =====================
     {
         "id": "zh-a2-u1",
