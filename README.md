@@ -233,7 +233,10 @@ erDiagram
 ```
 - **Voice Studio UI (HTTPS):** `https://localhost:3000` (and `https://<your-pc-lan-ip>:3000` on Wi-Fi / Android Chrome)
 - **Local Offline AI Engine (HTTPS):** `https://127.0.0.1:8000`
-- Local SAN TLS certificates (`certs/ispeak-cert.pem` & `certs/ispeak-key.pem`) are generated automatically on first run via `scripts/generate_certs.py` (never committed to Git). On first visit, accept the local self-signed certificate warning in your browser to unlock full microphone access over Wi-Fi.
+- Local Root CA (`certs/ispeak-root-ca.crt`) and SAN TLS certificates (`certs/ispeak-cert.pem`, `certs/ispeak-key.pem`) are generated automatically on first run via `scripts/generate_certs.py` (private keys are never committed to Git).
+- **Eliminate Browser TLS Warning Once (Trusted Padlock):**
+  - **Windows PC:** Run `certutil -user -addstore Root certs\ispeak-root-ca.crt` and restart Chrome/Edge.
+  - **Android Chrome (Wi-Fi):** Download `https://<your-pc-lan-ip>:3000/api/cert/ca` and install it under **Settings → Security & privacy → Encryption & credentials → Install a certificate → CA certificate**.
 
 ### 2. Provision Offline AI Models (`~3 GB`)
 Download weights once into `models/` via either:
