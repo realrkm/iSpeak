@@ -23,14 +23,15 @@
 
 1. [Overview](#overview)
 2. [System Architecture & Hybrid Mixture of Experts](#system-architecture--hybrid-mixture-of-experts)
-3. [Live Voice Conversation & Acoustic Prosody Flow](#live-voice-conversation--acoustic-prosody-flow)
-4. [Curated Curriculum Matrix (18 Tracks)](#curated-curriculum-matrix-18-tracks)
-5. [Local SQLite Persistence & FSRS Spaced Repetition](#local-sqlite-persistence--fsrs-spaced-repetition)
-6. [Quick Start & Offline Model Provisioning](#quick-start--offline-model-provisioning)
-7. [API Reference](#api-reference)
-8. [Repository Structure](#repository-structure)
-9. [AI Agent Maintenance Skills & Guidelines](#ai-agent-maintenance-skills--guidelines)
-10. [Testing & Verification](#testing--verification)
+3. [How Google Gemma Works Inside iSpeak](#how-google-gemma-works-inside-ispeak)
+4. [Live Voice Conversation & Acoustic Prosody Flow](#live-voice-conversation--acoustic-prosody-flow)
+5. [Curated Curriculum Matrix (18 Tracks)](#curated-curriculum-matrix-18-tracks)
+6. [Local SQLite Persistence & FSRS Spaced Repetition](#local-sqlite-persistence--fsrs-spaced-repetition)
+7. [Quick Start & Offline Model Provisioning](#quick-start--offline-model-provisioning)
+8. [API Reference](#api-reference)
+9. [Repository Structure](#repository-structure)
+10. [AI Agent Maintenance Skills & Guidelines](#ai-agent-maintenance-skills--guidelines)
+11. [Testing & Verification](#testing--verification)
 
 ---
 
@@ -107,6 +108,25 @@ flowchart LR
 | **Silero VAD v5** | ONNX Runtime CPU | `~2.3 MB` | `~15 MB` |
 | **NumPy F0 Acoustic Prosody Scorer** | Pure NumPy DSP (in-process) | `< 1 MB` | `< 60 MB` |
 | **Total Active Footprint** | **100% Offline** | **`~3.05 GB`** | **`~3.36 GB`** |
+
+---
+
+## How Google Gemma Works Inside iSpeak
+
+**Google Gemma** serves as the local, 100% offline conversational and pedagogical engine behind iSpeak's **Live Voice Roleplay** tutor and **MoE Side-Card**:
+
+1. **Local Hosting & Provisioning (`models/`):**
+   - `backend/app/ai/model_manager.py` registers `gemma-3-4b-it-Q4_K_M.gguf` (`~2.49 GB` disk / `~2.65 GB` active RAM), provisioned into `models/` via the in-app **Offline AI Models** tab or `scripts/setup_models.py`.
+   - When `llama-server.exe` and `gemma-3-4b-it-Q4_K_M.gguf` are present in `models/`, `scripts/start_ispeak.ps1` automatically starts `llama-server` strictly on localhost (`http://127.0.0.1:8081`, `--threads 4 -c 4096`) to stay comfortably within an `8 GB RAM` / `4 CPU thread` budget.
+2. **Single-Pass Multi-Expert Turn Execution (`POST /api/tutor/turn`):**
+   - When you speak in a **Stage 4 Boss Voice Roleplay**, `backend/app/ai/prosody_scorer.py` first analyzes your 16 kHz WAV audio with NumPy to extract an F0 pitch contour, pronunciation score, and any `trouble_tokens`.
+   - `backend/app/ai/gemma_moe.py` (`GemmaMoERouter._call_local_gemma`) then sends a local OpenAI-compatible request to `http://127.0.0.1:8081/v1/chat/completions` containing your active language, dialect (`es-419`/`es-ES`, `ja-JP`, `zh-Hans`/`zh-Hant`), CEFR tier (`A1`–`C2`), scenario persona, mission objectives, recent turn history, spoken transcript, acoustic scores, and `coach_mode` (`flow` vs. `strict`).
+   - To keep voice latency snappy on CPU without waiting for 4 sequential LLM calls, Gemma returns **one structured JSON payload** combining all specialist outputs:
+     - `target_text`, `phonetic_ruby`, and `english_translation` — the in-character bilingual reply spoken back via offline TTS.
+     - `grammar_note`, `register_note`, and `spoken_coaching_tip` — rendered in the **Google Gemma MoE Side-Card**, and spoken aloud before the reply when **Strict Coach** mode is enabled or a pronunciation error is meaning-blocking.
+     - `completed_objective_index` — automatically checks off mission objectives as you achieve them.
+3. **Graceful Progressive Offline Fallback:**
+   - If `llama-server` is not yet running on `127.0.0.1:8081` (for example, while Gemma weights are still downloading), `GemmaMoERouter` falls back automatically to `_offline_curated_reply()` so every roleplay works out of the box, and switches seamlessly to `google-gemma-local-moe` as soon as `llama-server` comes online.
 
 ---
 
