@@ -15,7 +15,7 @@ from app.ai.gemma_moe import gemma_moe
 from app.ai.model_manager import model_manager
 from app.ai.prosody_scorer import score_pronunciation
 from app.ai.tts_engine import tts_engine
-from app.config import CEFR_LEVELS, CLIPS_DIR, SUPPORTED_LANGUAGES
+from app.config import CEFR_LEVELS, CLIPS_DIR, ROOT_DIR, SUPPORTED_LANGUAGES
 from app.curriculum.registry import (
     PLACEMENT_QUESTIONS,
     evaluate_placement,
@@ -430,4 +430,17 @@ def export_backup() -> FileResponse:
         str(zip_path),
         media_type="application/zip",
         filename=zip_path.name,
+    )
+
+
+@app.get("/api/cert/ca")
+def download_root_ca() -> FileResponse:
+    """Serve the public Local Root CA certificate (never the private key) for trusting HTTPS on PC/Android."""
+    ca_path = ROOT_DIR / "certs" / "ispeak-root-ca.crt"
+    if not ca_path.exists():
+        raise HTTPException(status_code=404, detail="Root CA not generated yet. Run scripts/generate_certs.py")
+    return FileResponse(
+        str(ca_path),
+        media_type="application/x-x509-ca-cert",
+        filename="ispeak-root-ca.crt",
     )
