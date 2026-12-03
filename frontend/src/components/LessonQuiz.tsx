@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Gauge, HelpCircle, Trophy, Volume2, XCircle } from "lucide-react";
+import { CheckCircle2, Gauge, HelpCircle, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import type { LessonItem, QuizQuestion } from "@/lib/types";
 
 interface LessonQuizProps {
   items: LessonItem[];
   customQuizzes?: QuizQuestion[];
-  accentHex: string;
+  accentHex?: string;
   onPlayAudio: (text: string, speed: number) => void;
   onQuizComplete: (scorePct: number) => void;
 }
@@ -23,7 +23,6 @@ function buildAugmentedQuizzes(items: LessonItem[], customQuizzes?: QuizQuestion
   const targetPool = items.map((i) => i.target);
 
   items.forEach((item, idx) => {
-    // 1. Listening & Meaning question
     const otherEnglish = items.filter((_, i) => i !== idx).map((it) => it.english);
     const pool = [...otherEnglish, ...genericDistractors].filter((t) => t !== item.english);
     const options = [item.english, ...pool.slice(0, 3)];
@@ -37,7 +36,6 @@ function buildAugmentedQuizzes(items: LessonItem[], customQuizzes?: QuizQuestion
       explanation: `Phonetics: ${item.phonetic}`,
     });
 
-    // 2. Reverse Recall (English -> Target Script) if we have >= 2 distinct items
     if (targetPool.length >= 2 && idx < 2) {
       const otherTargets = targetPool.filter((t) => t !== item.target);
       const revOpts = [item.target, ...otherTargets.slice(0, 3)];
@@ -58,7 +56,6 @@ function buildAugmentedQuizzes(items: LessonItem[], customQuizzes?: QuizQuestion
 export function LessonQuiz({
   items,
   customQuizzes,
-  accentHex,
   onPlayAudio,
   onQuizComplete,
 }: LessonQuizProps) {
@@ -76,6 +73,7 @@ export function LessonQuiz({
   const q = questions[qIdx];
   const answered = selected !== null;
   const isCorrect = selected === q.correct_index;
+  const stepPct = Math.round(((qIdx + (answered ? 1 : 0)) / questions.length) * 100);
 
   const choose = (optIdx: number) => {
     if (answered) return;
@@ -99,54 +97,74 @@ export function LessonQuiz({
   if (finished) {
     const scorePct = Math.round((correctCount / questions.length) * 100);
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-500/30 bg-slate-900/80 p-7 text-center space-y-4">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+      <div className="m3-card mx-auto max-w-2xl space-y-4 rounded-3xl p-8 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
           <Trophy className="h-8 w-8" />
         </div>
-        <h3 className="text-xl font-bold text-white">Quiz Complete!</h3>
-        <p className="text-sm text-slate-300">
-          You answered <strong className="text-emerald-300">{correctCount} / {questions.length}</strong> correctly ({scorePct}%).
+        <h3 className="text-studio-primary text-2xl font-extrabold">Quiz Completed!</h3>
+        <p className="text-studio-secondary text-sm">
+          You answered{" "}
+          <strong className="text-emerald-600 dark:text-emerald-400">
+            {correctCount} of {questions.length}
+          </strong>{" "}
+          questions accurately ({scorePct}%).
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setQIdx(0);
-            setSelected(null);
-            setCorrectCount(0);
-            setFinished(false);
-          }}
-          className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
-        >
-          Retake Quiz
-        </button>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setQIdx(0);
+              setSelected(null);
+              setCorrectCount(0);
+              setFinished(false);
+            }}
+            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Retake Quiz
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="studio-card mx-auto max-w-2xl space-y-5 rounded-3xl p-6 sm:p-7">
-      <div className="text-studio-muted flex items-center justify-between text-xs font-bold uppercase tracking-wider">
-        <span className="inline-flex items-center gap-1.5 text-indigo-500 dark:text-indigo-300">
-          <HelpCircle className="h-4 w-4" /> Question {qIdx + 1} of {questions.length}
-        </span>
-        <span className="text-emerald-500">Score: {correctCount}/{qIdx + (answered ? 1 : 0)}</span>
+    <div className="m3-card mx-auto max-w-2xl space-y-5 rounded-3xl p-6 sm:p-7">
+      {/* Progress Header */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs font-extrabold tracking-wider uppercase">
+          <span className="inline-flex items-center gap-1.5 text-[#4338CA] dark:text-indigo-300">
+            <HelpCircle className="h-4 w-4" /> Question {qIdx + 1} of {questions.length}
+          </span>
+          <span className="text-emerald-600 dark:text-emerald-400">
+            Score: {correctCount}/{qIdx + (answered ? 1 : 0)}
+          </span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-500/12">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+            style={{ width: `${stepPct}%` }}
+          />
+        </div>
       </div>
 
+      {/* Question Prompt */}
       <div className="space-y-3">
-        <h3 className="text-studio-primary text-xl font-extrabold leading-snug">{q.question}</h3>
+        <h3 className="text-studio-primary text-lg font-extrabold leading-snug sm:text-xl">
+          {q.question}
+        </h3>
         {q.audio_text && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 1.0)}
-              className="studio-subcard text-studio-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-85"
+              className="m3-subcard text-studio-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold hover:border-indigo-400"
             >
-              <Volume2 className="h-4 w-4" /> Play Audio (1.0x)
+              <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> Play Audio (1.0x)
             </button>
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 0.7)}
-              className="studio-subcard inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-amber-500 hover:opacity-85"
+              className="m3-subcard inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-amber-600 hover:border-amber-400 dark:text-amber-300"
             >
               <Gauge className="h-4 w-4" /> 0.7x Slow
             </button>
@@ -154,16 +172,19 @@ export function LessonQuiz({
         )}
       </div>
 
+      {/* Options */}
       <div className="grid gap-3">
         {q.options.map((opt, oi) => {
-          let cls = "studio-subcard text-studio-primary hover:border-indigo-400";
+          const letter = String.fromCharCode(65 + oi);
+          let cls = "m3-subcard text-studio-primary hover:border-[#4338CA]";
           if (answered) {
             if (oi === q.correct_index) {
-              cls = "border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 font-bold";
+              cls =
+                "border-emerald-500 bg-emerald-500/12 text-emerald-800 dark:text-emerald-200 font-bold";
             } else if (oi === selected) {
-              cls = "border-rose-500/60 bg-rose-500/15 text-rose-700 dark:text-rose-200";
+              cls = "border-rose-500 bg-rose-500/12 text-rose-800 dark:text-rose-200";
             } else {
-              cls = "studio-subcard text-studio-muted opacity-60";
+              cls = "m3-subcard text-studio-muted opacity-55";
             }
           }
           return (
@@ -172,10 +193,17 @@ export function LessonQuiz({
               type="button"
               disabled={answered}
               onClick={() => choose(oi)}
-              className={`flex min-h-[52px] items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-[15px] font-medium transition ${cls}`}
+              className={`flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${cls}`}
             >
-              <span>{opt}</span>
-              {answered && oi === q.correct_index && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />}
+              <span className="flex items-center gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-xs font-extrabold text-[#4338CA] dark:text-indigo-300">
+                  {letter}
+                </span>
+                <span>{opt}</span>
+              </span>
+              {answered && oi === q.correct_index && (
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+              )}
               {answered && oi === selected && oi !== q.correct_index && (
                 <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
               )}
@@ -184,26 +212,29 @@ export function LessonQuiz({
         })}
       </div>
 
+      {/* Answer Feedback */}
       {answered && (
         <div
-          className={`rounded-2xl border p-4 text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs ${
             isCorrect
-              ? "border-emerald-500/30 bg-emerald-950/30 text-emerald-200"
-              : "border-amber-500/30 bg-amber-950/30 text-amber-200"
+              ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+              : "border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200"
           }`}
         >
-          <div className="font-bold">{isCorrect ? "Spot on!" : "Good try — review the tip below:"}</div>
-          {q.explanation && <p className="mt-1 opacity-90">{q.explanation}</p>}
-          <div className="mt-3 flex justify-end">
-            <button
-              type="button"
-              onClick={advance}
-              className="rounded-xl px-5 py-2 text-xs font-semibold text-white"
-              style={{ backgroundColor: accentHex }}
-            >
-              {qIdx + 1 < questions.length ? "Next Question →" : "Finish Quiz"}
-            </button>
+          <div className="space-y-0.5">
+            <div className="text-sm font-extrabold">
+              {isCorrect ? "Spot on!" : "Not quite — review the pronunciation note:"}
+            </div>
+            {q.explanation && <p className="opacity-90">{q.explanation}</p>}
           </div>
+
+          <button
+            type="button"
+            onClick={advance}
+            className="m3-btn-primary rounded-full px-5 py-2 text-xs font-extrabold text-white"
+          >
+            {qIdx + 1 < questions.length ? "Next Question →" : "See Results"}
+          </button>
         </div>
       )}
     </div>

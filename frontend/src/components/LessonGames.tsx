@@ -44,7 +44,7 @@ function deterministicShuffle<T>(arr: T[], seed: number): T[] {
   return out;
 }
 
-export function LessonGames({ items, accentHex, onPlayAudio, onGameScore }: LessonGamesProps) {
+export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameScore }: LessonGamesProps) {
   const [gameMode, setGameMode] = useState<GameMode>("match");
 
   // Shared pair pool built from gloss tokens + items
@@ -296,9 +296,8 @@ export function LessonGames({ items, accentHex, onPlayAudio, onGameScore }: Less
               type="button"
               onClick={() => setGameMode(m.id)}
               className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
-                gameMode === m.id ? "text-white shadow-md" : "studio-subcard text-studio-secondary hover:opacity-85"
+                gameMode === m.id ? "m3-btn-primary text-white" : "m3-subcard text-studio-secondary hover:text-studio-primary"
               }`}
-              style={gameMode === m.id ? { backgroundColor: accentHex } : undefined}
             >
               {m.icon} {m.label}
             </button>

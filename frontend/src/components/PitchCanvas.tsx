@@ -5,14 +5,14 @@ import React, { useEffect, useRef } from "react";
 interface PitchCanvasProps {
   referenceContour: number[];
   userContour?: number[];
-  accentHex: string;
+  accentHex?: string;
   label?: string;
 }
 
 export function PitchCanvas({
   referenceContour,
   userContour = [],
-  accentHex,
+  accentHex = "#4338CA",
   label = "F0 Pitch & Tone Contour",
 }: PitchCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -20,65 +20,78 @@ export function PitchCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth || 420;
-    const height = canvas.clientHeight || 110;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    const renderPlot = () => {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-    ctx.clearRect(0, 0, width, height);
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth || 420;
+      const height = canvas.clientHeight || 116;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
 
-    // Subtle horizontal pitch guide bands (Low / Mid / High)
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-    ctx.lineWidth = 1;
-    [0.2, 0.5, 0.8].forEach((yFrac) => {
-      ctx.beginPath();
-      ctx.moveTo(12, height * yFrac);
-      ctx.lineTo(width - 12, height * yFrac);
-      ctx.stroke();
-    });
+      ctx.clearRect(0, 0, width, height);
 
-    const drawCurve = (pts: number[], stroke: string, dashed: boolean, lineWidth: number) => {
-      if (!pts || pts.length < 2) return;
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash(dashed ? [6, 5] : []);
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = lineWidth;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-
-      const padX = 16;
-      const padY = 14;
-      const plotW = width - padX * 2;
-      const plotH = height - padY * 2;
-
-      pts.forEach((v, i) => {
-        const x = padX + (i / (pts.length - 1)) * plotW;
-        const y = padY + (1 - Math.max(0.05, Math.min(0.95, v))) * plotH;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      // Subtle High / Mid / Low pitch guide bands
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.18)";
+      ctx.lineWidth = 1;
+      [0.2, 0.5, 0.8].forEach((yFrac) => {
+        ctx.beginPath();
+        ctx.moveTo(14, height * yFrac);
+        ctx.lineTo(width - 14, height * yFrac);
+        ctx.stroke();
       });
-      ctx.stroke();
-      ctx.restore();
+
+      const drawCurve = (
+        pts: number[],
+        stroke: string,
+        dashed: boolean,
+        lineWidth: number
+      ) => {
+        if (!pts || pts.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash(dashed ? [6, 5] : []);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        const padX = 18;
+        const padY = 16;
+        const plotW = width - padX * 2;
+        const plotH = height - padY * 2;
+
+        pts.forEach((v, i) => {
+          const x = padX + (i / (pts.length - 1)) * plotW;
+          const y = padY + (1 - Math.max(0.05, Math.min(0.95, v))) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Native Reference Contour
+      drawCurve(referenceContour, "rgba(100, 116, 139, 0.68)", true, 2.2);
+
+      // Learner F0 Contour
+      if (userContour.length >= 2) {
+        drawCurve(userContour, accentHex, false, 3.4);
+      }
     };
 
-    // Native Reference Contour (dashed slate/cyan)
-    drawCurve(referenceContour, "rgba(148, 163, 184, 0.75)", true, 2.2);
-
-    // Learner F0 Contour (glowing accent)
-    if (userContour.length >= 2) {
-      drawCurve(userContour, accentHex, false, 3.2);
-    }
+    renderPlot();
+    const ro = new ResizeObserver(() => renderPlot());
+    ro.observe(canvas);
+    return () => ro.disconnect();
   }, [referenceContour, userContour, accentHex]);
 
   return (
-    <div className="studio-card rounded-2xl p-4">
-      <div className="text-studio-muted mb-2 flex items-center justify-between text-xs font-bold">
+    <div className="m3-card rounded-2xl p-4">
+      <div className="text-studio-muted mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
         <span className="tracking-wider uppercase">{label}</span>
         <div className="flex items-center gap-3.5">
           <span className="flex items-center gap-1.5">
@@ -86,12 +99,15 @@ export function PitchCanvas({
             Native Target
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-1.5 w-4 rounded-full" style={{ backgroundColor: accentHex }} />
+            <span
+              className="inline-block h-1.5 w-4 rounded-full"
+              style={{ backgroundColor: accentHex }}
+            />
             Your Voice
           </span>
         </div>
       </div>
-      <canvas ref={canvasRef} className="h-[112px] w-full" />
+      <canvas ref={canvasRef} className="h-[116px] w-full" />
     </div>
   );
 }

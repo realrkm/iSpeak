@@ -119,6 +119,7 @@ export const api = {
         overall_score: number;
         pronunciation_score: number;
         xp_earned: number;
+        duration_seconds?: number;
         completed_at: string;
       }>;
       conversations: Array<{

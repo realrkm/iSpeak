@@ -3,20 +3,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Crown,
   Ear,
   Eye,
+  Gamepad2,
   Gauge,
-  MessageSquare,
-  Mic,
+  HelpCircle,
+  ListChecks,
   Send,
-  ShieldCheck,
   Sparkles,
   Volume2,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { speakOffline, startVoiceCapture, stopAllSpeech, VoiceCaptureHandle } from "@/lib/audio";
+import {
+  speakOffline,
+  startVoiceCapture,
+  stopAllSpeech,
+  type VoiceCaptureHandle,
+} from "@/lib/audio";
 import type {
   CefrLevel,
   GlossToken,
@@ -30,6 +36,8 @@ import { LessonGames } from "./LessonGames";
 import { LessonQuiz } from "./LessonQuiz";
 import { PitchCanvas } from "./PitchCanvas";
 import { VoiceOrb } from "./VoiceOrb";
+import { PronunciationFeedback } from "./ui/PronunciationFeedback";
+import { VoiceInteractionPanel } from "./ui/VoiceInteractionPanel";
 
 interface LessonPlayerProps {
   profileId: string;
@@ -38,20 +46,9 @@ interface LessonPlayerProps {
   languageCode: LanguageCode;
   dialectVariant: string;
   cefrLevel: CefrLevel;
-  accentHex: string;
+  accentHex?: string;
   onExit: () => void;
   onCompleted: () => void;
-}
-
-interface ChatTurn {
-  speaker: "user" | "tutor";
-  target_text: string;
-  phonetic_ruby?: string;
-  english_translation?: string;
-  pronunciation?: PronunciationReport;
-  expert_notes?: { grammar: string; register: string; pronunciation: string };
-  experts_activated?: string[];
-  voice_interrupt?: boolean;
 }
 
 export function LessonPlayer({
@@ -61,7 +58,7 @@ export function LessonPlayer({
   languageCode,
   dialectVariant,
   cefrLevel,
-  accentHex,
+  accentHex = "#4338CA",
   onExit,
   onCompleted,
 }: LessonPlayerProps) {
@@ -75,15 +72,14 @@ export function LessonPlayer({
   const [quizScore, setQuizScore] = useState<number | null>(null);
   const [gameScore, setGameScore] = useState<number | null>(null);
 
-  // Voice & Coaching state
+  // Voice & Coaching state for Stages 2 & 3
   const [orbState, setOrbState] = useState<"idle" | "listening" | "thinking" | "speaking">("idle");
   const [volume, setVolume] = useState(0);
   const [vadEnabled, setVadEnabled] = useState(true);
-  const [coachMode, setCoachMode] = useState<"flow" | "strict">("flow");
   const [interimText, setInterimText] = useState("");
   const [manualText, setManualText] = useState("");
   const captureRef = useRef<VoiceCaptureHandle | null>(null);
-  const startedAtRef = useRef<number>(Date.now());
+  const startedAtRef = useRef<number>(0);
 
   // Drill progression
   const [stepIdx, setStepIdx] = useState(0);
@@ -96,23 +92,8 @@ export function LessonPlayer({
     score: number;
   } | null>(null);
 
-  // Roleplay state
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [completedObjectives, setCompletedObjectives] = useState<number[]>([]);
-  const [chatTurns, setChatTurns] = useState<ChatTurn[]>(() =>
-    lesson.scenario
-      ? [
-          {
-            speaker: "tutor",
-            target_text: lesson.scenario.opening_target,
-            phonetic_ruby: lesson.scenario.opening_phonetic,
-            english_translation: lesson.scenario.opening_english,
-          },
-        ]
-      : []
-  );
-
   useEffect(() => {
+    startedAtRef.current = Date.now();
     return () => {
       stopAllSpeech();
       void captureRef.current?.stop();
@@ -131,6 +112,8 @@ export function LessonPlayer({
 
   const currentItems = lesson.items || [];
   const currentPrompts = lesson.prompts || [];
+  const totalDrillCount =
+    lesson.stage_type === "guided_speaking" ? currentPrompts.length : currentItems.length;
 
   const handleEvaluateDrill = async (spoken: string, wavBase64: string | null) => {
     const cleanSpoken = spoken.trim();
@@ -157,83 +140,10 @@ export function LessonPlayer({
       setManualText("");
       setInterimText("");
 
-      // Spoken corrective coaching feedback
       if (report.coaching_tip) {
         playPhrase(report.coaching_tip, 1.0, "en");
       } else {
         setOrbState("idle");
-      }
-    } catch {
-      setOrbState("idle");
-    }
-  };
-
-  const handleRoleplaySend = async (spoken: string, wavBase64: string | null) => {
-    const cleanSpoken = spoken.trim();
-    if (!cleanSpoken || !lesson.scenario) return;
-    setOrbState("thinking");
-    const nextHistory = [
-      ...chatTurns.map((t) => ({ speaker: t.speaker, text: t.target_text })),
-      { speaker: "user", text: cleanSpoken },
-    ];
-    try {
-      const res = await api.tutorTurn({
-        profile_id: profileId,
-        session_id: sessionId,
-        lesson_id: lesson.id,
-        language_code: languageCode,
-        dialect_variant: dialectVariant,
-        cefr_level: cefrLevel,
-        scenario: lesson.scenario as unknown as Record<string, unknown>,
-        history: nextHistory,
-        user_text: cleanSpoken,
-        audio_wav_base64: wavBase64,
-        coach_mode: coachMode,
-        save_clip: true,
-      });
-      setSessionId(res.session_id);
-      setScores((prev) => [...prev, res.pronunciation.overall_score]);
-      setLastReport(res.pronunciation);
-
-      if (
-        res.tutor.completed_objective_index !== null &&
-        res.tutor.completed_objective_index !== undefined
-      ) {
-        const idx = res.tutor.completed_objective_index;
-        setCompletedObjectives((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
-      }
-
-      setChatTurns((prev) => [
-        ...prev,
-        {
-          speaker: "user",
-          target_text: cleanSpoken,
-          pronunciation: res.pronunciation,
-        },
-        {
-          speaker: "tutor",
-          target_text: res.tutor.target_text,
-          phonetic_ruby: res.tutor.phonetic_ruby,
-          english_translation: res.tutor.english_translation,
-          expert_notes: res.tutor.expert_notes,
-          experts_activated: res.tutor.experts_activated,
-          voice_interrupt: res.tutor.voice_interrupt,
-        },
-      ]);
-      setManualText("");
-      setInterimText("");
-
-      // Play spoken coaching first if Strict Coach or meaning-blocking, else play tutor reply
-      if (res.tutor.voice_interrupt && res.tutor.expert_notes.pronunciation) {
-        void speakOffline(
-          res.tutor.expert_notes.pronunciation,
-          "en",
-          1.0,
-          () => setOrbState("speaking"),
-          () => playPhrase(res.tutor.target_text, 1.0)
-        );
-      } else {
-        playPhrase(res.tutor.target_text, 1.0);
       }
     } catch {
       setOrbState("idle");
@@ -245,11 +155,7 @@ export function LessonPlayer({
       const result = await captureRef.current.stop();
       captureRef.current = null;
       const textToUse = result.transcript || manualText;
-      if (lesson.stage_type === "voice_roleplay") {
-        await handleRoleplaySend(textToUse, result.wavBase64);
-      } else {
-        await handleEvaluateDrill(textToUse, result.wavBase64);
-      }
+      await handleEvaluateDrill(textToUse, result.wavBase64);
       return;
     }
 
@@ -263,11 +169,7 @@ export function LessonPlayer({
       onVadAutoStop: async (result) => {
         captureRef.current = null;
         if (result.transcript) {
-          if (lesson.stage_type === "voice_roleplay") {
-            await handleRoleplaySend(result.transcript, result.wavBase64);
-          } else {
-            await handleEvaluateDrill(result.transcript, result.wavBase64);
-          }
+          await handleEvaluateDrill(result.transcript, result.wavBase64);
         } else {
           setOrbState("idle");
         }
@@ -276,7 +178,7 @@ export function LessonPlayer({
     captureRef.current = handle;
   };
 
-  const finishLesson = async () => {
+  const finishLesson = async (turnsCount = 0) => {
     setCompleting(true);
     const avgScore =
       scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 92;
@@ -290,10 +192,14 @@ export function LessonPlayer({
         duration_seconds: duration,
         summary: {
           stage_type: lesson.stage_type,
-          turns: chatTurns.length,
+          turns: turnsCount,
         },
       });
-      const comp = res.completion as { mastery_crowns: number; xp_earned: number; overall_score: number };
+      const comp = res.completion as {
+        mastery_crowns: number;
+        xp_earned: number;
+        overall_score: number;
+      };
       setCompletionBanner({
         crowns: comp.mastery_crowns,
         xp: comp.xp_earned,
@@ -307,33 +213,45 @@ export function LessonPlayer({
 
   if (completionBanner) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-emerald-500/30 bg-slate-900/90 p-8 text-center shadow-2xl">
-        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
-          <Crown className="h-10 w-10" />
+      <div className="m3-card mx-auto my-6 max-w-xl rounded-3xl p-8 text-center shadow-2xl">
+        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 text-emerald-600 dark:text-emerald-400">
+          <Crown className="h-10 w-10 fill-amber-400 text-amber-500" />
         </div>
-        <h2 className="text-2xl font-bold text-white">Lesson Completed & Earmarked!</h2>
-        <p className="mt-2 text-sm text-slate-300">
-          {lesson.title} has been logged in your Mastery Ledger and its vocabulary added to your FSRS review queue.
+        <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">
+          Stage Completed ✓
+        </span>
+        <h2 className="text-studio-primary mt-3 text-2xl font-extrabold">
+          Great work on {lesson.title}!
+        </h2>
+        <p className="text-studio-secondary mt-2 text-sm">
+          Logged in your Mastery Ledger and scheduled in your FSRS Spaced Repetition deck.
         </p>
+
         <div className="mt-6 grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-slate-800/80 p-4">
-            <div className="text-xs text-slate-400">Score</div>
-            <div className="mt-1 text-2xl font-bold text-white">{completionBanner.score}%</div>
+          <div className="m3-subcard rounded-2xl p-4">
+            <div className="text-studio-muted text-xs font-semibold">Overall Score</div>
+            <div className="text-studio-primary mt-1 text-2xl font-extrabold">
+              {completionBanner.score}%
+            </div>
           </div>
-          <div className="rounded-2xl bg-slate-800/80 p-4">
-            <div className="text-xs text-slate-400">XP Earned</div>
-            <div className="mt-1 text-2xl font-bold text-amber-400">+{completionBanner.xp}</div>
+          <div className="m3-subcard rounded-2xl p-4">
+            <div className="text-studio-muted text-xs font-semibold">XP Earned</div>
+            <div className="mt-1 text-2xl font-extrabold text-amber-500">
+              +{completionBanner.xp}
+            </div>
           </div>
-          <div className="rounded-2xl bg-slate-800/80 p-4">
-            <div className="text-xs text-slate-400">Mastery Crowns</div>
-            <div className="mt-1 text-2xl font-bold text-emerald-400">{completionBanner.crowns} / 3</div>
+          <div className="m3-subcard rounded-2xl p-4">
+            <div className="text-studio-muted text-xs font-semibold">Crowns</div>
+            <div className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              {completionBanner.crowns} / 3
+            </div>
           </div>
         </div>
+
         <button
           type="button"
           onClick={onExit}
-          className="mt-7 w-full rounded-2xl py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-95"
-          style={{ backgroundColor: accentHex }}
+          className="m3-btn-primary mt-7 w-full rounded-full py-3.5 text-sm font-extrabold text-white"
         >
           Return to Learning Path
         </button>
@@ -342,108 +260,128 @@ export function LessonPlayer({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="space-y-5">
       {/* Lesson Top Bar */}
-      <div className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4">
+      <div className="m3-card flex flex-wrap items-center justify-between gap-4 rounded-3xl px-5 py-4 sm:px-6">
         <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onExit}
-            className="studio-subcard text-studio-primary flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold hover:opacity-85"
+            className="m3-subcard text-studio-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold hover:border-indigo-400"
           >
-            <ArrowLeft className="h-4 w-4" /> Path
+            <ArrowLeft className="h-4 w-4" /> Back to Path
           </button>
           <div>
-            <div className="text-studio-muted flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
-              <span className="text-studio-primary">{unit.cefr_level}</span>
-              <span>•</span>
-              <span>{unit.exam_badge}</span>
-              <span>•</span>
-              <span className="capitalize">{lesson.stage_type.replace("_", " ")}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide uppercase">
+              <span className="rounded-full bg-indigo-600/12 px-2.5 py-0.5 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+                Unit {unit.order} · {unit.cefr_level}
+              </span>
+              <span className="text-studio-muted">{unit.exam_badge}</span>
+              <span className="text-studio-muted">•</span>
+              <span className="text-studio-muted capitalize">
+                {lesson.stage_type.replace("_", " ")}
+              </span>
             </div>
-            <h2 className="text-studio-primary text-lg font-extrabold sm:text-xl">{lesson.title}</h2>
+            <h2 className="text-studio-primary mt-0.5 text-lg font-extrabold sm:text-xl">
+              {lesson.title}
+            </h2>
           </div>
         </div>
 
-        {/* Adaptive Bilingual Scaffolding Quick Toggles */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowPhonetics((v) => !v)}
-            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
-              showPhonetics
-                ? "bg-indigo-500/15 text-indigo-600 ring-1 ring-indigo-500/40 dark:text-indigo-300"
-                : "studio-subcard text-studio-muted"
-            }`}
-          >
-            <Sparkles className="h-4 w-4" /> Phonetics
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowEnglish((v) => !v)}
-            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
-              showEnglish
-                ? "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/40 dark:text-emerald-300"
-                : "studio-subcard text-studio-muted"
-            }`}
-          >
-            <Eye className="h-4 w-4" /> English
-          </button>
-          <button
-            type="button"
-            onClick={() => setAudioFirst((v) => !v)}
-            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition ${
-              audioFirst
-                ? "bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/40 dark:text-amber-300"
-                : "studio-subcard text-studio-muted"
-            }`}
-          >
-            <Ear className="h-4 w-4" /> Audio-First
-          </button>
-        </div>
+        {/* Adaptive Bilingual Scaffolding Controls */}
+        {lesson.stage_type !== "voice_roleplay" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowPhonetics((v) => !v)}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                showPhonetics
+                  ? "bg-indigo-600/12 text-[#4338CA] ring-1 ring-indigo-500/35 dark:bg-indigo-500/20 dark:text-indigo-300"
+                  : "m3-subcard text-studio-muted"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Phonetics
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowEnglish((v) => !v)}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                showEnglish
+                  ? "bg-emerald-500/12 text-emerald-700 ring-1 ring-emerald-500/35 dark:bg-emerald-500/20 dark:text-emerald-300"
+                  : "m3-subcard text-studio-muted"
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" /> English
+            </button>
+            <button
+              type="button"
+              onClick={() => setAudioFirst((v) => !v)}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                audioFirst
+                  ? "bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/35 dark:bg-amber-500/20 dark:text-amber-300"
+                  : "m3-subcard text-studio-muted"
+              }`}
+            >
+              <Ear className="h-3.5 w-3.5" /> Audio-First
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* STAGE 1: VOCAB & GRAMMAR BUILDER (3D FLASHCARDS + QUIZ + STUDY SHEET) */}
+      {/* STAGE 1: VOCABULARY BUILDER */}
       {lesson.stage_type === "vocab_builder" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {lesson.grammar_note && (
-            <div className="rounded-3xl border border-indigo-500/30 bg-indigo-500/10 p-5 text-[15px] leading-relaxed text-studio-primary">
-              <div className="mb-1.5 text-xs font-bold tracking-wider text-indigo-600 uppercase dark:text-indigo-300">
+            <div className="m3-card rounded-3xl border-l-4 border-l-[#4338CA] p-5">
+              <div className="mb-1 text-xs font-extrabold tracking-wider text-[#4338CA] uppercase dark:text-indigo-300">
                 Grammar, Sound &amp; Register Spotlight
               </div>
-              {lesson.grammar_note}
+              <p className="text-studio-primary text-sm leading-relaxed sm:text-[15px]">
+                {lesson.grammar_note}
+              </p>
             </div>
           )}
 
-          {/* Mode Switcher: Three.js 3D Cards | Games & Puzzles | Interactive Quiz | Study Sheet */}
+          {/* Segmented Activity Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="studio-card inline-flex flex-wrap rounded-2xl p-1.5">
+            <div className="m3-card inline-flex flex-wrap gap-1 rounded-2xl p-1.5">
               {(
                 [
-                  { id: "flashcards", label: "1. Three.js 3D Cards" },
-                  { id: "games", label: gameScore !== null ? `2. Games (${gameScore}%)` : "2. Games & Puzzles" },
-                  { id: "quiz", label: quizScore !== null ? `3. Quiz (${quizScore}%)` : "3. Interactive Quiz" },
-                  { id: "sheet", label: "4. Study Sheet" },
+                  { id: "flashcards", label: "3D Flashcards", icon: <BookOpen className="h-4 w-4" /> },
+                  {
+                    id: "games",
+                    label: gameScore !== null ? `Games (${gameScore}%)` : "Language Games",
+                    icon: <Gamepad2 className="h-4 w-4" />,
+                  },
+                  {
+                    id: "quiz",
+                    label: quizScore !== null ? `Quiz (${quizScore}%)` : "Interactive Quiz",
+                    icon: <HelpCircle className="h-4 w-4" />,
+                  },
+                  { id: "sheet", label: "Study Sheet", icon: <ListChecks className="h-4 w-4" /> },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setVocabMode(tab.id)}
-                  className={`min-h-[40px] rounded-xl px-4 py-2 text-sm font-bold transition ${
-                    vocabMode === tab.id ? "text-white shadow-md" : "text-studio-secondary hover:opacity-80"
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+                    vocabMode === tab.id
+                      ? "m3-btn-primary text-white"
+                      : "text-studio-secondary hover:text-studio-primary"
                   }`}
-                  style={vocabMode === tab.id ? { backgroundColor: accentHex } : undefined}
                 >
-                  {tab.label}
+                  {tab.icon}
+                  <span>{tab.label}</span>
                 </button>
               ))}
             </div>
+
             {(quizScore !== null || gameScore !== null) && (
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <span className="rounded-full bg-emerald-500/12 px-3.5 py-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">
                 {quizScore !== null ? `Quiz ${quizScore}%` : ""}
                 {quizScore !== null && gameScore !== null ? " · " : ""}
-                {gameScore !== null ? `Game ${gameScore}%` : ""}
+                {gameScore !== null ? `Games ${gameScore}%` : ""}
               </span>
             )}
           </div>
@@ -485,97 +423,102 @@ export function LessonPlayer({
             />
           )}
 
-          {vocabMode === "sheet" &&
-            currentItems.map((item, idx) => {
-              const key = `v-${idx}`;
-              const hiddenByAudio = audioFirst && !revealedIds[key];
-              return (
-                <div
-                  key={key}
-                  className="rounded-3xl border border-slate-800 bg-slate-900/75 p-6 shadow-xl"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-2 flex-1">
-                      {hiddenByAudio ? (
+          {vocabMode === "sheet" && (
+            <div className="grid gap-4">
+              {currentItems.map((item, idx) => {
+                const key = `v-${idx}`;
+                const hiddenByAudio = audioFirst && !revealedIds[key];
+                return (
+                  <div key={key} className="m3-card rounded-3xl p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        {hiddenByAudio ? (
+                          <button
+                            type="button"
+                            onClick={() => setRevealedIds((p) => ({ ...p, [key]: true }))}
+                            className="m3-subcard text-studio-secondary hover:text-studio-primary rounded-2xl border-dashed px-4 py-3 text-sm font-semibold"
+                          >
+                            Listen first, then click to reveal Target Script &amp; English
+                          </button>
+                        ) : (
+                          <>
+                            <div className="text-studio-primary text-xl font-extrabold leading-relaxed sm:text-2xl">
+                              {item.target}
+                            </div>
+                            {showPhonetics && (
+                              <div className="text-sm font-bold text-[#4338CA] dark:text-indigo-300">
+                                {item.phonetic}
+                              </div>
+                            )}
+                            {showEnglish ? (
+                              <div className="text-studio-secondary text-sm font-medium">
+                                {item.english}
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setShowEnglish(true)}
+                                className="text-studio-muted text-xs font-semibold underline"
+                              >
+                                Reveal English translation
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setRevealedIds((p) => ({ ...p, [key]: true }))}
-                          className="rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400 hover:border-slate-500 hover:text-white"
+                          onClick={() => playPhrase(item.target, 1.0)}
+                          className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
                         >
-                          Listen first, then click to reveal Target Script & English
+                          <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> 1.0x
                         </button>
-                      ) : (
-                        <>
-                          <div className="text-2xl font-bold leading-relaxed tracking-wide text-white">
-                            {item.target}
-                          </div>
-                          {showPhonetics && (
-                            <div className="text-sm font-medium text-indigo-300">{item.phonetic}</div>
-                          )}
-                          {showEnglish ? (
-                            <div className="text-sm text-slate-300">{item.english}</div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setShowEnglish(true)}
-                              className="text-xs text-slate-500 underline hover:text-slate-300"
-                            >
-                              Tap to reveal English translation
-                            </button>
-                          )}
-                        </>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => playPhrase(item.target, 0.7)}
+                          className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-amber-600 dark:text-amber-300"
+                        >
+                          <Gauge className="h-4 w-4" /> 0.7x Slow
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => playPhrase(item.target, 1.0)}
-                        className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-                      >
-                        <Volume2 className="h-4 w-4" /> 1.0x
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => playPhrase(item.target, 0.7)}
-                        className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700"
-                      >
-                        <Gauge className="h-4 w-4" /> 0.7x Slow
-                      </button>
-                    </div>
+                    {item.tokens && item.tokens.length > 0 && !hiddenByAudio && (
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-4">
+                        {item.tokens.map((tok, ti) => (
+                          <button
+                            key={ti}
+                            type="button"
+                            onClick={() => setActiveToken(tok)}
+                            className="m3-subcard text-studio-primary rounded-xl px-3 py-1.5 text-xs font-semibold transition hover:border-[#4338CA]"
+                          >
+                            <span className="font-extrabold">{tok.text}</span>
+                            <span className="text-studio-muted ml-1.5">({tok.pos})</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-
-                  {/* Clickable Word-Tap Gloss Popovers */}
-                  {item.tokens && item.tokens.length > 0 && !hiddenByAudio && (
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
-                      {item.tokens.map((tok, ti) => (
-                        <button
-                          key={ti}
-                          type="button"
-                          onClick={() => setActiveToken(tok)}
-                          className="rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400"
-                        >
-                          <span className="font-semibold text-white">{tok.text}</span>
-                          <span className="ml-1.5 text-slate-400">({tok.pos})</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+          )}
 
           {activeToken && (
-            <div className="flex items-center justify-between rounded-2xl border border-emerald-500/40 bg-emerald-950/40 p-4 text-sm">
+            <div className="m3-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-emerald-500/35 bg-emerald-500/[0.06] p-4 text-sm">
               <div>
-                <span className="font-bold text-white">{activeToken.text}</span>
-                <span className="mx-2 text-emerald-300">{activeToken.phonetic}</span>
-                <span className="text-slate-200">— {activeToken.meaning}</span>
+                <span className="text-studio-primary font-extrabold">{activeToken.text}</span>
+                <span className="mx-2 font-bold text-[#4338CA] dark:text-indigo-300">
+                  {activeToken.phonetic}
+                </span>
+                <span className="text-studio-secondary">— {activeToken.meaning}</span>
               </div>
               <button
                 type="button"
                 onClick={() => playPhrase(activeToken.text, 0.8)}
-                className="rounded-lg bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-200"
+                className="m3-btn-tonal rounded-xl px-3.5 py-1.5 text-xs font-extrabold"
               >
                 Hear Word
               </button>
@@ -586,12 +529,11 @@ export function LessonPlayer({
             <button
               type="button"
               disabled={completing}
-              onClick={finishLesson}
-              className="flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-95"
-              style={{ backgroundColor: accentHex }}
+              onClick={() => void finishLesson()}
+              className="m3-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-white disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
-              {completing ? "Logging Progress..." : "Mark Stage Complete & Earn XP"}
+              {completing ? "Saving Progress..." : `Complete Stage (+${lesson.xp_reward} XP)`}
             </button>
           </div>
         </div>
@@ -599,110 +541,132 @@ export function LessonPlayer({
 
       {/* STAGE 2 & STAGE 3: PHONETICS LAB & GUIDED SPEAKING */}
       {(lesson.stage_type === "phonetics_lab" || lesson.stage_type === "guided_speaking") && (
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
-              <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
-                <span>
-                  Item {stepIdx + 1} of{" "}
-                  {lesson.stage_type === "guided_speaking" ? currentPrompts.length : currentItems.length}
-                </span>
-                {lesson.focus_feature && (
-                  <span className="rounded-full bg-slate-800 px-3 py-1 text-indigo-300">
-                    {lesson.focus_feature}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
+            <div className="m3-card space-y-4 rounded-3xl p-6">
+              {/* Exercise Progress Bar */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                  <span className="text-[#4338CA] uppercase dark:text-indigo-300">
+                    Exercise {stepIdx + 1} of {Math.max(totalDrillCount, 1)}
                   </span>
-                )}
+                  {lesson.focus_feature && (
+                    <span className="rounded-full bg-indigo-600/10 px-3 py-1 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+                      {lesson.focus_feature}
+                    </span>
+                  )}
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-500/12">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+                    style={{
+                      width: `${Math.round(((stepIdx + 1) / Math.max(totalDrillCount, 1)) * 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
 
               {lesson.stage_type === "guided_speaking" && currentPrompts[stepIdx] ? (
-                <div className="space-y-4">
-                  <div className="rounded-2xl bg-slate-800/70 p-4">
-                    <div className="mb-1 text-xs font-semibold text-amber-300 uppercase">Tutor Prompt</div>
-                    <div className="text-xl font-bold text-white">
+                <div className="space-y-4 pt-1">
+                  <div className="m3-subcard rounded-2xl p-4">
+                    <div className="mb-1 text-xs font-extrabold text-amber-600 uppercase dark:text-amber-400">
+                      Tutor Prompt
+                    </div>
+                    <div className="text-studio-primary text-xl font-extrabold">
                       {currentPrompts[stepIdx].prompt_target}
                     </div>
                     {showPhonetics && (
-                      <div className="mt-1 text-xs text-indigo-300">
+                      <div className="mt-1 text-xs font-bold text-[#4338CA] dark:text-indigo-300">
                         {currentPrompts[stepIdx].prompt_phonetic}
                       </div>
                     )}
                     {showEnglish && (
-                      <div className="mt-1 text-sm text-slate-300">
+                      <div className="text-studio-secondary mt-1 text-sm">
                         {currentPrompts[stepIdx].prompt_english}
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => playPhrase(currentPrompts[stepIdx].prompt_target, 0.95)}
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-700 px-3 py-1.5 text-xs font-medium text-white"
+                      className="m3-card text-studio-primary mt-3 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
                     >
-                      <Volume2 className="h-3.5 w-3.5" /> Play Tutor Prompt
+                      <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" />
+                      Play Tutor Prompt
                     </button>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-700/80 p-4">
-                    <div className="mb-1 text-xs font-semibold text-emerald-300 uppercase">
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
+                    <div className="mb-1 text-xs font-extrabold text-emerald-700 uppercase dark:text-emerald-300">
                       Target Spoken Response
                     </div>
-                    <div className="text-lg font-bold text-white">
+                    <div className="text-studio-primary text-lg font-extrabold sm:text-xl">
                       {currentPrompts[stepIdx].expected_target}
                     </div>
                     {showPhonetics && (
-                      <div className="mt-1 text-xs text-indigo-300">
+                      <div className="mt-1 text-xs font-bold text-[#4338CA] dark:text-indigo-300">
                         {currentPrompts[stepIdx].expected_phonetic}
                       </div>
                     )}
                     {showEnglish && (
-                      <div className="mt-1 text-xs text-slate-400">
+                      <div className="text-studio-secondary mt-1 text-xs">
                         {currentPrompts[stepIdx].expected_english}
                       </div>
                     )}
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => playPhrase(currentPrompts[stepIdx].expected_target, 1.0)}
-                        className="rounded-xl bg-slate-800 px-3 py-1.5 text-xs text-white"
+                        className="m3-card text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
                       >
+                        <Volume2 className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
                         1.0x Reference
                       </button>
                       <button
                         type="button"
                         onClick={() => playPhrase(currentPrompts[stepIdx].expected_target, 0.7)}
-                        className="rounded-xl bg-slate-800 px-3 py-1.5 text-xs text-amber-300"
+                        className="m3-card inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-300"
                       >
+                        <Gauge className="h-3.5 w-3.5" />
                         0.7x Slow
                       </button>
                     </div>
                   </div>
                 </div>
               ) : currentItems[stepIdx] ? (
-                <div className="space-y-3">
-                  <div className="text-2xl font-bold text-white">{currentItems[stepIdx].target}</div>
+                <div className="space-y-3 pt-1">
+                  <div className="text-studio-primary text-2xl font-extrabold sm:text-3xl">
+                    {currentItems[stepIdx].target}
+                  </div>
                   {showPhonetics && (
-                    <div className="text-sm font-medium text-indigo-300">
+                    <div className="text-sm font-bold text-[#4338CA] dark:text-indigo-300">
                       {currentItems[stepIdx].phonetic}
                     </div>
                   )}
                   {showEnglish && (
-                    <div className="text-sm text-slate-300">{currentItems[stepIdx].english}</div>
-                  )}
-                  {currentItems[stepIdx].tip && (
-                    <div className="rounded-2xl bg-slate-800/70 p-3 text-xs text-slate-300">
-                      <strong className="text-amber-300">Coaching Tip:</strong> {currentItems[stepIdx].tip}
+                    <div className="text-studio-secondary text-sm font-medium">
+                      {currentItems[stepIdx].english}
                     </div>
                   )}
-                  <div className="flex gap-2 pt-2">
+                  {currentItems[stepIdx].tip && (
+                    <div className="m3-subcard rounded-2xl p-3.5 text-xs leading-relaxed">
+                      <strong className="text-amber-600 dark:text-amber-400">
+                        Articulation &amp; Prosody Tip:
+                      </strong>{" "}
+                      <span className="text-studio-secondary">{currentItems[stepIdx].tip}</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => playPhrase(currentItems[stepIdx].target, 1.0)}
-                      className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white"
+                      className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold hover:border-indigo-400"
                     >
-                      <Volume2 className="h-4 w-4" /> Native 1.0x
+                      <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> Native 1.0x
                     </button>
                     <button
                       type="button"
                       onClick={() => playPhrase(currentItems[stepIdx].target, 0.7)}
-                      className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-amber-300"
+                      className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-amber-600 dark:text-amber-300"
                     >
                       <Gauge className="h-4 w-4" /> Slow 0.7x
                     </button>
@@ -711,7 +675,6 @@ export function LessonPlayer({
               ) : null}
             </div>
 
-            {/* Live Pitch Contour & Token Pronunciation Diff */}
             <PitchCanvas
               referenceContour={
                 lastReport?.reference_contour ||
@@ -721,60 +684,26 @@ export function LessonPlayer({
               accentHex={accentHex}
             />
 
-            {lastReport && (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Acoustic & Pronunciation Score
-                  </span>
-                  <span
-                    className={`rounded-full px-3 py-1 text-sm font-bold ${
-                      lastReport.overall_score >= 85
-                        ? "bg-emerald-500/20 text-emerald-300"
-                        : lastReport.overall_score >= 65
-                          ? "bg-amber-500/20 text-amber-300"
-                          : "bg-rose-500/20 text-rose-300"
-                    }`}
-                  >
-                    {lastReport.overall_score}% (Prosody {lastReport.prosody_score}%)
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {lastReport.tokens.map((t, i) => (
-                    <span
-                      key={i}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                        t.status === "good"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : t.status === "warn"
-                            ? "bg-amber-500/20 text-amber-200"
-                            : "bg-rose-500/20 text-rose-300"
-                      }`}
-                    >
-                      {t.token}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-xs text-slate-300">{lastReport.coaching_tip}</p>
-              </div>
-            )}
+            {lastReport && <PronunciationFeedback report={lastReport} />}
           </div>
 
           {/* Right Voice Studio Panel */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900/80 p-6 lg:col-span-5">
-            <div className="space-y-4">
+          <div className="m3-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-5">
+            <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase text-slate-400">Voice Capture</span>
+                <span className="text-studio-muted text-xs font-extrabold tracking-wider uppercase">
+                  Voice Studio Capture
+                </span>
                 <button
                   type="button"
                   onClick={() => setVadEnabled((v) => !v)}
-                  className="rounded-xl bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200"
+                  className="m3-btn-tonal rounded-full px-3 py-1 text-xs font-bold"
                 >
                   {vadEnabled ? "Hands-Free VAD" : "Push-to-Talk"}
                 </button>
               </div>
 
-              <div className="py-4">
+              <div className="py-5">
                 <VoiceOrb
                   state={orbState}
                   volume={volume}
@@ -785,14 +714,13 @@ export function LessonPlayer({
               </div>
 
               {interimText && (
-                <div className="rounded-xl bg-slate-800/70 p-3 text-center text-sm text-white">
+                <div className="m3-subcard rounded-2xl p-3 text-center text-sm font-bold text-[#4338CA] dark:text-indigo-300">
                   “{interimText}”
                 </div>
               )}
 
-              {/* Keyboard / Simulation fallback input */}
               <div className="space-y-2 pt-2">
-                <label className="text-xs text-slate-400">
+                <label className="text-studio-muted text-xs font-semibold">
                   Or type / paste spoken transcript to score offline:
                 </label>
                 <div className="flex gap-2">
@@ -803,12 +731,14 @@ export function LessonPlayer({
                       if (e.key === "Enter") void handleEvaluateDrill(manualText, null);
                     }}
                     placeholder="Speak above or type here..."
-                    className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                    className="m3-subcard text-studio-primary flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-[#4338CA] focus:outline-none"
                   />
                   <button
                     type="button"
+                    disabled={!manualText.trim() || orbState === "thinking"}
                     onClick={() => void handleEvaluateDrill(manualText, null)}
-                    className="rounded-xl bg-slate-800 px-3 text-white hover:bg-slate-700"
+                    aria-label="Submit transcript"
+                    className="m3-btn-primary rounded-xl px-4 text-white disabled:opacity-45"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -816,16 +746,28 @@ export function LessonPlayer({
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-2 border-t border-slate-800 pt-4">
-              {stepIdx + 1 <
-              (lesson.stage_type === "guided_speaking" ? currentPrompts.length : currentItems.length) ? (
+            <div className="mt-6 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-5">
+              {stepIdx > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStepIdx((i) => Math.max(0, i - 1));
+                    setLastReport(null);
+                  }}
+                  className="m3-subcard text-studio-primary rounded-full px-4 py-3 text-xs font-extrabold"
+                >
+                  ← Prev
+                </button>
+              )}
+
+              {stepIdx + 1 < totalDrillCount ? (
                 <button
                   type="button"
                   onClick={() => {
                     setStepIdx((i) => i + 1);
                     setLastReport(null);
                   }}
-                  className="w-full rounded-2xl bg-slate-800 py-3 text-sm font-semibold text-white hover:bg-slate-700"
+                  className="m3-btn-primary flex-1 rounded-full py-3 text-sm font-extrabold text-white"
                 >
                   Next Exercise →
                 </button>
@@ -833,9 +775,8 @@ export function LessonPlayer({
                 <button
                   type="button"
                   disabled={completing}
-                  onClick={finishLesson}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold text-white shadow-lg"
-                  style={{ backgroundColor: accentHex }}
+                  onClick={() => void finishLesson()}
+                  className="m3-btn-primary flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-extrabold text-white disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   {completing ? "Saving..." : "Complete & Log Lesson"}
@@ -846,206 +787,20 @@ export function LessonPlayer({
         </div>
       )}
 
-      {/* STAGE 4: BOSS MISSION LIVE VOICE ROLEPLAY */}
+      {/* STAGE 4: VOICE ROLEPLAY */}
       {lesson.stage_type === "voice_roleplay" && lesson.scenario && (
-        <div className="grid gap-5 lg:grid-cols-12">
-          {/* Conversation Stream */}
-          <div className="flex flex-col rounded-3xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div>
-                <div className="text-xs font-semibold uppercase text-amber-300">Live Roleplay Persona</div>
-                <div className="text-sm font-medium text-slate-200">{lesson.scenario.persona}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCoachMode((m) => (m === "flow" ? "strict" : "flow"))}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                    coachMode === "strict"
-                      ? "bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40"
-                      : "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
-                  }`}
-                >
-                  {coachMode === "strict" ? "Strict Coach (Every Turn)" : "Flow-Preserving Coach"}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-y-auto pr-1" style={{ maxHeight: "410px" }}>
-              {chatTurns.map((turn, i) => (
-                <div
-                  key={i}
-                  className={`flex flex-col ${turn.speaker === "user" ? "items-end" : "items-start"}`}
-                >
-                  <div
-                    className={`max-w-[88%] rounded-2xl p-4 ${
-                      turn.speaker === "user"
-                        ? "bg-indigo-600/30 border border-indigo-500/40 text-white"
-                        : "bg-slate-800/90 border border-slate-700/70 text-slate-100"
-                    }`}
-                  >
-                    <div className="text-base font-semibold leading-relaxed">{turn.target_text}</div>
-                    {showPhonetics && turn.phonetic_ruby && (
-                      <div className="mt-1 text-xs text-indigo-300">{turn.phonetic_ruby}</div>
-                    )}
-                    {showEnglish && turn.english_translation && (
-                      <div className="mt-1 text-xs text-slate-300">{turn.english_translation}</div>
-                    )}
-                    {turn.speaker === "tutor" && (
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => playPhrase(turn.target_text, 1.0)}
-                          className="rounded-lg bg-slate-700/80 px-2.5 py-1 text-[11px] font-medium text-white"
-                        >
-                          ▶ 1.0x
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => playPhrase(turn.target_text, 0.7)}
-                          className="rounded-lg bg-slate-700/80 px-2.5 py-1 text-[11px] font-medium text-amber-300"
-                        >
-                          ▶ 0.7x Slow
-                        </button>
-                      </div>
-                    )}
-                    {turn.pronunciation && (
-                      <div className="mt-2 text-[11px] text-emerald-300">
-                        Pronunciation: {turn.pronunciation.overall_score}% • Prosody:{" "}
-                        {turn.pronunciation.prosody_score}%
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Bottom Controls */}
-            <div className="mt-4 border-t border-slate-800 pt-4">
-              <div className="flex flex-col items-center gap-3 sm:flex-row">
-                <VoiceOrb
-                  state={orbState}
-                  volume={volume}
-                  accentHex={accentHex}
-                  onToggle={toggleMic}
-                  vadEnabled={vadEnabled}
-                />
-                <div className="flex-1 w-full space-y-2">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span>{interimText ? `Hearing: "${interimText}"` : "Speak or type your reply"}</span>
-                    <button
-                      type="button"
-                      onClick={() => setVadEnabled((v) => !v)}
-                      className="text-indigo-300 underline"
-                    >
-                      {vadEnabled ? "Switch to Push-to-Talk" : "Switch to Hands-Free VAD"}
-                    </button>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      value={manualText}
-                      onChange={(e) => setManualText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") void handleRoleplaySend(manualText, null);
-                      }}
-                      placeholder="Reply in target language..."
-                      className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void handleRoleplaySend(manualText, null)}
-                      className="rounded-xl px-4 text-white"
-                      style={{ backgroundColor: accentHex }}
-                    >
-                      <Send className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right MoE Side-Card & Objectives */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                <ShieldCheck className="h-4 w-4" /> Mission Objectives
-              </div>
-              <ul className="space-y-2.5">
-                {lesson.scenario.objectives.map((obj, idx) => {
-                  const done = completedObjectives.includes(idx);
-                  return (
-                    <li
-                      key={idx}
-                      className={`flex items-start gap-2.5 rounded-xl p-2.5 text-xs ${
-                        done
-                          ? "bg-emerald-500/15 text-emerald-200 border border-emerald-500/30"
-                          : "bg-slate-800/60 text-slate-300"
-                      }`}
-                    >
-                      <CheckCircle2
-                        className={`mt-0.5 h-4 w-4 shrink-0 ${done ? "text-emerald-400" : "text-slate-600"}`}
-                      />
-                      <span>{obj}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* MoE Specialist Feedback Side-Card */}
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                <MessageSquare className="h-4 w-4" /> Google Gemma MoE Side-Card
-              </div>
-              {chatTurns.slice().reverse().find((t) => t.expert_notes)?.expert_notes ? (
-                (() => {
-                  const notes = chatTurns.slice().reverse().find((t) => t.expert_notes)!.expert_notes!;
-                  return (
-                    <div className="space-y-2.5 text-xs">
-                      <div className="rounded-xl bg-slate-800/70 p-3">
-                        <div className="font-semibold text-amber-300">Grammar Diagnostician</div>
-                        <p className="mt-1 text-slate-300">{notes.grammar}</p>
-                      </div>
-                      <div className="rounded-xl bg-slate-800/70 p-3">
-                        <div className="font-semibold text-indigo-300">Register & Culture Coach</div>
-                        <p className="mt-1 text-slate-300">{notes.register}</p>
-                      </div>
-                      <div className="rounded-xl bg-slate-800/70 p-3">
-                        <div className="font-semibold text-emerald-300">Pronunciation Expert</div>
-                        <p className="mt-1 text-slate-300">{notes.pronunciation}</p>
-                      </div>
-                    </div>
-                  );
-                })()
-              ) : (
-                <p className="text-xs text-slate-400">
-                  Speak your first turn to activate the Grammar Diagnostician, Register Coach, and F0 Prosody Expert.
-                </p>
-              )}
-            </div>
-
-            {lastReport && (
-              <PitchCanvas
-                referenceContour={lastReport.reference_contour}
-                userContour={lastReport.user_contour}
-                accentHex={accentHex}
-                label="Last Turn F0 Pitch Comparison"
-              />
-            )}
-
-            <button
-              type="button"
-              disabled={completing}
-              onClick={finishLesson}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white shadow-lg"
-              style={{ backgroundColor: accentHex }}
-            >
-              <Crown className="h-4 w-4" />
-              {completing ? "Logging Mission..." : "Finish Roleplay & Earmark Complete"}
-            </button>
-          </div>
-        </div>
+        <VoiceInteractionPanel
+          profileId={profileId}
+          languageCode={languageCode}
+          dialectVariant={dialectVariant}
+          cefrLevel={cefrLevel}
+          lesson={lesson}
+          showEnglishDefault={showEnglish}
+          showPhoneticsDefault={showPhonetics}
+          completing={completing}
+          onScoreRecorded={(s) => setScores((prev) => [...prev, s])}
+          onFinishLesson={(turnsCount) => void finishLesson(turnsCount)}
+        />
       )}
     </div>
   );

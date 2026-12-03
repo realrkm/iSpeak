@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "iSpeak — Offline Multilingual AI Voice Studio",
+  title: "iSpeak — Learn • Speak • Go Global",
   description:
-    "100% offline Spanish, Japanese, Mandarin Chinese, and Kiswahili language training from A1 Beginner to C2 Professional powered by Google Gemma MoE.",
+    "Premium 100% offline multilingual AI language-learning studio for Spanish, Japanese, Mandarin Chinese, Kiswahili, and French from A1 Beginner to C2 Mastery.",
 };
 
 export default function RootLayout({
@@ -13,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="antialiased selection:bg-indigo-500/30">{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className="antialiased selection:bg-indigo-600/20 selection:text-indigo-900 dark:selection:bg-indigo-400/30 dark:selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }
