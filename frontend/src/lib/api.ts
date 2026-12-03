@@ -10,7 +10,9 @@ import type {
   Unit,
 } from "./types";
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8000";
+// Empty default uses same-origin `/api/*` proxied via Next.js rewrites to 127.0.0.1:8000,
+// so LAN devices (like Android Chrome over Wi-Fi) work without localhost or CORS failures.
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "";
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
