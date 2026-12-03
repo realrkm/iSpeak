@@ -1,6 +1,6 @@
 # iSpeak — Agent Guidelines & Repository Invariants
 
-Welcome to **iSpeak** (`d:/Projects/iSpeak`), a 100% local, offline-first multilingual voice training studio for **Spanish (`es`)**, **Japanese (`ja`)**, and **Mandarin Chinese (`zh`)** spanning **A1 Beginner to C2 Mastery**.
+Welcome to **iSpeak** (`d:/Projects/iSpeak`), a 100% local, offline-first multilingual voice training studio for **Spanish (`es`)**, **Japanese (`ja`)**, **Mandarin Chinese (`zh`)**, and **Kiswahili (`sw`)** spanning **A1 Beginner to C2 Mastery**.
 
 ## Non-Negotiable Architectural Invariants
 1. **Strictly 100% Offline Runtime & End-to-End Local HTTPS:** Never introduce runtime cloud API calls, external telemetry, or remote CDN dependencies. All AI inference (Google Gemma Q4 via `llama-server` on `127.0.0.1:8081`, NumPy F0 prosody scoring, local TTS, and SQLite persistence) runs strictly locally. Both the Next.js server (`frontend/server.mjs` on `https://0.0.0.0:3000`, proxying `/api/*` to `https://127.0.0.1:8000`) and FastAPI (`uvicorn` with `--ssl-keyfile`/`--ssl-certfile`) run over local HTTPS using the auto-generated Local Root CA (`scripts/generate_certs.py`) so PC and Android Chrome Wi-Fi microphones work seamlessly.

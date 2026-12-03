@@ -139,6 +139,19 @@ class Database:
             existing = conn.execute("SELECT COUNT(*) AS c FROM profiles").fetchone()["c"]
             if existing == 0:
                 self._create_profile_in_conn(conn, "Alex (Default)", "#6366f1", 100)
+            else:
+                # Auto-backfill newly added languages (e.g. Kiswahili 'sw') for existing profiles
+                pids = [r["id"] for r in conn.execute("SELECT id FROM profiles").fetchall()]
+                for pid in pids:
+                    for code, meta in SUPPORTED_LANGUAGES.items():
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO language_states
+                                (profile_id, language_code, dialect_variant, selected_cefr_level, total_xp, scaffolding_mode)
+                            VALUES (?, ?, ?, 'A1', 0, 'adaptive')
+                            """,
+                            (pid, code, meta["default_variant"]),
+                        )
 
     def _create_profile_in_conn(
         self,

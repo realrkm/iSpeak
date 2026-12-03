@@ -78,6 +78,25 @@ SUPPORTED_LANGUAGES = {
             "C2": "HSK 7–9",
         },
     },
+    "sw": {
+        "code": "sw",
+        "name": "Kiswahili",
+        "native_name": "Kiswahili",
+        "accent": "rose",
+        "default_variant": "sw-KE",
+        "variants": [
+            {"code": "sw-KE", "label": "Standard Kenyan (Kiswahili Sanifu)"},
+            {"code": "sw-KE-coast", "label": "Coastal & Conversational (Pwani / Nairobi)"},
+        ],
+        "exam_map": {
+            "A1": "CHAKITA A1",
+            "A2": "CHAKITA A2",
+            "B1": "CHAKITA B1",
+            "B2": "CHAKITA B2",
+            "C1": "CHAKITA C1",
+            "C2": "CHAKITA C2",
+        },
+    },
 }
 
 CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]

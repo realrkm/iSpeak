@@ -200,6 +200,7 @@ def score_pronunciation(
             "es": "Excellent clarity! Your Spanish vowel purity and syllable stress sound natural and crisp.",
             "ja": "Great mora rhythm and pitch balance! Your Japanese delivery sounded smooth and polite.",
             "zh": "Superb tonal control! Your Mandarin pitch contours tracked the native tone shapes closely.",
+            "sw": "Hongera! Your Kiswahili pure vowels and penultimate syllable stress sound warm and natural.",
         }.get(language_code, "Great pronunciation!")
     elif trouble_tokens:
         sample = ", ".join(trouble_tokens[:3])
@@ -207,12 +208,14 @@ def score_pronunciation(
             "es": f"Watch the stress and crisp vowel articulation on '{sample}'. Tap 0.7x slow audio and shadow it once more.",
             "ja": f"Focus on even mora beats and High/Low pitch drop on '{sample}'. Listen at 0.7x speed and mirror the pitch contour.",
             "zh": f"Tighten the Mandarin tone contour on '{sample}'—check whether the pitch should stay flat (T1), rise (T2), dip low (T3), or fall sharply (T4).",
+            "sw": f"Focus on pure vowels and placing stress on the second-to-last syllable in '{sample}'. Listen at 0.7x speed and try once more.",
         }.get(language_code, f"Retry '{sample}' slowly.")
     else:
         coaching_tip = {
             "es": "Good words—try exaggerating the stressed syllable slightly more and linking vowels smoothly.",
             "ja": "Accurate phrasing! Keep long vowels a full two beats and soften final 'desu/masu' vowels.",
             "zh": "Words are right—widen your pitch range slightly between high Tone 1/4 peaks and low Tone 3 valleys.",
+            "sw": "Mzuri sana! Keep every Kiswahili vowel pure and land cleanly on the penultimate syllable.",
         }.get(language_code, "Nice effort—try matching the reference pitch curve.")
 
     meaning_blocking = overall_score < 62.0

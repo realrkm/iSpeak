@@ -18,6 +18,9 @@ LANG_BCP47 = {
     "zh": "zh-CN",
     "zh-Hans": "zh-CN",
     "zh-Hant": "zh-TW",
+    "sw": "sw-KE",
+    "sw-KE": "sw-KE",
+    "sw-KE-coast": "sw-KE",
     "en": "en-US",
 }
 

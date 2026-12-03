@@ -72,6 +72,10 @@ def test_dialect_and_script_variant_switching():
     es_spain = get_units_for_language("es", "A1", "es-ES")[1]["lessons"][0]["items"][0]["target"]
     assert es_latam != es_spain
 
+    sw_std = get_units_for_language("sw", "A1", "sw-KE")[1]["lessons"][0]["items"][0]["target"]
+    sw_coast = get_units_for_language("sw", "A1", "sw-KE-coast")[1]["lessons"][0]["items"][0]["target"]
+    assert sw_std != sw_coast
+
 
 def test_f0_pitch_extraction_and_pronunciation_scoring():
     wav_bytes = _make_tone_wav(160.0, 290.0)

@@ -225,6 +225,47 @@ class GemmaMoERouter:
                     "Flawless closing etiquette.",
                 ),
             ]
+        elif language_code == "sw":
+            is_coast = dialect_variant == "sw-KE-coast"
+            replies = [
+                (
+                    "Asante sana! Kwa kuzingatia pendekezo lako, tunaweza kupitia masharti ya malipo na muda wa utekelezaji."
+                    if is_advanced
+                    else (
+                        "Poa sana! Ungependa kuongeza kitu kingine au tupitie bei pamoja?"
+                        if is_coast
+                        else "Vizuri sana, karibu! Je, ungependa kuongeza kitu kingine au tupitie maelezo?"
+                    ),
+                    "a-SAN-te SA-na! kwa ku-zi-nga-TI-a pe-nde-KE-zo LA-ko, tu-na-WE-za ku-pi-TI-a ma-SHA-rti"
+                    if is_advanced
+                    else "vi-ZU-ri SA-na, ka-RI-bu! je, u-nge-PE-nda ku-o-NGE-za KI-tu ki-NGI-ne?",
+                    "Thank you very much! Considering your proposal, we can review the payment terms and delivery timeline."
+                    if is_advanced
+                    else "Great, welcome! Would you like to add anything else or review the details?",
+                    "Strong Kiswahili verb prefixes! Keep pairing Subject + Tense (-na-/-li-/-ta-) + Root smoothly.",
+                    "Formal Kiswahili Sanifu register is on target." if is_advanced else ("Warm Kenyan conversational tone." if is_coast else "Polite standard Kenyan Kiswahili."),
+                ),
+                (
+                    "Pendekezo bora kabisa. Endapo tutakubaliana leo, tutatuma mkataba rasmi kesho asubuhi."
+                    if is_advanced
+                    else "Sawa kabisa! Ninaleta mara moja. Asante sana kwa kutembelea.",
+                    "pe-nde-KE-zo BO-ra ka-BI-sa. e-NDA-po tu-ta-ku-ba-li-A-na LE-o, tu-ta-TU-ma m-ka-TA-ba RA-smi"
+                    if is_advanced
+                    else "SA-wa ka-BI-sa! ni-na-LE-ta MA-ra MO-ja. a-SAN-te SA-na kwa ku-te-mbe-LE-a.",
+                    "An excellent proposal. Provided we agree today, we will send the formal contract tomorrow morning."
+                    if is_advanced
+                    else "Alright! Bringing that right away. Thank you very much for visiting.",
+                    "Nice noun-class agreement! Watch penultimate syllable stress on longer words.",
+                    "Dignified East African boardroom etiquette." if is_advanced else "Warm Kenyan hospitality.",
+                ),
+                (
+                    "Imekuwa furaha kubwa kuzungumza nawe leo. Kwaheri ya kuonana na uwe na siku njema!",
+                    "i-me-KU-wa fu-RA-ha KU-bwa ku-zu-ngu-M-za NA-we LE-o. kwa-HE-ri ya ku-o-NA-na!",
+                    "It has been a great pleasure speaking with you today. Goodbye until we meet again, and have a wonderful day!",
+                    "All Kiswahili mission objectives achieved!",
+                    "Polished Kenyan farewell etiquette.",
+                ),
+            ]
         else:  # zh
             use_trad = dialect_variant == "zh-Hant"
             replies = [

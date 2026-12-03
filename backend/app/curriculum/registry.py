@@ -8,11 +8,13 @@ from app.config import CEFR_LEVELS, CEFR_META, SUPPORTED_LANGUAGES
 from app.curriculum.chinese import CHINESE_UNITS
 from app.curriculum.japanese import JAPANESE_UNITS
 from app.curriculum.spanish import SPANISH_UNITS
+from app.curriculum.swahili import SWAHILI_UNITS
 
 ALL_UNITS: dict[str, list[dict[str, Any]]] = {
     "es": SPANISH_UNITS,
     "ja": JAPANESE_UNITS,
     "zh": CHINESE_UNITS,
+    "sw": SWAHILI_UNITS,
 }
 
 PLACEMENT_QUESTIONS: dict[str, list[dict[str, Any]]] = {
@@ -139,6 +141,47 @@ PLACEMENT_QUESTIONS: dict[str, list[dict[str, Any]]] = {
             "correct_index": 1,
         },
     ],
+    "sw": [
+        {
+            "id": "sw-pl-1",
+            "level": "A1",
+            "prompt": "How do you politely order ginger tea and reply to 'Shikamoo' in Kenya?",
+            "target_sample": "Naomba chai ya tangawizi · Marahaba",
+            "options": [
+                "Naomba chai ya tangawizi · Marahaba",
+                "Lala chai tangawizi · Kwaheri",
+                "Sifuri chai · Poa",
+                "Tafadhali kwaheri · Asante",
+            ],
+            "correct_index": 0,
+        },
+        {
+            "id": "sw-pl-2",
+            "level": "B1",
+            "prompt": "What clock time is 'saa tatu asubuhi' in East African Kiswahili?",
+            "target_sample": "9:00 AM (3 hours after 6:00 AM sunrise)",
+            "options": [
+                "3:00 AM",
+                "9:00 AM",
+                "12:00 PM",
+                "3:00 PM",
+            ],
+            "correct_index": 1,
+        },
+        {
+            "id": "sw-pl-3",
+            "level": "C1",
+            "prompt": "Select the most natural C1 formal Kiswahili Sanifu negotiation phrasing:",
+            "target_sample": "Tuko tayari kuongeza muda endapo kiwango cha huduma kitahakikishwa.",
+            "options": [
+                "Tutafanya haraka tu bila mkataba.",
+                "Tuko tayari kuongeza muda endapo kiwango cha huduma kitahakikishwa.",
+                "Muda mrefu hapana kabisa.",
+                "Endapo bei kubwa sana asante.",
+            ],
+            "correct_index": 1,
+        },
+    ],
 }
 
 
@@ -166,12 +209,12 @@ def get_units_for_language(
     units = ALL_UNITS.get(language_code, [])
     if cefr_level:
         units = [u for u in units if u["cefr_level"] == cefr_level]
-    use_alt = dialect_variant in ("zh-Hant", "es-ES")
+    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast")
     return _apply_variant(copy.deepcopy(units), use_alt)
 
 
 def get_lesson_by_id(lesson_id: str, dialect_variant: str | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    use_alt = dialect_variant in ("zh-Hant", "es-ES")
+    use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast")
     for lang_units in ALL_UNITS.values():
         for unit in lang_units:
             for lesson in unit["lessons"]:

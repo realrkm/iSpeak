@@ -45,6 +45,7 @@ const ACCENT_MAP: Record<LanguageCode, { hex: string; ring: string; badge: strin
   es: { hex: "#f59e0b", ring: "ring-amber-500/40", badge: "bg-amber-500/15 text-amber-300", name: "Español" },
   ja: { hex: "#818cf8", ring: "ring-indigo-500/40", badge: "bg-indigo-500/15 text-indigo-300", name: "日本語" },
   zh: { hex: "#10b981", ring: "ring-emerald-500/40", badge: "bg-emerald-500/15 text-emerald-300", name: "中文" },
+  sw: { hex: "#f43f5e", ring: "ring-rose-500/40", badge: "bg-rose-500/15 text-rose-300", name: "Kiswahili" },
 };
 
 const STAGE_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
@@ -88,7 +89,15 @@ export function StudioApp() {
 
   const langState = activeProfile?.languages?.[activeLang];
   const selectedLevel: CefrLevel = langState?.selected_cefr_level || "A1";
-  const dialectVariant: string = langState?.dialect_variant || (activeLang === "es" ? "es-419" : activeLang === "ja" ? "ja-JP" : "zh-Hans");
+  const dialectVariant: string =
+    langState?.dialect_variant ||
+    (activeLang === "es"
+      ? "es-419"
+      : activeLang === "ja"
+        ? "ja-JP"
+        : activeLang === "sw"
+          ? "sw-KE"
+          : "zh-Hans");
   const accent = ACCENT_MAP[activeLang];
 
   const loadBootstrap = useCallback(async () => {
@@ -243,7 +252,7 @@ export function StudioApp() {
 
           {/* Language Switcher */}
           <div className="flex items-center gap-1.5 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-1">
-            {(["es", "ja", "zh"] as LanguageCode[]).map((code) => (
+            {(["es", "ja", "zh", "sw"] as LanguageCode[]).map((code) => (
               <button
                 key={code}
                 type="button"

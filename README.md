@@ -6,14 +6,14 @@
 
 <p align="center">
   <strong>100% Local &amp; Air-Gapped Language Training Studio</strong><br />
-  Spanish (Español) · Japanese (日本語) · Mandarin Chinese (中文)<br />
+  Spanish (Español) · Japanese (日本語) · Mandarin Chinese (中文) · Kiswahili (Kenyan)<br />
   <strong>A1 Beginner → C2 Advanced Professional &amp; Executive Mastery</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Runtime-100%25%20Offline%20Local-10b981?style=for-the-badge" alt="100% Offline Local" />
   <img src="https://img.shields.io/badge/AI%20Engine-Google%20Gemma%20Q4%20MoE-6366f1?style=for-the-badge" alt="Google Gemma MoE" />
-  <img src="https://img.shields.io/badge/Languages-ES%20%7C%20JA%20%7C%20ZH-f59e0b?style=for-the-badge" alt="ES JA ZH" />
+  <img src="https://img.shields.io/badge/Languages-ES%20%7C%20JA%20%7C%20ZH%20%7C%20SW-f59e0b?style=for-the-badge" alt="ES JA ZH SW" />
   <img src="https://img.shields.io/badge/Proficiency-CEFR%20A1%E2%80%93C2-0ea5e9?style=for-the-badge" alt="CEFR A1-C2" />
 </p>
 
@@ -157,6 +157,7 @@ sequenceDiagram
 - **Spanish (`es-419` Latin American default · `es-ES` Castilian toggle):** Evaluates vowel purity, tonic syllable stress (*hablo* vs. *habló*), and tap/trill *r* (*pero* vs. *perro*) while accepting both *seseo* and *distinción* accents.
 - **Japanese (`ja-JP` Standard Tokyo · Polite *Desu/Masu* → Executive *Keigo*):** Renders Kanji + Furigana + Romaji + High/Low (`H`/`L`) pitch patterns; evaluates mora rhythm (long vowels, *sokuon* `っ`) and *Sonkeigo*/*Kenjōgo* appropriateness at `C1`/`C2`.
 - **Mandarin Chinese (`zh-Hans` Simplified default · `zh-Hant` Traditional toggle):** Renders Hanzi + tone-marked Pinyin; evaluates Tone 1–4 pitch slope contours, 3rd-tone sandhi (*nǐ hǎo* → *ní hǎo*), retroflex vs. alveolar contrasts, and *Chengyu* cadence.
+- **Kiswahili (`sw-KE` Standard Kenyan *Kiswahili Sanifu* default · `sw-KE-coast` Coastal/Conversational toggle):** Teaches pure 5-vowel articulation, penultimate syllable stress, digraphs (`ng'`, `ny`, `dh`, `gh`), *Ngeli* noun classes (`M-/Wa-`, `Ki-/Vi-`), East African sunrise-based clock time (*saa moja = 7 AM*), *Methali* proverbs, and C1/C2 executive/parliamentary Sanifu.
 
 ---
 
