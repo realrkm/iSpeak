@@ -31,8 +31,12 @@ Use this skill before committing changes, cutting a release, or modifying the SQ
    Run `git status --short` and verify NONE of the following are tracked or staged:
    - `backend/.venv/`, `__pycache__/`, `.pytest_cache/`
    - `frontend/node_modules/`, `frontend/.next/`
+   - `certs/*.pem`, `certs/*.key`, `certs/*.crt` (keep `certs/.gitkeep` only)
    - `models/*.gguf`, `models/*.onnx`, `models/*.bin`, `models/*.exe`
    - `data/ispeak.db*`, `data/clips/*.wav`, `data/backups/*.zip`
    - Nested `frontend/.git/` folder
-5. **Live Smoke Test:**
-   Start `.\scripts\start_ispeak.ps1` and verify `GET http://127.0.0.1:8000/api/health` returns `{"status": "ok", "offline_only": true}` and `http://localhost:3000` loads cleanly.
+5. **Local HTTPS & LAN Smoke Test:**
+   - Ensure `scripts/generate_certs.py` produces a valid Local Root CA (`certs/ispeak-root-ca.crt`) and SAN leaf cert (`certs/ispeak-cert.pem` covering `DNS:localhost`, `IP:127.0.0.1`, and the host Wi-Fi LAN IP).
+   - Start `.\scripts\start_ispeak.ps1` and verify `GET https://localhost:3000/api/health` and `GET https://<lan-ip>:3000/api/cert/ca` return `200 OK` (and validate cleanly against `certs/ispeak-root-ca.crt`).
+   - Confirm `frontend/src/lib/api.ts` defaults to same-origin `""` (proxied by `frontend/server.mjs` to `https://127.0.0.1:8000`) so Android Chrome over Wi-Fi never attempts to fetch `127.0.0.1`.
+   - When pushing on Windows if Git Schannel reports `SEC_E_UNTRUSTED_ROOT`, push with `git -c http.sslBackend=openssl push origin main`.

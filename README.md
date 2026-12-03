@@ -40,11 +40,13 @@
 **iSpeak** is a sleek, voice-first language training application engineered to take learners from **A1 Beginner** all the way to **C2 Advanced Professional & Executive Mastery** completely **offline** on standard consumer hardware (`8 GB RAM`, `4 CPU threads`, no discrete GPU required).
 
 ### Core Highlights
-- **100% Local-Only Runtime:** Zero cloud API calls at runtime. All conversation tutoring, acoustic F0 pitch analysis, neural/offline speech playback, FSRS scheduling, and SQLite persistence run locally on your machine.
+- **100% Local-Only HTTPS Runtime (PC & Wi-Fi LAN / Android Chrome):** Zero cloud API calls at runtime. Both the Next.js Studio (`https://localhost:3000` / `https://<lan-ip>:3000` via `frontend/server.mjs`) and FastAPI AI Engine (`https://127.0.0.1:8000`) run over end-to-end local HTTPS with an auto-generated **Local Root CA** (`scripts/generate_certs.py`) and same-origin `/api/*` proxying so Wi-Fi LAN devices and Android Chrome microphones work seamlessly.
 - **Hybrid Specialist Mixture-of-Experts (MoE):** Combines a single RAM-resident **Google Gemma (`Q4_K_M`)** engine routed across **4 pedagogical experts** (*Roleplay Partner*, *Grammar Diagnostician*, *Register & Culture Coach*, *Adaptive Drill Planner*) with dedicated CPU-friendly ONNX speech micro-experts.
+- **Three.js WebGL 3D Flashcards, Quizzes & Games Arcade:** Interactive WebGL **Three.js** beveled 3D flip cards (dynamic high-DPI CJK/Latin canvas textures, hover parallax tilt, orbiting studio lighting, spring-damped 180° flip, Reverse Recall), audio-enabled **Lesson Quizzes**, and 3 playable mastery games (*Pairs Match Arena*, *Sentence & Word-Order Tile Puzzle*, and *Audio Speed Sprint*).
+- **Expert-Sequenced Novice-to-Mastery Curriculum:** Starts every language with a **4-unit A1 foundation** (*Letters/Kana/Pinyin & Numbers 0–100*, *Greetings & Ordering*, *Core Sentence Structure / Particles / Measure Words*, *Time, Weekdays & Daily Routine*) before progressing cleanly from `A2` through `C1`/`C2` Executive Mastery.
 - **Acoustic Prosody & Pronunciation Correction:** Extracts real **F0 fundamental frequency pitch contours** from your 16 kHz microphone WAV audio to compare **Mandarin tones (T1–T4 + sandhi)**, **Japanese H/L pitch accent & mora rhythm**, and **Spanish syllable stress & pure vowels** against native target curves, delivering visual diffs, `1.0x`/`0.7x` slow native playback, and spoken corrective coaching.
 - **Seamless Voice Conversation UX:** Hands-free **Voice Activity Detection (VAD)** with instant **barge-in**, a **Push-to-Talk** toggle, and **Flow-Preserving Coaching** (logging minor slips on a live side-card while only interrupting by voice for meaning-blocking errors—unless **Strict Coach** mode is enabled).
-- **Duolingo-Inspired Progression Without Punitive Lockouts:** 6-tier CEFR path (`A1`–`C2` mapped to **DELE**, **JLPT N5–N1+**, and **HSK 1–9**) with free tier switching, optional Placement Check, completion checkmarks, 3-star Mastery Crowns, streaks, XP, **FSRS v4.5** spaced repetition, and a searchable **Mastery Ledger** with saved voice clip replay and one-click offline ZIP backups.
+- **Duolingo-Inspired Progression Without Punitive Lockouts:** 6-tier CEFR path (`A1`–`C2` mapped to **DELE**, **JLPT N5–N1+**, and **HSK 1–9**) with free tier switching, optional Placement Check, completion checkmarks, 3-star Mastery Crowns, streaks, XP, **FSRS v4.5** spaced repetition (with 3D flip review cards), and a searchable **Mastery Ledger** with saved voice clip replay and one-click offline ZIP backups.
 
 ---
 
@@ -56,15 +58,15 @@
 
 ```mermaid
 flowchart LR
-    subgraph UI["Next.js 16 Voice Studio (localhost:3000)"]
+    subgraph UI["Next.js 16 HTTPS Voice Studio (https://localhost:3000 & LAN Wi-Fi)"]
         Path["Winding Lesson Path & CEFR Switcher (A1-C2)"]
+        Cards3D["Three.js WebGL 3D Flashcards, Quizzes & Games Arcade"]
         Orb["Reactive Voice Orb + F0 Pitch Contour Canvas"]
-        Script["Adaptive Bilingual & Ruby Script Renderer"]
-        Ledger["Mastery Ledger, FSRS Hub & Model Manager"]
+        Ledger["Mastery Ledger, FSRS 3D Hub & Model Manager"]
     end
 
-    subgraph API["FastAPI Local Engine (localhost:8000)"]
-        Endpoints["REST & Voice Evaluation Pipeline"]
+    subgraph API["FastAPI Local HTTPS Engine (https://127.0.0.1:8000)"]
+        Endpoints["REST & Voice Evaluation Pipeline (/api/* proxied via server.mjs)"]
         Router["MoE Pedagogical Orchestrator"]
         FSRS["FSRS v4.5 Scheduler"]
     end
@@ -168,7 +170,7 @@ Every language ships offline across all **6 CEFR tiers** with **4 structured les
 
 | CEFR Tier | Spanish | Japanese | Mandarin Chinese | Curated Domains |
 | :--- | :--- | :--- | :--- | :--- |
-| **A1 Beginner** | DELE A1 | JLPT N5 | HSK 1–2 | Pure vowels/tones/morae, greetings, cafés, ramen shops, tea houses |
+| **A1 Beginner (4 Units)** | DELE A1 | JLPT N5 | HSK 1–2 | `u0` Letters/Kana/Pinyin & Numbers 0–100 · `u1` Greetings & Cafés/Ramen/Tea · `u2` Core Structure (`Ser/Estar`, SOV Particles, `是/有/在` & Measure Words) · `u3` Time, Weekdays & Daily Routine |
 | **A2 Elementary** | DELE A2 | JLPT N4 | HSK 3 | Hotel check-in, Shinkansen/high-speed rail, directions, rescheduling |
 | **B1 Intermediate** | DELE B1 | JLPT N3 | HSK 4 | Sprint planning, *Hou-Ren-So* office check-ins, structured reasoning |
 | **B2 Upper-Int.** | DELE B2 | JLPT N2 | HSK 5 | Technical interviews, roadmap trade-offs, *Chengyu* strategy pitches |
@@ -265,6 +267,7 @@ Download weights once into `models/` via either:
 | `GET` / `DELETE` | `/api/ledger/{id}` · `/api/clips` | Mastery Ledger, saved voice recordings, and one-click clip cleanup |
 | `GET` / `POST` | `/api/fsrs/{id}` · `/api/fsrs/{card_id}/review` | FSRS v4.5 due cards and review scheduling (`1–4`) |
 | `GET` | `/api/backup/export` | Download full offline ZIP backup (`ispeak.db` + `clips/`) |
+| `GET` | `/api/cert/ca` | Download public Local Root CA (`ispeak-root-ca.crt`) for trusting HTTPS on PC & Android |
 | `GET` / `POST` | `/api/models` · `/api/models/{id}/download` | Inspect local models and trigger background downloads |
 
 ---
@@ -289,12 +292,14 @@ iSpeak/
 │   │   └── ai/                         # gemma_moe, prosody_scorer, tts_engine, model_manager
 │   └── tests/test_ispeak.py            # Automated backend & DSP test suite
 ├── frontend/
+│   ├── server.mjs                      # Custom HTTPS server + same-origin /api/* proxy to FastAPI
 │   └── src/
-│       ├── app/                        # Next.js App Router pages & styling
-│       ├── components/                 # StudioApp, LessonPlayer, VoiceOrb, PitchCanvas
+│       ├── app/                        # Next.js App Router pages & 3D utility CSS
+│       ├── components/                 # StudioApp, LessonPlayer, FlashcardDeck3D (Three.js), LessonGames, LessonQuiz, VoiceOrb, PitchCanvas
 │       └── lib/                        # Typed API client, WebAudio 16kHz WAV + VAD, types
+├── certs/                              # Auto-generated Local Root CA & SAN TLS certs (gitignored)
 ├── docs/images/                        # Custom README studio & architecture illustrations
-├── scripts/                            # setup_models.py & start_ispeak.ps1
+├── scripts/                            # generate_certs.py, setup_models.py & start_ispeak.ps1
 ├── models/                             # Local offline model weights (gitignored)
 └── data/                               # Local SQLite DB, voice clips & backups (gitignored)
 ```

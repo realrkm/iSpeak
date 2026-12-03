@@ -17,6 +17,13 @@ Use this skill whenever adding new units, expanding existing CEFR tracks (`A1`�
 - `backend/app/curriculum/chinese.py` — Mandarin (`zh-Hans` default, `zh-Hant` via `variant_alt`, tone-marked Pinyin + tone sandhi).
 - `backend/app/curriculum/registry.py` — Unified loader, `_apply_variant()`, `PLACEMENT_QUESTIONS`, and `evaluate_placement()`.
 
+## Novice A1 Foundation Sequence (Required per Language)
+Every language's `A1` track follows an expert-sequenced 4-unit foundation before `A2`:
+- `u0`: **Letters / Kana / Pinyin & Numbers `0–100`** (core sounds, tricky consonants/vowels, digits, phone/price pronunciation)
+- `u1`: **First Greetings & Café / Ramen / Tea House Ordering**
+- `u2`: **Core Sentence Structure** (Spanish `Ser/Estar/Tener` & gender; Japanese `SOV` & particles `は・を・に・で・の`; Mandarin `SVO`, `是/有/在`, measure words & `不/没`)
+- `u3`: **Telling Time, Days of the Week, Family & Daily Routine Verbs**
+
 ## Unit Schema Contract (Must Follow Strictly)
 Every unit dictionary MUST include:
 - `id`: `<lang>-<level_lower>-u<n>` (e.g., `es-b2-u2`)
@@ -24,7 +31,7 @@ Every unit dictionary MUST include:
 - `cefr_level`: `"A1" | "A2" | "B1" | "B2" | "C1" | "C2"`
 - `exam_badge`, `order`, `title`, `description`, `domain`
 - `lessons`: list of **4 lessons** covering all four `stage_type` values:
-  1. `vocab_builder` — Requires `grammar_note` and `items[]` with `target`, optional `variant_alt`, `phonetic`, `english`, and clickable `tokens[]` (`text`, `phonetic`, `meaning`, `pos`).
+  1. `vocab_builder` — Requires `grammar_note`, `items[]` with `target`, optional `variant_alt`, `phonetic`, `english`, and clickable `tokens[]` (`text`, `phonetic`, `meaning`, `pos` — these directly power **Three.js 3D Flashcards**, **Pairs Match Arena**, **Sentence Tile Puzzles**, and **Audio Speed Sprint**!), plus optional custom `quizzes[]` (`question`, `audio_text`, `options`, `correct_index`, `explanation`).
   2. `phonetics_lab` — Requires `focus_feature` and `items[]` with `target`, `phonetic`, `english`, `tip`, and `expected_contour` (normalized floats in `[0.15, 0.9]`).
   3. `guided_speaking` — Requires `prompts[]` with `prompt_target`, `prompt_phonetic`, `prompt_english`, `expected_target`, `expected_phonetic`, `expected_english`.
   4. `voice_roleplay` — Requires `scenario` with `persona`, `opening_target`, `opening_phonetic`, `opening_english`, and 3 measurable `objectives[]`.
