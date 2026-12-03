@@ -33,6 +33,11 @@ data/clips/*
 data/backups/*
 !data/backups/.gitkeep
 
+# Local TLS Certificates (generated locally per machine via scripts/generate_certs.py)
+certs/*.pem
+certs/*.key
+certs/*.crt
+
 # OS / IDE
 .DS_Store
 Thumbs.db

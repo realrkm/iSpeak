@@ -227,12 +227,13 @@ erDiagram
 - **Python 3.11+** (tested on Python 3.15)
 - **Node.js 20+** and **npm**
 
-### 1. One-Command Launch (Windows PowerShell)
+### 1. One-Command HTTPS Launch (Windows PowerShell)
 ```powershell
 .\scripts\start_ispeak.ps1
 ```
-- **Voice Studio UI:** `http://localhost:3000`
-- **Local Offline AI Engine:** `http://127.0.0.1:8000`
+- **Voice Studio UI (HTTPS):** `https://localhost:3000` (and `https://<your-pc-lan-ip>:3000` on Wi-Fi / Android Chrome)
+- **Local Offline AI Engine (HTTPS):** `https://127.0.0.1:8000`
+- Local SAN TLS certificates (`certs/ispeak-cert.pem` & `certs/ispeak-key.pem`) are generated automatically on first run via `scripts/generate_certs.py` (never committed to Git). On first visit, accept the local self-signed certificate warning in your browser to unlock full microphone access over Wi-Fi.
 
 ### 2. Provision Offline AI Models (`~3 GB`)
 Download weights once into `models/` via either:
