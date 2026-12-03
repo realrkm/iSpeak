@@ -23,6 +23,7 @@ models/*.litertlm
 models/*.part
 models/*.exe
 models/*.dll
+models/piper/
 
 # Local SQLite Database, Voice Clips & Backups
 data/*.db

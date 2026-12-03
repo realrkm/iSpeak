@@ -174,3 +174,18 @@ def test_api_end_to_end_profile_lesson_tutor_and_backup(tmp_path: Path):
     backup = client.get("/api/backup/export")
     assert backup.status_code == 200
     assert len(backup.content) > 100
+
+
+def test_kiswahili_offline_neural_tts():
+    client = TestClient(app)
+    resp = client.post(
+        "/api/speech/tts",
+        json={"text": "Habari za asubuhi! Karibu sana.", "language_code": "sw-KE", "speed": 1.0},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["bcp47"] == "sw-KE"
+    if data["engine"] == "piper-swahili-onnx":
+        raw_wav = base64.b64decode(data["audio_base64"])
+        assert raw_wav[:4] == b"RIFF"
+        assert len(raw_wav) > 5000

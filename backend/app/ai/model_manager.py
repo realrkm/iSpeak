@@ -44,6 +44,16 @@ MODEL_CATALOG: list[dict[str, Any]] = [
         "required_for": "Studio-grade neural offline voice playback & spoken coaching",
     },
     {
+        "id": "piper_swahili_tts",
+        "name": "Piper Neural Kiswahili TTS (sw_CD-lanfrica-medium ONNX)",
+        "role": "Native Offline Kiswahili Voice Synthesis (1.0x & 0.7x Slow)",
+        "filename": "piper/sw_CD-lanfrica-medium.onnx",
+        "size_mb": 63,
+        "ram_mb": 95,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx",
+        "required_for": "100% offline native Kiswahili speech playback on PC & Android",
+    },
+    {
         "id": "asr_multilingual",
         "name": "Multilingual Speech Recognizer (Whisper Small INT8)",
         "role": "Offline Speech-to-Text for ES / JA / ZH",
