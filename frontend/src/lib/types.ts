@@ -183,6 +183,89 @@ export interface FSRSCard {
   due_at: string;
 }
 
+export interface LexiconLevelProgress {
+  cefr_level: CefrLevel;
+  bank_entries: number;
+  reviewed_entries: number;
+  mastered_entries: number;
+}
+
+export interface LexiconProgress {
+  profile_id: string;
+  language_code: LanguageCode;
+  mastery_stability_days: number;
+  levels: LexiconLevelProgress[];
+}
+
+export interface AssessmentQuestion {
+  id: string;
+  skill: "listening" | "vocabulary" | "grammar" | "reading";
+  prompt: string;
+  audio_text?: string | null;
+  passage?: string;
+  options: string[];
+  explanation?: string;
+  unit_id: string;
+}
+
+export interface AssessmentSpeakingPrompt {
+  unit_id: string;
+  prompt: string;
+  phonetic: string;
+  translation: string;
+  expected_target: string;
+  expected_phonetic: string;
+  expected_english: string;
+}
+
+export interface AssessmentAttempt {
+  id: string;
+  profile_id: string;
+  language_code: LanguageCode;
+  cefr_level: CefrLevel;
+  unit_id: string | null;
+  exam_badge: string;
+  passed: boolean;
+  overall_score: number;
+  skill_scores: Record<"listening" | "speaking" | "vocabulary" | "grammar" | "reading", number>;
+  completed_at: string;
+}
+
+export interface Assessment {
+  language_code: LanguageCode;
+  cefr_level: CefrLevel;
+  unit_id: string | null;
+  exam_badge: string;
+  timed_minutes: number;
+  pass_threshold: number;
+  questions: AssessmentQuestion[];
+  speaking_prompts: AssessmentSpeakingPrompt[];
+  attempts: AssessmentAttempt[];
+}
+
+export interface AdaptiveDrill {
+  engine: string;
+  title: string;
+  instructions: string;
+  items: LessonItem[];
+}
+
+export interface MistakeRecord {
+  id: string;
+  profile_id: string;
+  language_code: LanguageCode;
+  cefr_level: CefrLevel;
+  lesson_id: string | null;
+  prompt: string;
+  target: string;
+  phonetic: string;
+  english: string;
+  notes: string;
+  status: "open" | "resolved";
+  created_at: string;
+  resolved_at: string | null;
+}
+
 export interface ModelItem {
   id: string;
   name: string;
@@ -208,4 +291,21 @@ export interface ModelsPayload {
   total_count: number;
   total_disk_mb: number;
   models: ModelItem[];
+}
+
+export interface SpeechStatus {
+  asr: {
+    engine: string;
+    ready: boolean;
+    executable: string | null;
+    model_path: string | null;
+    threads: number;
+  };
+  tts: {
+    kokoro_ready: boolean;
+    kokoro_weights_ready: boolean;
+    kokoro_runtime_ready: boolean;
+    swahili_piper_ready: boolean;
+    piper_voices_ready: Record<string, boolean>;
+  };
 }

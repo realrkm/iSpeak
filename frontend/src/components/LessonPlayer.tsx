@@ -84,6 +84,9 @@ export function LessonPlayer({
   // Drill progression
   const [stepIdx, setStepIdx] = useState(0);
   const [scores, setScores] = useState<number[]>([]);
+  const [mistakes, setMistakes] = useState<
+    { prompt: string; target: string; phonetic?: string; english: string; notes: string }[]
+  >([]);
   const [lastReport, setLastReport] = useState<PronunciationReport | null>(null);
   const [completing, setCompleting] = useState(false);
   const [completionBanner, setCompletionBanner] = useState<{
@@ -137,6 +140,24 @@ export function LessonPlayer({
       });
       setLastReport(report);
       setScores((prev) => [...prev, report.overall_score]);
+      if (report.overall_score < 70) {
+        setMistakes((previous) => [
+          ...previous,
+          {
+            prompt: "Pronunciation practice",
+            target: expectedText,
+            phonetic:
+              lesson.stage_type === "guided_speaking"
+                ? currentPrompts[stepIdx]?.expected_phonetic || ""
+                : currentItems[stepIdx]?.phonetic || "",
+            english:
+              lesson.stage_type === "guided_speaking"
+                ? currentPrompts[stepIdx]?.expected_english || ""
+                : currentItems[stepIdx]?.english || "",
+            notes: `${report.overall_score}%: ${report.coaching_tip}`,
+          },
+        ]);
+      }
       setManualText("");
       setInterimText("");
 
@@ -166,6 +187,8 @@ export function LessonPlayer({
       vadEnabled,
       onVolume: setVolume,
       onInterimTranscript: (t) => setInterimText(t),
+      onTranscriptionError: (error) =>
+        setInterimText(`Offline transcription unavailable: ${error.message}. Type your response instead.`),
       onVadAutoStop: async (result) => {
         captureRef.current = null;
         if (result.transcript) {
@@ -194,6 +217,13 @@ export function LessonPlayer({
           stage_type: lesson.stage_type,
           turns: turnsCount,
         },
+        weak_cards: mistakes.map((mistake) => ({
+          target: mistake.target,
+          phonetic: mistake.phonetic || "",
+          english: mistake.english,
+          notes: mistake.notes,
+        })),
+        mistakes,
       });
       const comp = res.completion as {
         mastery_crowns: number;
@@ -407,6 +437,7 @@ export function LessonPlayer({
                 setGameScore((prev) => (prev === null ? pct : Math.max(prev, pct)));
                 setScores((prev) => [...prev, pct]);
               }}
+              onMistake={(mistake) => setMistakes((previous) => [...previous, mistake])}
             />
           )}
 
@@ -420,6 +451,7 @@ export function LessonPlayer({
                 setQuizScore(pct);
                 setScores((prev) => [...prev, pct]);
               }}
+              onMistake={(mistake) => setMistakes((previous) => [...previous, mistake])}
             />
           )}
 

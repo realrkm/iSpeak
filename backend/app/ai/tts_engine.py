@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import importlib.util
 import subprocess
 import tempfile
 from pathlib import Path
@@ -34,18 +35,43 @@ class OfflineTTSEngine:
         self.kokoro_voices = MODELS_DIR / "voices-v1.0.bin"
         self.piper_dir = MODELS_DIR / "piper"
         self.piper_exe = self.piper_dir / "piper.exe"
-        self.piper_sw_model = self.piper_dir / "sw_CD-lanfrica-medium.onnx"
-        self.piper_sw_config = self.piper_dir / "sw_CD-lanfrica-medium.onnx.json"
+        self.piper_voice_files = {
+            "es-MX": "es_MX-ald-medium",
+            "es-ES": "es_ES-davefx-medium",
+            "fr-FR": "fr_FR-siwis-medium",
+            "fr-CA": "fr_FR-siwis-medium",
+            "zh-CN": "zh_CN-huayan-medium",
+            "zh-TW": "zh_CN-huayan-medium",
+            "sw-KE": "sw_CD-lanfrica-medium",
+        }
 
     def is_neural_ready(self) -> bool:
-        return self.kokoro_path.exists() and self.kokoro_voices.exists()
+        return (
+            self.is_neural_weights_ready()
+            and importlib.util.find_spec("kokoro_onnx") is not None
+            and importlib.util.find_spec("onnxruntime") is not None
+        )
+
+    def is_neural_weights_ready(self) -> bool:
+        return self.kokoro_path.is_file() and self.kokoro_voices.is_file()
+
+    def is_kokoro_runtime_ready(self) -> bool:
+        return (
+            importlib.util.find_spec("kokoro_onnx") is not None
+            and importlib.util.find_spec("onnxruntime") is not None
+        )
 
     def is_swahili_piper_ready(self) -> bool:
-        return (
-            self.piper_exe.exists()
-            and self.piper_sw_model.exists()
-            and self.piper_sw_config.exists()
-        )
+        return self.is_piper_voice_ready("sw-KE")
+
+    def is_piper_voice_ready(self, bcp47: str) -> bool:
+        voice = self.piper_voice_files.get(bcp47)
+        if not voice:
+            return False
+        return all(
+            (self.piper_dir / f"{voice}{suffix}").is_file()
+            for suffix in (".onnx", ".onnx.json")
+        ) and self.piper_exe.is_file()
 
     def synthesize(
         self,
@@ -57,12 +83,12 @@ class OfflineTTSEngine:
         bcp47 = LANG_BCP47.get(language_code, "en-US")
         speed = max(0.5, min(1.4, float(speed)))
 
-        # Priority 1 for Kiswahili: Local Piper Neural ONNX TTS (sw_CD-lanfrica-medium)
-        if bcp47.startswith("sw") and self.is_swahili_piper_ready():
-            wav_b64 = self._synthesize_piper_swahili(text, speed)
+        # Prefer the provisioned local Piper voice; Kokoro remains the fallback for Japanese.
+        if self.is_piper_voice_ready(bcp47):
+            wav_b64 = self._synthesize_piper_voice(text, bcp47, speed)
             if wav_b64:
                 return {
-                    "engine": "piper-swahili-onnx",
+                    "engine": "piper-neural-onnx",
                     "bcp47": bcp47,
                     "speed": speed,
                     "audio_base64": wav_b64,
@@ -83,6 +109,8 @@ class OfflineTTSEngine:
                     "ja-JP": "jf_alpha",
                     "zh-CN": "zf_xiaobei",
                     "zh-TW": "zf_xiaobei",
+                    "fr-FR": "ff_siwis",
+                    "fr-CA": "ff_siwis",
                     "en-US": "af_heart",
                 }
                 lang_map = {
@@ -91,6 +119,8 @@ class OfflineTTSEngine:
                     "ja-JP": "ja",
                     "zh-CN": "cmn",
                     "zh-TW": "cmn",
+                    "fr-FR": "fr-fr",
+                    "fr-CA": "fr-fr",
                     "en-US": "en-us",
                 }
                 kokoro = Kokoro(str(self.kokoro_path), str(self.kokoro_voices))
@@ -114,8 +144,8 @@ class OfflineTTSEngine:
                     "audio_base64": base64.b64encode(buf.getvalue()).decode("ascii"),
                     "mime_type": "audio/wav",
                 }
-            except Exception:
-                pass
+            except Exception as exc:
+                raise RuntimeError(f"Kokoro offline TTS failed: {exc}") from exc
 
         # Offline Windows SAPI WAV synthesis fallback (works 100% offline for installed OS voices)
         if bcp47.startswith("en"):
@@ -129,7 +159,7 @@ class OfflineTTSEngine:
                     "mime_type": "audio/wav",
                 }
 
-        # Browser-native offline SpeechSynthesis fallback (supports es, ja, zh on Windows/Edge/Chrome)
+        # Metadata lets the UI use locally installed browser voices when available.
         return {
             "engine": "browser-webspeech-offline",
             "bcp47": bcp47,
@@ -137,10 +167,15 @@ class OfflineTTSEngine:
             "audio_base64": None,
             "mime_type": None,
             "text": text,
+            "offline_voice_required": True,
         }
 
-    def _synthesize_piper_swahili(self, text: str, speed: float) -> str | None:
-        """Synthesize native Kiswahili WAV offline via local Piper neural ONNX binary."""
+    def _synthesize_piper_voice(self, text: str, bcp47: str, speed: float) -> str:
+        """Synthesize offline audio with a provisioned Piper voice."""
+        voice = self.piper_voice_files[bcp47]
+        model_path = self.piper_dir / f"{voice}.onnx"
+        config_path = self.piper_dir / f"{voice}.onnx.json"
+        out_path: Path | None = None
         try:
             length_scale = round(1.0 / max(0.5, min(1.4, speed)), 2)
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
@@ -149,9 +184,9 @@ class OfflineTTSEngine:
                 [
                     str(self.piper_exe),
                     "--model",
-                    str(self.piper_sw_model),
+                    str(model_path),
                     "--config",
-                    str(self.piper_sw_config),
+                    str(config_path),
                     "--length_scale",
                     str(length_scale),
                     "--output_file",
@@ -163,14 +198,19 @@ class OfflineTTSEngine:
                 timeout=15,
                 check=False,
             )
-            if proc.returncode == 0 and out_path.exists() and out_path.stat().st_size > 200:
-                data = base64.b64encode(out_path.read_bytes()).decode("ascii")
+            if proc.returncode != 0:
+                detail = (proc.stderr or proc.stdout).decode("utf-8", errors="replace").strip()
+                raise RuntimeError(f"Piper voice synthesis failed ({proc.returncode}): {detail[-1000:]}")
+            if not out_path.is_file() or out_path.stat().st_size <= 200:
+                raise RuntimeError("Piper completed without producing a valid WAV file.")
+            return base64.b64encode(out_path.read_bytes()).decode("ascii")
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("Piper voice synthesis timed out after 15 seconds.") from exc
+        except OSError as exc:
+            raise RuntimeError(f"Could not launch local Piper: {exc}") from exc
+        finally:
+            if out_path is not None:
                 out_path.unlink(missing_ok=True)
-                return data
-            out_path.unlink(missing_ok=True)
-        except Exception:
-            return None
-        return None
 
     def _synthesize_windows_sapi(self, text: str, bcp47: str, speed: float) -> str | None:
         try:

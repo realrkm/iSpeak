@@ -66,11 +66,16 @@ export async function speakOffline(
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = bcp47;
     utter.rate = Math.max(0.5, Math.min(1.3, speed));
-    const voices = window.speechSynthesis.getVoices();
+    const voices = window.speechSynthesis.getVoices().filter((voice) => voice.localService);
     const match =
       voices.find((v) => v.lang.toLowerCase() === bcp47.toLowerCase()) ||
       voices.find((v) => v.lang.toLowerCase().startsWith(bcp47.slice(0, 2).toLowerCase()));
-    if (match) utter.voice = match;
+    if (!match) {
+      console.error(`No installed local speech voice is available for ${bcp47}.`);
+      onEnd?.();
+      return;
+    }
+    utter.voice = match;
     utter.onstart = () => onStart?.();
     utter.onend = () => onEnd?.();
     utter.onerror = () => onEnd?.();
@@ -133,59 +138,23 @@ export interface VoiceCaptureHandle {
 }
 
 /**
- * Starts synchronized 16kHz PCM WAV capture (for F0 pitch/tone analysis & saved replay)
- * alongside live speech recognition + client-side VAD auto-stop for hands-free turns.
+ * Captures 16 kHz PCM for local Whisper.cpp ASR, pitch analysis, and saved replay.
  */
 export async function startVoiceCapture(opts: {
   languageCode: string;
   vadEnabled: boolean;
   onVolume?: (rms: number) => void;
   onInterimTranscript?: (text: string) => void;
+  onTranscriptionError?: (error: Error) => void;
   onVadAutoStop?: (result: { wavBase64: string | null; transcript: string }) => void;
 }): Promise<VoiceCaptureHandle> {
-  stopAllSpeech(); // Barge-in immediately halts active tutor speech
+  stopAllSpeech();
 
-  const bcp47 = BCP47_MAP[opts.languageCode] || "es-MX";
   const chunks: Float32Array[] = [];
   let audioCtx: AudioContext | null = null;
   let stream: MediaStream | null = null;
   let processor: ScriptProcessorNode | null = null;
-  let finalTranscript = "";
-  let interimTranscript = "";
   let stopped = false;
-
-  // 1. Live browser speech recognition when available
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let recognition: any = null;
-  if (SpeechRec) {
-    recognition = new SpeechRec();
-    recognition.lang = bcp47;
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    recognition.onresult = (event: any) => {
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const txt = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += txt + " ";
-        } else {
-          interim += txt;
-        }
-      }
-      interimTranscript = interim;
-      opts.onInterimTranscript?.((finalTranscript + interimTranscript).trim());
-    };
-    try {
-      recognition.start();
-    } catch {
-      // Ignore if already started
-    }
-  }
-
-  // 2. Raw PCM microphone capture + Silero-style RMS silence VAD
   let sampleRate = 44100;
   let heardSpeech = false;
   let silenceMs = 0;
@@ -198,12 +167,12 @@ export async function startVoiceCapture(opts: {
     processor = audioCtx.createScriptProcessor(4096, 1, 1);
     const frameMs = (4096 / sampleRate) * 1000;
 
-    processor.onaudioprocess = (e) => {
+    processor.onaudioprocess = (event) => {
       if (stopped) return;
-      const input = e.inputBuffer.getChannelData(0);
+      const input = event.inputBuffer.getChannelData(0);
       chunks.push(new Float32Array(input));
       let sum = 0;
-      for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      for (let index = 0; index < input.length; index++) sum += input[index] * input[index];
       const rms = Math.sqrt(sum / input.length);
       opts.onVolume?.(Math.min(1, rms * 6));
 
@@ -213,41 +182,44 @@ export async function startVoiceCapture(opts: {
           silenceMs = 0;
         } else if (heardSpeech) {
           silenceMs += frameMs;
-          if (silenceMs >= 1350) {
-            void stopInternal(true);
-          }
+          if (silenceMs >= 1350) void stopInternal(true);
         }
       }
     };
     source.connect(processor);
     processor.connect(audioCtx.destination);
-  } catch {
-    // Allow graceful fallback if mic permission denied
+  } catch (reason) {
+    stream?.getTracks().forEach((track) => track.stop());
+    throw reason;
   }
 
   const stopInternal = async (fromVad: boolean) => {
-    if (stopped) return { wavBase64: null, transcript: (finalTranscript + interimTranscript).trim() };
+    if (stopped) return { wavBase64: null, transcript: "" };
     stopped = true;
-    try {
-      recognition?.stop();
-    } catch {
-      // ignore
-    }
     processor?.disconnect();
-    stream?.getTracks().forEach((t) => t.stop());
+    stream?.getTracks().forEach((track) => track.stop());
     if (audioCtx && audioCtx.state !== "closed") {
       await audioCtx.close().catch(() => {});
     }
     opts.onVolume?.(0);
     const wavBase64 = chunks.length > 0 ? encodeWav16k(chunks, sampleRate) : null;
-    const result = { wavBase64, transcript: (finalTranscript + interimTranscript).trim() };
-    if (fromVad) {
-      opts.onVadAutoStop?.(result);
+    let transcript = "";
+    if (wavBase64) {
+      try {
+        const languageCode = opts.languageCode.slice(0, 2) as "es" | "ja" | "zh" | "sw" | "fr";
+        const response = await api.transcribeSpeech(wavBase64, languageCode);
+        transcript = response.transcript;
+        opts.onInterimTranscript?.(transcript);
+      } catch (reason) {
+        opts.onTranscriptionError?.(
+          reason instanceof Error ? reason : new Error("Offline transcription failed.")
+        );
+      }
     }
+    const result = { wavBase64, transcript };
+    if (fromVad) opts.onVadAutoStop?.(result);
     return result;
   };
 
-  return {
-    stop: () => stopInternal(false),
-  };
+  return { stop: () => stopInternal(false) };
 }

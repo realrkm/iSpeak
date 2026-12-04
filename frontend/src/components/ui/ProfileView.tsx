@@ -10,6 +10,7 @@ import {
   Star,
   Trash2,
   Trophy,
+  Upload,
   UserRound,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -34,6 +35,10 @@ export function ProfileView({
   const [name, setName] = useState(profile?.display_name.replace(/\s*\(Default\)\s*/i, "").trim() || "");
   const [goal, setGoal] = useState(profile?.daily_xp_goal || 100);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [backupFile, setBackupFile] = useState<File | null>(null);
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
   if (!profile) {
     return <div className="m3-card rounded-3xl p-8 text-center text-sm text-studio-muted">No learner profile selected.</div>;
@@ -53,6 +58,24 @@ export function ProfileView({
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+
+  const restoreBackup = async () => {
+    if (!backupFile) return;
+    if (!window.confirm("Restore this backup and replace all current learner data and saved clips?")) return;
+    setRestoring(true);
+    setBackupError(null);
+    setBackupMessage(null);
+    try {
+      const result = await api.importBackup(backupFile);
+      setBackupMessage(
+        `Restored ${result.profile_count} profile(s) and ${result.clip_count} audio clip(s). Reload iSpeak to use the restored data.`
+      );
+    } catch (reason) {
+      setBackupError(reason instanceof Error ? reason.message : "Backup restore failed.");
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -103,6 +126,39 @@ export function ProfileView({
           <h3 className="text-studio-primary text-lg font-extrabold">Account &amp; Privacy</h3>
           <div className="mt-4 space-y-2">
             <a href={api.backupUrl()} className="m3-subcard flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold text-studio-primary"><span className="flex items-center gap-2"><Download className="h-4 w-4 text-indigo-500" />Export learning data</span><span>→</span></a>
+            <div className="m3-subcard space-y-3 rounded-2xl p-4">
+              <div>
+                <div className="text-studio-primary flex items-center gap-2 text-sm font-bold">
+                  <Upload className="h-4 w-4 text-indigo-500" /> Restore learning data
+                </div>
+                <p className="text-studio-muted mt-1 text-xs">Choose an iSpeak ZIP backup. Restoring replaces current profiles, progress, and clips.</p>
+              </div>
+              <input
+                type="file"
+                accept=".zip,application/zip"
+                onChange={(event) => {
+                  setBackupFile(event.target.files?.[0] || null);
+                  setBackupMessage(null);
+                  setBackupError(null);
+                }}
+                className="text-studio-secondary block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-indigo-500/10 file:px-3 file:py-2 file:font-bold"
+              />
+              <button
+                type="button"
+                disabled={!backupFile || restoring}
+                onClick={() => void restoreBackup()}
+                className="m3-btn-primary rounded-full px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+              >
+                {restoring ? "Validating and restoring…" : "Restore backup"}
+              </button>
+              {backupError && <p role="alert" className="text-xs font-semibold text-rose-600">{backupError}</p>}
+              {backupMessage && (
+                <div className="space-y-2">
+                  <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{backupMessage}</p>
+                  <button type="button" onClick={() => window.location.reload()} className="m3-btn-tonal rounded-full px-4 py-2 text-xs font-bold">Reload now</button>
+                </div>
+              )}
+            </div>
             {!deleteConfirm ? (
               <button type="button" onClick={() => setDeleteConfirm(true)} className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold text-rose-600 hover:bg-rose-500/10"><span className="flex items-center gap-2"><Trash2 className="h-4 w-4" />Delete account</span><span>→</span></button>
             ) : (

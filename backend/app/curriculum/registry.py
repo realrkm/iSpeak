@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import unicodedata
 from typing import Any
 
 from app.config import CEFR_LEVELS, CEFR_META, SUPPORTED_LANGUAGES
@@ -254,7 +255,345 @@ def get_units_for_language(
     if cefr_level:
         units = [u for u in units if u["cefr_level"] == cefr_level]
     use_alt = dialect_variant in ("zh-Hant", "es-ES", "sw-KE-coast", "fr-CA")
-    return _apply_variant(copy.deepcopy(units), use_alt)
+    resolved = _apply_variant(copy.deepcopy(units), use_alt)
+    _ensure_unit_vocabulary_density(resolved, language_code, use_alt)
+    return resolved
+
+
+def _ensure_unit_vocabulary_density(
+    units: list[dict[str, Any]], language_code: str, use_alt: bool
+) -> None:
+    for unit in units:
+        vocabulary = next(
+            (lesson for lesson in unit["lessons"] if lesson["stage_type"] == "vocab_builder"),
+            None,
+        )
+        if vocabulary is None:
+            continue
+        items = vocabulary.setdefault("items", [])
+        seen = {
+            normalize_lexicon_entry(str(item.get("target", "")))
+            for item in items
+            if str(item.get("target", "")).strip()
+        }
+
+        def append_item(
+            target: str,
+            phonetic: str,
+            english: str,
+            tokens: list[dict[str, Any]] | None = None,
+            tip: str = "",
+        ) -> None:
+            key = normalize_lexicon_entry(target)
+            if not key or key in seen or len(items) >= 12:
+                return
+            items.append(
+                {
+                    "target": target,
+                    "phonetic": phonetic,
+                    "english": english,
+                    "tip": tip,
+                    "tokens": tokens or [
+                        {"text": target, "phonetic": phonetic, "meaning": english, "pos": "phrase"}
+                    ],
+                }
+            )
+            seen.add(key)
+
+        for lesson in unit["lessons"]:
+            if lesson is vocabulary:
+                continue
+            for item in lesson.get("items", []):
+                append_item(
+                    str(item.get("target", "")).strip(),
+                    str(item.get("phonetic", "")).strip(),
+                    str(item.get("english", "")).strip(),
+                    tip=str(item.get("tip", "")),
+                )
+            for prompt in lesson.get("prompts", []):
+                append_item(
+                    str(prompt.get("expected_target", "")).strip(),
+                    str(prompt.get("expected_phonetic", "")).strip(),
+                    str(prompt.get("expected_english", "")).strip(),
+                    tip="Recall phrase from the speaking stage.",
+                )
+            scenario = lesson.get("scenario") or {}
+            append_item(
+                str(scenario.get("opening_target", "")).strip(),
+                str(scenario.get("opening_phonetic", "")).strip(),
+                str(scenario.get("opening_english", "")).strip(),
+                tip="Opening phrase from the roleplay stage.",
+            )
+
+        for item in list(items):
+            for token in item.get("tokens", []):
+                append_item(
+                    str(token.get("text", "")).strip(),
+                    str(token.get("phonetic", "")).strip(),
+                    str(token.get("meaning", "")).strip(),
+                    tokens=[token],
+                    tip="Word-bank entry from this unit's clickable gloss.",
+                )
+
+        if len(items) < 8:
+            peer_units = sorted(
+                (
+                    peer for peer in ALL_UNITS.get(language_code, [])
+                    if peer["id"] != unit["id"]
+                ),
+                key=lambda peer: abs(
+                    CEFR_LEVELS.index(peer["cefr_level"])
+                    - CEFR_LEVELS.index(unit["cefr_level"])
+                ),
+            )
+            for peer in peer_units:
+                if len(items) >= 8:
+                    break
+                peer_vocab = next(
+                    (
+                        lesson
+                        for lesson in peer["lessons"]
+                        if lesson["stage_type"] == "vocab_builder"
+                    ),
+                    {},
+                )
+                for peer_item in peer_vocab.get("items", []):
+                    adapted = _apply_variant(copy.deepcopy(peer_item), use_alt)
+                    append_item(
+                        str(adapted.get("target", "")).strip(),
+                        str(adapted.get("phonetic", "")).strip(),
+                        str(adapted.get("english", "")).strip(),
+                        tokens=adapted.get("tokens"),
+                        tip="Cumulative vocabulary reinforcement from a neighboring unit.",
+                    )
+                    if len(items) >= 8 or len(items) >= 12:
+                        break
+                if len(items) >= 8 or len(items) >= 12:
+                    break
+
+
+def normalize_lexicon_entry(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def get_lexicon_bank(language_code: str) -> dict[str, list[dict[str, str]]]:
+    bank: dict[str, dict[str, dict[str, str]]] = {level: {} for level in CEFR_LEVELS}
+    for unit in get_units_for_language(language_code):
+        for lesson in unit["lessons"]:
+            if lesson["stage_type"] != "vocab_builder":
+                continue
+            for item in lesson.get("items", []):
+                tokens = item.get("tokens") or [
+                    {
+                        "text": item.get("target", ""),
+                        "phonetic": item.get("phonetic", ""),
+                        "meaning": item.get("english", ""),
+                    }
+                ]
+                for token in tokens:
+                    text = str(token.get("text", "")).strip()
+                    key = normalize_lexicon_entry(text)
+                    if not key:
+                        continue
+                    bank[unit["cefr_level"]].setdefault(
+                        key,
+                        {
+                            "text": text,
+                            "phonetic": str(token.get("phonetic", "")),
+                            "meaning": str(token.get("meaning") or item.get("english", "")),
+                        },
+                    )
+    return {
+        level: sorted(entries.values(), key=lambda entry: normalize_lexicon_entry(entry["text"]))
+        for level, entries in bank.items()
+    }
+
+
+def build_assessment(language_code: str, cefr_level: str, unit_id: str | None = None) -> dict[str, Any]:
+    candidates = [
+        unit
+        for unit in ALL_UNITS.get(language_code, [])
+        if unit["cefr_level"] == cefr_level and (unit_id is None or unit["id"] == unit_id)
+    ]
+    if unit_id and not candidates:
+        raise KeyError(f"Unit not found for {language_code} {cefr_level}: {unit_id}")
+    if not candidates:
+        raise KeyError(f"No curriculum available for {language_code} {cefr_level}")
+
+    questions: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    reading_items: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    vocabulary_tokens: list[dict[str, str]] = []
+    for unit in candidates:
+        vocab = next(
+            (lesson for lesson in unit["lessons"] if lesson["stage_type"] == "vocab_builder"),
+            {},
+        )
+        for quiz in vocab.get("quizzes", []):
+            key = normalize_lexicon_entry(quiz.get("question", ""))
+            if not key or key in seen or len(questions) >= 12:
+                continue
+            seen.add(key)
+            questions.append(
+                {
+                    "id": f"{unit['id']}-q{len(questions) + 1}",
+                    "skill": "listening" if quiz.get("audio_text") else "grammar",
+                    "prompt": quiz["question"],
+                    "audio_text": quiz.get("audio_text"),
+                    "options": quiz["options"],
+                    "correct_index": quiz["correct_index"],
+                    "explanation": quiz.get("explanation", ""),
+                    "unit_id": unit["id"],
+                }
+            )
+        for item in vocab.get("items", []):
+            reading_items.append((unit, item))
+            for token in item.get("tokens", []):
+                text = str(token.get("text", "")).strip()
+                meaning = str(token.get("meaning", "")).strip()
+                if text and meaning:
+                    vocabulary_tokens.append(
+                        {
+                            "text": text,
+                            "meaning": meaning,
+                            "unit_id": unit["id"],
+                        }
+                    )
+
+    reading_answers = list(
+        dict.fromkeys(
+            str(item.get("english", "")).strip()
+            for candidate in ALL_UNITS.get(language_code, [])
+            for lesson in candidate["lessons"]
+            if lesson["stage_type"] == "vocab_builder"
+            for item in lesson.get("items", [])
+        )
+    )
+    for index, (unit, item) in enumerate(reading_items):
+        target = str(item.get("target", "")).strip()
+        answer = str(item.get("english", "")).strip()
+        if not target or not answer or normalize_lexicon_entry(target) in seen:
+            continue
+        alternatives = list(
+            dict.fromkeys(
+                candidate_answer
+                for candidate_answer in reading_answers
+                if candidate_answer != answer
+            )
+        )[:3]
+        if len(alternatives) < 2:
+            continue
+        options = alternatives[:]
+        correct_index = (len(questions) + index) % (len(options) + 1)
+        options.insert(correct_index, answer)
+        questions.append(
+            {
+                "id": f"{unit['id']}-r{index + 1}",
+                "skill": "reading",
+                "prompt": "Choose the meaning that matches this passage.",
+                "passage": target,
+                "options": options,
+                "correct_index": correct_index,
+                "explanation": answer,
+                "unit_id": unit["id"],
+            }
+        )
+        seen.add(normalize_lexicon_entry(target))
+        if len(questions) >= 24:
+            break
+
+    all_rules = [
+        (candidate, lesson["grammar_note"].strip())
+        for candidate in ALL_UNITS.get(language_code, [])
+        for lesson in candidate["lessons"]
+        if lesson["stage_type"] == "vocab_builder"
+        and lesson.get("grammar_note", "").strip()
+    ]
+    for unit in candidates:
+        vocab = next(
+            (lesson for lesson in unit["lessons"] if lesson["stage_type"] == "vocab_builder"),
+            {},
+        )
+        rule = str(vocab.get("grammar_note", "")).strip()
+        if not rule:
+            continue
+        alternatives = list(
+            dict.fromkeys(
+                other_rule
+                for other_unit, other_rule in all_rules
+                if other_unit["id"] != unit["id"] and other_rule != rule
+            )
+        )[:3]
+        if len(alternatives) < 2:
+            continue
+        options = alternatives[:]
+        correct_index = len(questions) % (len(options) + 1)
+        options.insert(correct_index, rule)
+        questions.append(
+            {
+                "id": f"{unit['id']}-g1",
+                "skill": "grammar",
+                "prompt": f"Which grammar principle is emphasized in {unit['title']}?",
+                "options": options,
+                "correct_index": correct_index,
+                "explanation": rule,
+                "unit_id": unit["id"],
+            }
+        )
+
+    token_meanings = list(dict.fromkeys(token["meaning"] for token in vocabulary_tokens))
+    for index, token in enumerate(vocabulary_tokens):
+        alternatives = [
+            meaning for meaning in token_meanings if meaning != token["meaning"]
+        ][:3]
+        if len(alternatives) < 2:
+            continue
+        options = alternatives[:]
+        correct_index = (len(questions) + index) % (len(options) + 1)
+        options.insert(correct_index, token["text"])
+        questions.append(
+            {
+                "id": f"{token['unit_id']}-v{index + 1}",
+                "skill": "vocabulary",
+                "prompt": f"Which target-language expression means '{token['meaning']}'?",
+                "options": options,
+                "correct_index": correct_index,
+                "explanation": token["text"],
+                "unit_id": token["unit_id"],
+            }
+        )
+        if len(questions) >= 30:
+            break
+
+    speaking_prompts = []
+    for unit in candidates:
+        lesson = next(
+            (lesson for lesson in unit["lessons"] if lesson["stage_type"] == "guided_speaking"),
+            {},
+        )
+        for prompt in lesson.get("prompts", [])[:2]:
+            speaking_prompts.append(
+                {
+                    "unit_id": unit["id"],
+                    "prompt": prompt["prompt_target"],
+                    "phonetic": prompt.get("prompt_phonetic", ""),
+                    "translation": prompt.get("prompt_english", ""),
+                    "expected_target": prompt["expected_target"],
+                    "expected_phonetic": prompt.get("expected_phonetic", ""),
+                    "expected_english": prompt.get("expected_english", ""),
+                }
+            )
+
+    return {
+        "language_code": language_code,
+        "cefr_level": cefr_level,
+        "unit_id": unit_id,
+        "exam_badge": SUPPORTED_LANGUAGES[language_code]["exam_map"][cefr_level],
+        "timed_minutes": 20 if unit_id else 45,
+        "pass_threshold": 70,
+        "questions": questions,
+        "speaking_prompts": speaking_prompts[:3],
+    }
 
 
 def get_lesson_by_id(lesson_id: str, dialect_variant: str | None = None) -> tuple[dict[str, Any], dict[str, Any]] | None:

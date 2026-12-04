@@ -2,25 +2,30 @@
 from __future__ import annotations
 
 import base64
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from app.ai.asr_engine import offline_asr
 from app.ai.gemma_moe import gemma_moe
 from app.ai.model_manager import model_manager
 from app.ai.prosody_scorer import score_pronunciation
 from app.ai.tts_engine import tts_engine
-from app.config import CEFR_LEVELS, CLIPS_DIR, ROOT_DIR, SUPPORTED_LANGUAGES
+from app.config import BACKUPS_DIR, CEFR_LEVELS, CLIPS_DIR, ROOT_DIR, SUPPORTED_LANGUAGES
 from app.curriculum.registry import (
     PLACEMENT_QUESTIONS,
+    build_assessment,
     evaluate_placement,
     get_curriculum_overview,
+    get_lexicon_bank,
     get_lesson_by_id,
+    normalize_lexicon_entry,
     get_units_for_language,
 )
 from app.db.database import Database
@@ -63,6 +68,14 @@ class UpdateLanguageStateRequest(BaseModel):
     scaffolding_mode: str | None = None
 
 
+class LessonMistakeInput(BaseModel):
+    prompt: str = Field("", max_length=500)
+    target: str = Field(..., min_length=1, max_length=500)
+    phonetic: str = Field("", max_length=300)
+    english: str = Field("", max_length=500)
+    notes: str = Field("", max_length=1000)
+
+
 class CompleteLessonRequest(BaseModel):
     profile_id: str
     lesson_id: str
@@ -71,6 +84,7 @@ class CompleteLessonRequest(BaseModel):
     duration_seconds: int = Field(90, ge=5)
     summary: dict[str, Any] = Field(default_factory=dict)
     weak_cards: list[dict[str, str]] = Field(default_factory=list)
+    mistakes: list[LessonMistakeInput] = Field(default_factory=list, max_length=50)
 
 
 class PronunciationEvalRequest(BaseModel):
@@ -104,6 +118,11 @@ class TTSRequest(BaseModel):
     speed: float = 1.0
 
 
+class TranscriptionRequest(BaseModel):
+    language_code: str
+    audio_wav_base64: str = Field(..., min_length=16, max_length=30_000_000)
+
+
 class FSRSReviewRequest(BaseModel):
     rating: int = Field(..., ge=1, le=4)
 
@@ -113,6 +132,23 @@ class PlacementSubmitRequest(BaseModel):
     language_code: str
     answers: list[int]
     spoken_score: float = 0.0
+
+
+class ExamSubmitRequest(BaseModel):
+    profile_id: str
+    language_code: str
+    cefr_level: str
+    unit_id: str | None = None
+    answers: dict[str, int]
+    spoken_answers: list[str] = Field(default_factory=list, max_length=3)
+    spoken_audio_wav_base64: list[str | None] = Field(default_factory=list, max_length=3)
+
+
+class AdaptiveDrillRequest(BaseModel):
+    profile_id: str
+    language_code: str
+    dialect_variant: str
+    cefr_level: str
 
 
 # ===================== Health & Models =====================
@@ -272,6 +308,21 @@ def complete_lesson(req: CompleteLessonRequest) -> dict[str, Any]:
                 english_translation=item["english"],
                 notes=item.get("tip", lesson.get("grammar_note", "")),
             )
+        for token in item.get("tokens", []):
+            text = str(token.get("text", "")).strip()
+            meaning = str(token.get("meaning", "")).strip()
+            if text and meaning:
+                db.upsert_fsrs_card(
+                    profile_id=req.profile_id,
+                    language_code=unit["language_code"],
+                    cefr_level=unit["cefr_level"],
+                    card_type="vocab",
+                    front_prompt=meaning,
+                    target_script=text,
+                    phonetic_ruby=token.get("phonetic", ""),
+                    english_translation=meaning,
+                    notes=lesson.get("grammar_note", ""),
+                )
     for wc in req.weak_cards:
         db.upsert_fsrs_card(
             profile_id=req.profile_id,
@@ -284,9 +335,82 @@ def complete_lesson(req: CompleteLessonRequest) -> dict[str, Any]:
             english_translation=wc.get("english", ""),
             notes=wc.get("notes", "Flagged during speaking practice"),
         )
+    for mistake in req.mistakes:
+        target = mistake.target.strip()
+        if not target:
+            continue
+        db.record_mistake(
+            profile_id=req.profile_id,
+            language_code=unit["language_code"],
+            cefr_level=unit["cefr_level"],
+            lesson_id=lesson["id"],
+            prompt=mistake.prompt.strip() or "Review this question",
+            target=target,
+            phonetic=mistake.phonetic.strip(),
+            english=mistake.english.strip(),
+            notes=mistake.notes.strip(),
+        )
+        db.upsert_fsrs_card(
+            profile_id=req.profile_id,
+            language_code=unit["language_code"],
+            cefr_level=unit["cefr_level"],
+            card_type="mistake",
+            front_prompt=mistake.english.strip() or "Fix this mistake",
+            target_script=target,
+            phonetic_ruby=mistake.phonetic.strip(),
+            english_translation=mistake.english.strip(),
+            notes=mistake.notes.strip() or mistake.prompt.strip(),
+        )
     return {
         "completion": completion,
         "profile": db.get_profile(req.profile_id),
+    }
+
+
+@app.get("/api/lexicon/{profile_id}")
+def get_personal_lexicon(
+    profile_id: str, language_code: str = Query(...)
+) -> dict[str, Any]:
+    if language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=404, detail="Language not found")
+    try:
+        db.get_profile(profile_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    reviewed_cards = {
+        normalize_lexicon_entry(card["target_script"]): card
+        for card in db.list_fsrs_lexicon_cards(profile_id, language_code)
+    }
+    bank = get_lexicon_bank(language_code)
+    mastery_stability_days = 21.0
+    levels = []
+    for level, entries in bank.items():
+        reviewed = 0
+        mastered = 0
+        for entry in entries:
+            card = reviewed_cards.get(normalize_lexicon_entry(entry["text"]))
+            if card and card["reps"] > 0:
+                reviewed += 1
+            if (
+                card
+                and card["reps"] >= 2
+                and card["stability"] >= mastery_stability_days
+            ):
+                mastered += 1
+        levels.append(
+            {
+                "cefr_level": level,
+                "bank_entries": len(entries),
+                "reviewed_entries": reviewed,
+                "mastered_entries": mastered,
+            }
+        )
+    return {
+        "profile_id": profile_id,
+        "language_code": language_code,
+        "mastery_stability_days": mastery_stability_days,
+        "levels": levels,
     }
 
 
@@ -294,9 +418,53 @@ def complete_lesson(req: CompleteLessonRequest) -> dict[str, Any]:
 def get_placement(language_code: str) -> dict[str, Any]:
     if language_code not in PLACEMENT_QUESTIONS:
         raise HTTPException(status_code=404, detail="Language not found")
+    listening_question = next(
+        (
+            question
+            for question in build_assessment(language_code, "A1")["questions"]
+            if question["skill"] == "listening"
+        ),
+        None,
+    )
+    speaking_unit = next(
+        (unit for unit in get_units_for_language(language_code, "A1") if unit["lessons"]),
+        None,
+    )
+    speaking_lesson = next(
+        (
+            lesson
+            for lesson in speaking_unit["lessons"]
+            if lesson["stage_type"] == "guided_speaking"
+            and lesson.get("prompts")
+        ),
+        None,
+    ) if speaking_unit else None
+    speaking_prompt = speaking_lesson["prompts"][0] if speaking_lesson else None
+    questions = list(PLACEMENT_QUESTIONS[language_code])
+    if listening_question:
+        questions.append(
+            {
+                "id": f"{language_code}-pl-listen",
+                "level": "A1",
+                "prompt": "Listen to the phrase and choose its meaning.",
+                "target_sample": listening_question.get("audio_text", ""),
+                "audio_text": listening_question.get("audio_text"),
+                "options": listening_question["options"],
+                "correct_index": listening_question["correct_index"],
+            }
+        )
     return {
         "language_code": language_code,
-        "questions": PLACEMENT_QUESTIONS[language_code],
+        "questions": questions,
+        "speaking_prompt": (
+            {
+                "prompt": speaking_prompt["prompt_target"],
+                "translation": speaking_prompt["prompt_english"],
+                "expected_target": speaking_prompt["expected_target"],
+            }
+            if speaking_prompt
+            else None
+        ),
     }
 
 
@@ -309,6 +477,150 @@ def submit_placement(req: PlacementSubmitRequest) -> dict[str, Any]:
         selected_cefr_level=result["recommended_level"],
     )
     return {"result": result, "profile": db.get_profile(req.profile_id)}
+
+
+@app.get("/api/exams/{language_code}")
+def get_assessment(
+    language_code: str,
+    profile_id: str = Query(...),
+    cefr_level: str = Query(...),
+    unit_id: str | None = Query(None),
+) -> dict[str, Any]:
+    if language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=404, detail="Language not found")
+    if cefr_level not in CEFR_LEVELS:
+        raise HTTPException(status_code=400, detail="Invalid CEFR level")
+    try:
+        db.get_profile(profile_id)
+        assessment = build_assessment(language_code, cefr_level, unit_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    assessment["questions"] = [
+        {key: value for key, value in question.items() if key != "correct_index"}
+        for question in assessment["questions"]
+    ]
+    assessment["attempts"] = db.list_exam_attempts(
+        profile_id, language_code, cefr_level
+    )
+    return assessment
+
+
+@app.post("/api/exams/submit")
+def submit_assessment(req: ExamSubmitRequest) -> dict[str, Any]:
+    if req.language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=404, detail="Language not found")
+    if req.cefr_level not in CEFR_LEVELS:
+        raise HTTPException(status_code=400, detail="Invalid CEFR level")
+    try:
+        db.get_profile(req.profile_id)
+        assessment = build_assessment(
+            req.language_code, req.cefr_level, req.unit_id
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    question_ids = {question["id"] for question in assessment["questions"]}
+    if set(req.answers) - question_ids:
+        raise HTTPException(status_code=400, detail="Answer contains an unknown question")
+
+    skills = ("listening", "speaking", "vocabulary", "grammar", "reading")
+    earned: dict[str, list[float]] = {skill: [] for skill in skills}
+    for question in assessment["questions"]:
+        answer = req.answers.get(question["id"])
+        if answer is not None and not 0 <= answer < len(question["options"]):
+            raise HTTPException(status_code=400, detail="Answer index is out of range")
+        earned[question["skill"]].append(
+            100.0 if answer == question["correct_index"] else 0.0
+        )
+
+    speaking_reports = []
+    for index, prompt in enumerate(assessment["speaking_prompts"]):
+        response = req.spoken_answers[index].strip() if index < len(req.spoken_answers) else ""
+        wav_b64 = (
+            req.spoken_audio_wav_base64[index]
+            if index < len(req.spoken_audio_wav_base64)
+            else None
+        )
+        try:
+            wav_bytes = base64.b64decode(wav_b64, validate=True) if wav_b64 else None
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid speaking WAV audio") from exc
+        report = score_pronunciation(
+            expected_text=prompt["expected_target"],
+            spoken_text=response,
+            language_code=req.language_code,
+            wav_bytes=wav_bytes,
+        )
+        earned["speaking"].append(report["overall_score"] if response else 0.0)
+        speaking_reports.append(
+            {
+                "prompt": prompt["prompt"],
+                "expected": prompt["expected_target"],
+                "score": report["overall_score"] if response else 0.0,
+                "coaching_tip": report["coaching_tip"],
+            }
+        )
+
+    skill_scores = {
+        skill: round(sum(scores) / len(scores), 1) if scores else 0.0
+        for skill, scores in earned.items()
+    }
+    overall_score = round(sum(skill_scores.values()) / len(skills), 1)
+    passed = overall_score >= assessment["pass_threshold"] and all(
+        score >= 50.0 for score in skill_scores.values()
+    )
+    attempt = db.record_exam_attempt(
+        profile_id=req.profile_id,
+        language_code=req.language_code,
+        cefr_level=req.cefr_level,
+        unit_id=req.unit_id,
+        exam_badge=assessment["exam_badge"],
+        passed=passed,
+        overall_score=overall_score,
+        skill_scores=skill_scores,
+    )
+    return {
+        "attempt": attempt,
+        "skill_scores": skill_scores,
+        "speaking_reports": speaking_reports,
+        "passed": passed,
+        "pass_threshold": assessment["pass_threshold"],
+    }
+
+
+@app.post("/api/practice/generate")
+def generate_adaptive_drill(req: AdaptiveDrillRequest) -> dict[str, Any]:
+    if req.language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=404, detail="Language not found")
+    if req.cefr_level not in CEFR_LEVELS:
+        raise HTTPException(status_code=400, detail="Invalid CEFR level")
+    try:
+        db.get_profile(req.profile_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    weak_items = db.list_due_fsrs_cards(
+        req.profile_id, req.language_code, limit=12
+    )
+    if not weak_items:
+        weak_items = [
+            {
+                "target_script": entry["text"],
+                "phonetic_ruby": entry["phonetic"],
+                "english_translation": entry["meaning"],
+                "notes": "From your current CEFR vocabulary bank.",
+            }
+            for entry in get_lexicon_bank(req.language_code)[req.cefr_level][:6]
+        ]
+    try:
+        return gemma_moe.generate_adaptive_drill(
+            language_code=req.language_code,
+            dialect_variant=req.dialect_variant,
+            cefr_level=req.cefr_level,
+            weak_items=weak_items,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 # ===================== Speech, Prosody & MoE Voice Tutor =====================
@@ -336,9 +648,59 @@ def evaluate_speech(req: PronunciationEvalRequest) -> dict[str, Any]:
     return report
 
 
+@app.get("/api/speech/status")
+def speech_status() -> dict[str, Any]:
+    piper_voices = {
+        language_code: tts_engine.is_piper_voice_ready(variant)
+        for language_code, variant in {
+            "es": "es-MX",
+            "es-ES": "es-ES",
+            "ja": "ja-JP",
+            "zh": "zh-CN",
+            "sw": "sw-KE",
+            "fr": "fr-FR",
+        }.items()
+    }
+    return {
+        "asr": offline_asr.status(),
+        "tts": {
+            "kokoro_ready": tts_engine.is_neural_ready(),
+            "kokoro_weights_ready": tts_engine.is_neural_weights_ready(),
+            "kokoro_runtime_ready": tts_engine.is_kokoro_runtime_ready(),
+            "swahili_piper_ready": tts_engine.is_swahili_piper_ready(),
+            "piper_voices_ready": piper_voices,
+        },
+    }
+
+
+@app.post("/api/speech/transcribe")
+def transcribe_speech(req: TranscriptionRequest) -> dict[str, Any]:
+    if req.language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported transcription language")
+    try:
+        wav_bytes = base64.b64decode(req.audio_wav_base64, validate=True)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Audio must be valid base64 WAV data") from exc
+    try:
+        transcript = offline_asr.transcribe(wav_bytes, req.language_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {
+        "transcript": transcript,
+        "language_code": req.language_code,
+        "engine": "whisper.cpp",
+        "offline": True,
+    }
+
+
 @app.post("/api/speech/tts")
 def synthesize_speech(req: TTSRequest) -> dict[str, Any]:
-    return tts_engine.synthesize(req.text, req.language_code, req.speed)
+    try:
+        return tts_engine.synthesize(req.text, req.language_code, req.speed)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/api/tutor/turn")
@@ -451,6 +813,30 @@ def review_card(card_id: str, req: FSRSReviewRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@app.get("/api/mistakes/{profile_id}")
+def get_mistakes(
+    profile_id: str, language_code: str = Query(...), status: str = Query("open")
+) -> list[dict[str, Any]]:
+    if language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported language")
+    if status not in {"open", "resolved"}:
+        raise HTTPException(status_code=400, detail="Invalid mistake status")
+    try:
+        db.get_profile(profile_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return db.list_mistakes(profile_id, language_code, status)
+
+
+@app.post("/api/mistakes/{profile_id}/{mistake_id}/resolve")
+def resolve_mistake(profile_id: str, mistake_id: str) -> dict[str, Any]:
+    try:
+        db.get_profile(profile_id)
+        return db.resolve_mistake(profile_id, mistake_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 @app.get("/api/backup/export")
 def export_backup() -> FileResponse:
     zip_path = db.create_backup_zip()
@@ -459,6 +845,41 @@ def export_backup() -> FileResponse:
         media_type="application/zip",
         filename=zip_path.name,
     )
+
+
+@app.post("/api/backup/import")
+async def import_backup(
+    confirmed: bool = Form(...),
+    backup_file: UploadFile = File(...),
+) -> dict[str, Any]:
+    if not confirmed:
+        raise HTTPException(status_code=400, detail="Confirm backup replacement before restoring.")
+    if not backup_file.filename or Path(backup_file.filename).suffix.lower() != ".zip":
+        raise HTTPException(status_code=400, detail="Choose a ZIP backup file.")
+
+    max_upload_bytes = 512 * 1024 * 1024
+    BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+    archive_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix="ispeak-upload-", suffix=".zip", dir=BACKUPS_DIR, delete=False
+        ) as temp:
+            archive_path = Path(temp.name)
+            total_bytes = 0
+            while chunk := await backup_file.read(1024 * 1024):
+                total_bytes += len(chunk)
+                if total_bytes > max_upload_bytes:
+                    raise HTTPException(status_code=413, detail="Backup upload exceeds the 512 MiB limit.")
+                temp.write(chunk)
+        if archive_path is None:
+            raise RuntimeError("Backup upload could not be staged.")
+        return db.restore_backup_zip(archive_path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        await backup_file.close()
+        if archive_path is not None:
+            archive_path.unlink(missing_ok=True)
 
 
 @app.get("/api/cert/ca")

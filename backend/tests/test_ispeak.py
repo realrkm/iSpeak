@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.ai.prosody_scorer import extract_f0_contour_from_wav, score_pronunciation
 from app.config import CEFR_LEVELS, SUPPORTED_LANGUAGES
-from app.curriculum.registry import get_units_for_language
+from app.curriculum.registry import build_assessment, get_lexicon_bank, get_units_for_language
 from app.db.database import Database
 from app.main import app
 from app.srs.fsrs import schedule_fsrs
@@ -48,6 +48,11 @@ def test_all_30_language_level_tracks_and_deep_units_have_4_stages():
                     "guided_speaking",
                     "voice_roleplay",
                 }, f"Incomplete stages in {u['id']}: {stages}"
+                vocab = next(
+                    lesson for lesson in u["lessons"]
+                    if lesson["stage_type"] == "vocab_builder"
+                )
+                assert 8 <= len(vocab["items"]) <= 15, f"Thin vocabulary in {u['id']}"
 
 
 def test_numbers_and_letters_foundation_units_and_quizzes():
@@ -63,6 +68,33 @@ def test_numbers_and_letters_foundation_units_and_quizzes():
         l1 = a1_units[0]["lessons"][0]
         assert len(l1["items"]) >= 4
         assert len(l1.get("quizzes", [])) >= 3
+
+
+def test_lexicon_bank_has_curated_entries_for_every_track():
+    for language_code in SUPPORTED_LANGUAGES:
+        bank = get_lexicon_bank(language_code)
+        assert set(bank) == set(CEFR_LEVELS)
+        for level in CEFR_LEVELS:
+            assert bank[level], f"Expected lexicon entries for {language_code} {level}"
+            assert all(
+                entry["text"].strip() and entry["meaning"].strip()
+                for entry in bank[level]
+            )
+
+
+def test_mock_assessments_cover_five_skills_for_every_track():
+    required_skills = {"listening", "grammar", "reading", "vocabulary"}
+    for language_code in SUPPORTED_LANGUAGES:
+        for level in CEFR_LEVELS:
+            assessment = build_assessment(language_code, level)
+            assert required_skills.issubset(
+                {question["skill"] for question in assessment["questions"]}
+            ), f"Missing written skill in {language_code} {level}"
+            assert assessment["speaking_prompts"], f"Missing speaking in {language_code} {level}"
+            assert all(
+                0 <= question["correct_index"] < len(question["options"])
+                for question in assessment["questions"]
+            )
 
 
 def test_dialect_and_script_variant_switching():
@@ -183,6 +215,120 @@ def test_api_end_to_end_profile_lesson_tutor_and_backup(tmp_path: Path):
     assert len(backup.content) > 100
 
 
+def test_personal_lexicon_counts_reviewed_vocabulary(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr("app.main.db", Database(tmp_path / "lexicon.db"))
+    client = TestClient(app)
+    profile = client.post(
+        "/api/profiles",
+        json={"display_name": "Lexicon test", "avatar_color": "#4338CA"},
+    ).json()
+    profile_id = profile["id"]
+
+    before = client.get(
+        f"/api/lexicon/{profile_id}", params={"language_code": "es"}
+    )
+    assert before.status_code == 200
+    a1_before = next(
+        level for level in before.json()["levels"] if level["cefr_level"] == "A1"
+    )
+    assert a1_before["bank_entries"] > 0
+    assert a1_before["reviewed_entries"] == 0
+    assert a1_before["mastered_entries"] == 0
+
+    completion = client.post(
+        "/api/lessons/complete",
+        json={
+            "profile_id": profile_id,
+            "lesson_id": "es-a1-u1-l1",
+            "overall_score": 90,
+            "pronunciation_score": 90,
+            "duration_seconds": 60,
+        },
+    )
+    assert completion.status_code == 200
+
+    bank_texts = {
+        entry["text"] for entry in get_lexicon_bank("es")["A1"]
+    }
+    due_cards = client.get(f"/api/fsrs/{profile_id}", params={"language_code": "es"}).json()
+    vocab_card = next(
+        card
+        for card in due_cards
+        if card["card_type"] == "vocab" and card["target_script"] in bank_texts
+    )
+    review = client.post(f"/api/fsrs/{vocab_card['id']}/review", json={"rating": 3})
+    assert review.status_code == 200
+
+    after = client.get(
+        f"/api/lexicon/{profile_id}", params={"language_code": "es"}
+    ).json()
+    a1_after = next(
+        level for level in after["levels"] if level["cefr_level"] == "A1"
+    )
+    assert a1_after["reviewed_entries"] > 0
+    assert a1_after["mastered_entries"] <= a1_after["reviewed_entries"]
+
+
+def test_exam_api_scores_skills_and_persists_passing_badge(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr("app.main.db", Database(tmp_path / "exam.db"))
+    client = TestClient(app)
+    profile = client.post(
+        "/api/profiles",
+        json={"display_name": "Exam test", "avatar_color": "#4338CA"},
+    ).json()
+    profile_id = profile["id"]
+
+    response = client.get(
+        f"/api/exams/es",
+        params={"profile_id": profile_id, "cefr_level": "A1"},
+    )
+    assert response.status_code == 200
+    assert response.json()["timed_minutes"] == 45
+    assert all("correct_index" not in question for question in response.json()["questions"])
+
+    exam = build_assessment("es", "A1")
+    payload = {
+        "profile_id": profile_id,
+        "language_code": "es",
+        "cefr_level": "A1",
+        "answers": {
+            question["id"]: question["correct_index"]
+            for question in exam["questions"]
+        },
+        "spoken_answers": [
+            prompt["expected_target"] for prompt in exam["speaking_prompts"]
+        ],
+    }
+    submitted = client.post("/api/exams/submit", json=payload)
+    assert submitted.status_code == 200
+    result = submitted.json()
+    assert result["passed"] is True
+    assert result["attempt"]["exam_badge"] == "DELE A1"
+    assert set(result["skill_scores"]) == {
+        "listening",
+        "speaking",
+        "vocabulary",
+        "grammar",
+        "reading",
+    }
+    assert all(score == 100 for score in result["skill_scores"].values())
+
+    history = client.get(
+        "/api/exams/es",
+        params={"profile_id": profile_id, "cefr_level": "A1"},
+    ).json()["attempts"]
+    assert history[0]["passed"] is True
+
+
+def test_placement_includes_listening_and_spoken_check():
+    client = TestClient(app)
+    placement = client.get("/api/placement/ja")
+    assert placement.status_code == 200
+    body = placement.json()
+    assert any(question.get("audio_text") for question in body["questions"])
+    assert body["speaking_prompt"]["expected_target"]
+
+
 def test_kiswahili_offline_neural_tts():
     client = TestClient(app)
     resp = client.post(
@@ -192,7 +338,84 @@ def test_kiswahili_offline_neural_tts():
     assert resp.status_code == 200
     data = resp.json()
     assert data["bcp47"] == "sw-KE"
-    if data["engine"] == "piper-swahili-onnx":
+    if data["engine"] == "piper-neural-onnx":
         raw_wav = base64.b64decode(data["audio_base64"])
         assert raw_wav[:4] == b"RIFF"
         assert len(raw_wav) > 5000
+
+
+def test_mistake_inbox_records_and_resolves_lesson_mistakes(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr("app.main.db", Database(tmp_path / "mistakes.db"))
+    client = TestClient(app)
+    profile = client.post(
+        "/api/profiles",
+        json={"display_name": "Mistake test", "avatar_color": "#4338CA"},
+    ).json()
+    profile_id = profile["id"]
+
+    completed = client.post(
+        "/api/lessons/complete",
+        json={
+            "profile_id": profile_id,
+            "lesson_id": "es-a1-u1-l1",
+            "overall_score": 65,
+            "pronunciation_score": 60,
+            "duration_seconds": 60,
+            "mistakes": [{
+                "prompt": "Choose the right greeting",
+                "target": "Buenos días",
+                "phonetic": "bweh-nos DEE-as",
+                "english": "Good morning",
+                "notes": "Review the morning greeting",
+            }],
+        },
+    )
+    assert completed.status_code == 200
+    inbox = client.get(
+        f"/api/mistakes/{profile_id}", params={"language_code": "es"}
+    )
+    assert inbox.status_code == 200
+    assert len(inbox.json()) == 1
+    mistake_id = inbox.json()[0]["id"]
+
+    resolved = client.post(f"/api/mistakes/{profile_id}/{mistake_id}/resolve")
+    assert resolved.status_code == 200
+    assert client.get(
+        f"/api/mistakes/{profile_id}", params={"language_code": "es"}
+    ).json() == []
+    assert len(client.get(
+        f"/api/mistakes/{profile_id}",
+        params={"language_code": "es", "status": "resolved"},
+    ).json()) == 1
+
+
+def test_backup_import_replaces_database_and_restores_clips(tmp_path: Path, monkeypatch):
+    backup_dir = tmp_path / "backups"
+    clip_dir = tmp_path / "clips"
+    monkeypatch.setattr("app.db.database.BACKUPS_DIR", backup_dir)
+    monkeypatch.setattr("app.db.database.CLIPS_DIR", clip_dir)
+    monkeypatch.setattr("app.main.BACKUPS_DIR", backup_dir)
+
+    source_path = tmp_path / "source" / "ispeak.db"
+    source = Database(source_path)
+    source.create_profile("Restored profile")
+    target = Database(tmp_path / "target" / "ispeak.db")
+    target.create_profile("Replace this profile")
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    clip_dir.mkdir(parents=True, exist_ok=True)
+    (clip_dir / "restored.wav").write_bytes(b"RIFF\x00\x00\x00\x00WAVE")
+    archive_path = source.create_backup_zip()
+
+    monkeypatch.setattr("app.main.db", target)
+    response = TestClient(app).post(
+        "/api/backup/import",
+        data={"confirmed": "true"},
+        files={"backup_file": (archive_path.name, archive_path.read_bytes(), "application/zip")},
+    )
+    assert response.status_code == 200
+    assert response.json()["restored"] is True
+    assert response.json()["clip_count"] == 1
+    names = {profile["display_name"] for profile in target.list_profiles()}
+    assert "Restored profile" in names
+    assert "Replace this profile" not in names
+    assert (clip_dir / "restored.wav").read_bytes() == b"RIFF\x00\x00\x00\x00WAVE"

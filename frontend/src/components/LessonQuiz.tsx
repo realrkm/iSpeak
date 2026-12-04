@@ -10,6 +10,12 @@ interface LessonQuizProps {
   accentHex?: string;
   onPlayAudio: (text: string, speed: number) => void;
   onQuizComplete: (scorePct: number) => void;
+  onMistake?: (mistake: {
+    prompt: string;
+    target: string;
+    english: string;
+    notes: string;
+  }) => void;
 }
 
 function buildAugmentedQuizzes(items: LessonItem[], customQuizzes?: QuizQuestion[]): QuizQuestion[] {
@@ -58,6 +64,7 @@ export function LessonQuiz({
   customQuizzes,
   onPlayAudio,
   onQuizComplete,
+  onMistake,
 }: LessonQuizProps) {
   const questions = useMemo(
     () => buildAugmentedQuizzes(items, customQuizzes),
@@ -80,6 +87,13 @@ export function LessonQuiz({
     setSelected(optIdx);
     if (optIdx === q.correct_index) {
       setCorrectCount((c) => c + 1);
+    } else {
+      onMistake?.({
+        prompt: q.question,
+        target: q.audio_text || q.options[q.correct_index],
+        english: q.options[q.correct_index],
+        notes: q.explanation || "Incorrect quiz response",
+      });
     }
   };
 

@@ -24,6 +24,7 @@ models/*.part
 models/*.exe
 models/*.dll
 models/piper/
+models/whisper.cpp/
 
 # Local SQLite Database, Voice Clips & Backups
 data/*.db

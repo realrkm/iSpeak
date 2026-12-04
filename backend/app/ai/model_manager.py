@@ -44,14 +44,119 @@ MODEL_CATALOG: list[dict[str, Any]] = [
         "required_for": "Studio-grade neural offline voice playback & spoken coaching",
     },
     {
+        "id": "kokoro_voices",
+        "name": "Kokoro Multilingual Voice Pack",
+        "role": "Local voices for Spanish, Japanese, Mandarin, and French",
+        "filename": "voices-v1.0.bin",
+        "size_mb": 27,
+        "ram_mb": 0,
+        "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+        "required_for": "Offline neural speech playback in ES / JA / ZH / FR",
+    },
+    {
         "id": "piper_swahili_tts",
         "name": "Piper Neural Kiswahili TTS (sw_CD-lanfrica-medium ONNX)",
         "role": "Native Offline Kiswahili Voice Synthesis (1.0x & 0.7x Slow)",
         "filename": "piper/sw_CD-lanfrica-medium.onnx",
         "size_mb": 63,
         "ram_mb": 95,
+        "dependencies": ["piper_swahili_config"],
         "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx",
         "required_for": "100% offline native Kiswahili speech playback on PC & Android",
+    },
+    {
+        "id": "piper_swahili_config",
+        "name": "Piper Kiswahili Voice Config",
+        "role": "Metadata for the local Kiswahili neural voice",
+        "filename": "piper/sw_CD-lanfrica-medium.onnx.json",
+        "size_mb": 0.01,
+        "ram_mb": 0,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/sw/sw_CD/lanfrica/medium/sw_CD-lanfrica-medium.onnx.json",
+        "required_for": "Piper Kiswahili voice setup",
+    },
+    {
+        "id": "piper_spanish_latam_tts",
+        "name": "Piper Neural Spanish (Latin America)",
+        "role": "Offline Spanish voice for es-419",
+        "filename": "piper/es_MX-ald-medium.onnx",
+        "size_mb": 65,
+        "ram_mb": 95,
+        "dependencies": ["piper_spanish_latam_config"],
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/ald/medium/es_MX-ald-medium.onnx",
+        "required_for": "Local neural Spanish speech for Latin American Spanish",
+    },
+    {
+        "id": "piper_spanish_latam_config",
+        "name": "Piper Latin American Spanish Voice Config",
+        "role": "Metadata for the local Latin American Spanish voice",
+        "filename": "piper/es_MX-ald-medium.onnx.json",
+        "size_mb": 0.01,
+        "ram_mb": 0,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json",
+        "required_for": "Piper Latin American Spanish voice setup",
+    },
+    {
+        "id": "piper_spanish_spain_tts",
+        "name": "Piper Neural Spanish (Spain)",
+        "role": "Offline Castilian Spanish voice for es-ES",
+        "filename": "piper/es_ES-davefx-medium.onnx",
+        "size_mb": 63,
+        "ram_mb": 95,
+        "dependencies": ["piper_spanish_spain_config"],
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+        "required_for": "Local neural Castilian Spanish speech",
+    },
+    {
+        "id": "piper_spanish_spain_config",
+        "name": "Piper Castilian Spanish Voice Config",
+        "role": "Metadata for the local Castilian Spanish voice",
+        "filename": "piper/es_ES-davefx-medium.onnx.json",
+        "size_mb": 0.01,
+        "ram_mb": 0,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+        "required_for": "Piper Castilian Spanish voice setup",
+    },
+    {
+        "id": "piper_french_tts",
+        "name": "Piper Neural French (France)",
+        "role": "Offline Metropolitan French voice",
+        "filename": "piper/fr_FR-siwis-medium.onnx",
+        "size_mb": 63,
+        "ram_mb": 95,
+        "dependencies": ["piper_french_config"],
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+        "required_for": "Local neural French speech for France and Canada",
+    },
+    {
+        "id": "piper_french_config",
+        "name": "Piper French Voice Config",
+        "role": "Metadata for the local French neural voice",
+        "filename": "piper/fr_FR-siwis-medium.onnx.json",
+        "size_mb": 0.01,
+        "ram_mb": 0,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+        "required_for": "Piper French voice setup",
+    },
+    {
+        "id": "piper_mandarin_tts",
+        "name": "Piper Neural Mandarin (Mainland)",
+        "role": "Offline Mandarin voice for zh-Hans and zh-Hant",
+        "filename": "piper/zh_CN-huayan-medium.onnx",
+        "size_mb": 64,
+        "ram_mb": 95,
+        "dependencies": ["piper_mandarin_config"],
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+        "required_for": "Local neural Mandarin speech",
+    },
+    {
+        "id": "piper_mandarin_config",
+        "name": "Piper Mandarin Voice Config",
+        "role": "Metadata for the local Mandarin neural voice",
+        "filename": "piper/zh_CN-huayan-medium.onnx.json",
+        "size_mb": 0.01,
+        "ram_mb": 0,
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx.json",
+        "required_for": "Piper Mandarin voice setup",
     },
     {
         "id": "asr_multilingual",
@@ -61,7 +166,7 @@ MODEL_CATALOG: list[dict[str, Any]] = [
         "size_mb": 245,
         "ram_mb": 380,
         "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
-        "required_for": "Air-gapped offline speech transcription",
+        "required_for": "Air-gapped offline speech transcription in all five languages",
     },
 ]
 
@@ -136,6 +241,8 @@ class ModelManager:
         entry = next((m for m in MODEL_CATALOG if m["id"] == model_id), None)
         if not entry:
             raise KeyError(f"Unknown model id: {model_id}")
+        for dependency_id in entry.get("dependencies", []):
+            self.start_download(dependency_id)
         with self._lock:
             st = self._states[model_id]
             if st.status == "downloading":
@@ -157,6 +264,7 @@ class ModelManager:
         tmp_path = target_path.with_suffix(target_path.suffix + ".part")
         st = self._states[model_id]
         try:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
             with httpx.stream("GET", entry["url"], follow_redirects=True, timeout=60.0) as resp:
                 resp.raise_for_status()
                 total = int(resp.headers.get("content-length") or (entry["size_mb"] * 1024 * 1024))

@@ -43,6 +43,11 @@
 - **100% Local-Only HTTPS Runtime (PC & Wi-Fi LAN / Android Chrome):** Zero cloud API calls at runtime. Both the Next.js Studio (`https://localhost:3000` / `https://<lan-ip>:3000` via `frontend/server.mjs`) and FastAPI AI Engine (`https://127.0.0.1:8000`) run over end-to-end local HTTPS with an auto-generated **Local Root CA** (`scripts/generate_certs.py`) and same-origin `/api/*` proxying so Wi-Fi LAN devices and Android Chrome microphones work seamlessly.
 - **Hybrid Specialist Mixture-of-Experts (MoE):** Combines a single RAM-resident **Google Gemma (`Q4_K_M`)** engine routed across **4 pedagogical experts** (*Roleplay Partner*, *Grammar Diagnostician*, *Register & Culture Coach*, *Adaptive Drill Planner*) with dedicated CPU-friendly ONNX speech micro-experts.
 - **Three.js WebGL 3D Flashcards, Quizzes & Games Arcade:** Interactive WebGL **Three.js** beveled 3D flip cards (dynamic high-DPI CJK/Latin canvas textures, hover parallax tilt, orbiting studio lighting, spring-damped 180° flip, Reverse Recall), audio-enabled **Lesson Quizzes**, and 3 playable mastery games (*Pairs Match Arena*, *Sentence & Word-Order Tile Puzzle*, and *Audio Speed Sprint*).
+- **Graded Listening Dialogues & Personal Lexicon:** Unit roleplays become level-graded, sentence-playable dialogues with clickable glosses and comprehension checks; the CEFR lexicon tracker counts authored entries and FSRS-stable recall instead of estimated vocabulary totals.
+- **Unit Vocabulary Banks & Writing Practice:** Every unit exposes 8–15 phrase/word cards assembled from its authored stages and level vocabulary. The reference tab adds grammar aids, accent typing, and a touch/stylus writing canvas.
+- **Assessments & Study Coach:** Timed unit/tier mock exams, five-skill scores, listening/speaking placement checks, a daily 15-minute study sequence, and a persistent mistake inbox are available outside lessons.
+- **Air-Gapped Speech Setup:** Microphone transcription uses local Whisper.cpp only. Piper neural voices can be provisioned for Spanish, Mandarin, French, and Kiswahili; Japanese neural TTS uses Kokoro where its ONNX Python runtime is available.
+- **Installable PWA & Backup Restore:** The HTTPS app provides a manifest/app-shell cache and confirmed ZIP restore for local SQLite progress and saved clips.
 - **Expert-Sequenced Novice-to-Mastery Curriculum:** Starts every language with a **4-unit A1 foundation** (*Letters/Kana/Pinyin & Numbers 0–100*, *Greetings & Ordering*, *Core Sentence Structure / Particles / Measure Words*, *Time, Weekdays & Daily Routine*) before progressing cleanly from `A2` through `C1`/`C2` Executive Mastery.
 - **Acoustic Prosody & Pronunciation Correction:** Extracts real **F0 fundamental frequency pitch contours** from your 16 kHz microphone WAV audio to compare **Mandarin tones (T1–T4 + sandhi)**, **Japanese H/L pitch accent & mora rhythm**, and **Spanish syllable stress & pure vowels** against native target curves, delivering visual diffs, `1.0x`/`0.7x` slow native playback, and spoken corrective coaching.
 - **Seamless Voice Conversation UX:** Hands-free **Voice Activity Detection (VAD)** with instant **barge-in**, a **Push-to-Talk** toggle, and **Flow-Preserving Coaching** (logging minor slips on a live side-card while only interrupting by voice for meaning-blocking errors—unless **Strict Coach** mode is enabled).
@@ -249,6 +254,12 @@ Download weights once into `models/` via either:
   ```powershell
   .\backend\.venv\Scripts\python.exe .\scripts\setup_models.py
   ```
+- Install the pinned Windows speech runtimes (Whisper model weights are provisioned separately through Offline AI):
+  ```powershell
+  .\backend\.venv\Scripts\python.exe .\scripts\setup_whisper_cli.py
+  .\backend\.venv\Scripts\python.exe .\scripts\setup_piper_runtime.py
+  ```
+- In **Offline AI**, download a Piper voice model to install that voice and its config automatically. Available voices include Latin American/Castilian Spanish, Mandarin, French, and Kiswahili. Japanese Piper weights are not present in the official Piper catalog; Kokoro neural Japanese requires a compatible `kokoro-onnx` and `onnxruntime` install. This workspace is on Python 3.15, which has no matching ONNX Runtime wheel, so Japanese speech requires a locally installed browser voice until Kokoro can run in a supported Python environment.
 - *(Optional)* Place precompiled `llama-server.exe` from [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) inside `models/` alongside `gemma-3-4b-it-Q4_K_M.gguf`, and `start_ispeak.ps1` will automatically boot the local Google Gemma MoE server on `http://127.0.0.1:8081`.
 
 ---
@@ -261,14 +272,19 @@ Download weights once into `models/` via either:
 | `GET` / `POST` | `/api/profiles` | List or create local learner profiles |
 | `PATCH` | `/api/profiles/{id}/languages/{lang}` | Switch CEFR tier, dialect/script variant, or scaffolding |
 | `GET` | `/api/curriculum/{lang}` | Fetch units & lessons annotated with completion checkmarks & crowns |
-| `POST` | `/api/lessons/complete` | Log completion, award XP/crowns/streak, and seed FSRS cards |
+| `POST` | `/api/lessons/complete` | Log completion, award XP/crowns/streak, and seed phrase and gloss FSRS cards |
+| `GET` | `/api/lexicon/{profile_id}?language_code={lang}` | Per-CEFR personal vocabulary bank, reviewed entries, and stable-recall mastery |
 | `GET` / `POST` | `/api/placement/{lang}` · `/api/placement/submit` | CEFR Placement Check questions & automatic level placement |
 | `POST` | `/api/speech/evaluate` | Score spoken attempt + 16 kHz WAV F0 pitch contour analysis |
+| `GET` | `/api/speech/status` | Readiness of offline ASR and provisioned local TTS voices |
+| `POST` | `/api/speech/transcribe` | Transcribe 16 kHz WAV locally via Whisper.cpp |
 | `POST` | `/api/speech/tts` | Offline speech synthesis (`1.0x` normal / `0.7x` slow) |
 | `POST` | `/api/tutor/turn` | Execute 4-Expert Google Gemma MoE roleplay turn & save voice clip |
 | `GET` / `DELETE` | `/api/ledger/{id}` · `/api/clips` | Mastery Ledger, saved voice recordings, and one-click clip cleanup |
 | `GET` / `POST` | `/api/fsrs/{id}` · `/api/fsrs/{card_id}/review` | FSRS v4.5 due cards and review scheduling (`1–4`) |
-| `GET` | `/api/backup/export` | Download full offline ZIP backup (`ispeak.db` + `clips/`) |
+| `GET` | `/api/mistakes/{profile_id}` · `POST /api/mistakes/{profile_id}/{mistake_id}/resolve` | Read and resolve missed-quiz/pronunciation items |
+| `GET` | `/api/backup/export` | Download a SQLite-snapshot ZIP backup (`ispeak.db` + `clips/`) |
+| `POST` | `/api/backup/import` | Confirm and restore a validated ZIP backup (`ispeak.db` + `clips/`) |
 | `GET` | `/api/cert/ca` | Download public Local Root CA (`ispeak-root-ca.crt`) for trusting HTTPS on PC & Android |
 | `GET` / `POST` | `/api/models` · `/api/models/{id}/download` | Inspect local models and trigger background downloads |
 

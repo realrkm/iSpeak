@@ -21,6 +21,13 @@ interface LessonGamesProps {
   accentHex: string;
   onPlayAudio: (text: string, speed: number) => void;
   onGameScore: (scorePct: number) => void;
+  onMistake?: (mistake: {
+    prompt: string;
+    target: string;
+    phonetic: string;
+    english: string;
+    notes: string;
+  }) => void;
 }
 
 type GameMode = "match" | "builder" | "cloze" | "memory" | "sprint";
@@ -44,7 +51,13 @@ function deterministicShuffle<T>(arr: T[], seed: number): T[] {
   return out;
 }
 
-export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameScore }: LessonGamesProps) {
+export function LessonGames({
+  items,
+  accentHex = "#4338CA",
+  onPlayAudio,
+  onGameScore,
+  onMistake,
+}: LessonGamesProps) {
   const [gameMode, setGameMode] = useState<GameMode>("match");
 
   // Shared pair pool built from gloss tokens + items
@@ -96,6 +109,16 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
   const [combo, setCombo] = useState(0);
   const [moves, setMoves] = useState(0);
 
+  const recordGameMistake = (prompt: string, target: string, english: string, phonetic = "") => {
+    onMistake?.({
+      prompt,
+      target,
+      phonetic,
+      english,
+      notes: "Incorrect response in a lesson game",
+    });
+  };
+
   const handleTileClick = (tile: MatchTile) => {
     if (matchedPairIds.includes(tile.pairId)) return;
     if (tile.side === "target") onPlayAudio(tile.label, 0.95);
@@ -119,6 +142,11 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
         onGameScore(eff);
       }
     } else {
+      const targetTile = selectedTile.side === "target" ? selectedTile : tile;
+      const expectedPair = matchPairs.find((pair) => pair.pairId === targetTile.pairId);
+      if (expectedPair) {
+        recordGameMistake("Match the target phrase to its meaning", expectedPair.target, expectedPair.meaning, expectedPair.phonetic);
+      }
       setCombo(0);
       setWrongTileId(tile.id);
       setTimeout(() => {
@@ -180,6 +208,12 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
       onGameScore(96);
     } else {
       setPuzzleStatus("wrong");
+      recordGameMistake(
+        "Arrange the tiles in native word order",
+        activePuzzle.target,
+        activePuzzle.english,
+        activePuzzle.phonetic
+      );
     }
   };
 
@@ -244,6 +278,11 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
           onGameScore(95);
         }
       } else {
+        const targetTile = first.side === "target" ? first : card;
+        const expectedPair = matchPairs.find((pair) => pair.pairId === targetTile.pairId);
+        if (expectedPair) {
+          recordGameMistake("Match the memory cards", expectedPair.target, expectedPair.meaning, expectedPair.phonetic);
+        }
         setTimeout(() => setMemOpenIds([]), 850);
       }
     }
@@ -271,6 +310,10 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
         setSprintIdx((i) => i + 1);
       }, 500);
     } else {
+      const expectedPair = matchPairs.find((pair) => pair.pairId === sprintTarget.pairId);
+      if (expectedPair) {
+        recordGameMistake("Choose the phrase you heard", expectedPair.target, expectedPair.meaning, expectedPair.phonetic);
+      }
       setSprintStreak(0);
       setSprintFeedback("miss");
       setTimeout(() => setSprintFeedback("idle"), 550);
@@ -546,6 +589,12 @@ export function LessonGames({ items, accentHex = "#4338CA", onPlayAudio, onGameS
                     if (isRight) {
                       onPlayAudio(activeCloze.fullTarget, 1.0);
                       onGameScore(95);
+                    } else {
+                      recordGameMistake(
+                        `Complete the cloze: ${activeCloze.masked}`,
+                        activeCloze.fullTarget,
+                        activeCloze.english
+                      );
                     }
                   }}
                   className={`min-h-[54px] rounded-2xl border px-4 py-3 text-[15px] font-bold transition ${

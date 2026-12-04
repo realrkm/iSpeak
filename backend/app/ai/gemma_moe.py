@@ -76,7 +76,83 @@ class GemmaMoERouter:
                 return json.loads(match.group(0))
         except Exception:
             return None
-        return None
+
+    def generate_adaptive_drill(
+        self,
+        language_code: str,
+        dialect_variant: str,
+        cefr_level: str,
+        weak_items: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Create a weak-card-focused drill, retaining a curated offline fallback."""
+        language_name = SUPPORTED_LANGUAGES[language_code]["name"]
+        prompt = (
+            f"Language: {language_name} ({dialect_variant}); CEFR: {cefr_level}.\n"
+            f"Use these weak or due learner cards: {json.dumps(weak_items[:12], ensure_ascii=False)}\n"
+            "Create 4 short practice items that directly target those cards. "
+            "Return only JSON with keys title, instructions, items. Each item must have "
+            "target, phonetic, english, and tip string fields."
+        )
+        raw = self._call_local_gemma(
+            EXPERT_SYSTEM_PROMPTS["adaptive_drill_planner"],
+            prompt,
+            max_tokens=700,
+        )
+        parsed = self._parse_json_block(raw) if raw else None
+        if parsed and isinstance(parsed.get("items"), list):
+            items = [
+                {
+                    key: str(item.get(key, "")).strip()
+                    for key in ("target", "phonetic", "english", "tip")
+                }
+                for item in parsed["items"]
+                if isinstance(item, dict)
+                and str(item.get("target", "")).strip()
+                and str(item.get("english", "")).strip()
+            ][:6]
+            if items:
+                return {
+                    "engine": "google-gemma-local-adaptive-drill",
+                    "title": str(parsed.get("title") or "Adaptive practice").strip(),
+                    "instructions": str(parsed.get("instructions") or "Practice your focus items.").strip(),
+                    "items": items,
+                }
+
+        fallback_items = [
+            {
+                "target": str(item.get("target_script", item.get("target", ""))).strip(),
+                "phonetic": str(item.get("phonetic_ruby", item.get("phonetic", ""))).strip(),
+                "english": str(item.get("english_translation", item.get("english", ""))).strip(),
+                "tip": str(item.get("notes", "Review this weak card.")).strip(),
+            }
+            for item in weak_items
+            if str(item.get("target_script", item.get("target", ""))).strip()
+            and str(item.get("english_translation", item.get("english", ""))).strip()
+        ][:6]
+        if len(fallback_items) < 4:
+            from app.curriculum.registry import get_lexicon_bank
+
+            for entry in get_lexicon_bank(language_code)[cefr_level]:
+                if any(existing["target"] == entry["text"] for existing in fallback_items):
+                    continue
+                fallback_items.append(
+                    {
+                        "target": entry["text"],
+                        "phonetic": entry["phonetic"],
+                        "english": entry["meaning"],
+                        "tip": "Curated review from your current CEFR vocabulary bank.",
+                    }
+                )
+                if len(fallback_items) >= 4:
+                    break
+        if not fallback_items:
+            raise RuntimeError("No reviewed or curated content is available for this drill.")
+        return {
+            "engine": "curated-offline-adaptive-drill",
+            "title": "Targeted FSRS practice",
+            "instructions": "Practice these due or weak cards; the local curated set fills any gaps.",
+            "items": fallback_items,
+        }
 
     def generate_tutor_turn(
         self,

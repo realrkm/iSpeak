@@ -1,11 +1,17 @@
 import type {
   CefrLevel,
+  Assessment,
+  AssessmentAttempt,
+  AdaptiveDrill,
   FSRSCard,
   LanguageCode,
   LanguageMeta,
+  LexiconProgress,
+  MistakeRecord,
   ModelsPayload,
   Profile,
   PronunciationReport,
+  SpeechStatus,
   TutorTurnResponse,
   Unit,
 } from "./types";
@@ -31,6 +37,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => req<{ status: string; offline_only: boolean; models: ModelsPayload }>("/api/health"),
+  getSpeechStatus: () => req<SpeechStatus>("/api/speech/status"),
   listProfiles: () => req<Profile[]>("/api/profiles"),
   createProfile: (display_name: string, avatar_color: string, daily_xp_goal = 100) =>
     req<Profile>("/api/profiles", {
@@ -74,6 +81,7 @@ export const api = {
     duration_seconds: number;
     summary?: Record<string, unknown>;
     weak_cards?: { target: string; phonetic: string; english: string; notes: string }[];
+    mistakes?: { prompt: string; target: string; phonetic?: string; english?: string; notes?: string }[];
   }) =>
     req<{ completion: Record<string, unknown>; profile: Profile }>("/api/lessons/complete", {
       method: "POST",
@@ -116,6 +124,14 @@ export const api = {
       {
         method: "POST",
         body: JSON.stringify({ text, language_code, speed }),
+      }
+    ),
+  transcribeSpeech: (audio_wav_base64: string, language_code: LanguageCode) =>
+    req<{ transcript: string; language_code: LanguageCode; engine: string; offline: boolean }>(
+      "/api/speech/transcribe",
+      {
+        method: "POST",
+        body: JSON.stringify({ audio_wav_base64, language_code }),
       }
     ),
   getLedger: (profileId: string, lang?: LanguageCode) =>
@@ -161,22 +177,103 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ rating }),
     }),
+  getLexicon: (profileId: string, lang: LanguageCode) =>
+    req<LexiconProgress>(
+      `/api/lexicon/${encodeURIComponent(profileId)}?language_code=${encodeURIComponent(lang)}`
+    ),
+  getAssessment: (
+    profileId: string,
+    lang: LanguageCode,
+    level: CefrLevel,
+    unitId?: string
+  ) => {
+    const params = new URLSearchParams({
+      profile_id: profileId,
+      cefr_level: level,
+    });
+    if (unitId) params.set("unit_id", unitId);
+    return req<Assessment>(`/api/exams/${lang}?${params.toString()}`);
+  },
+  submitAssessment: (payload: {
+    profile_id: string;
+    language_code: LanguageCode;
+    cefr_level: CefrLevel;
+    unit_id?: string | null;
+    answers: Record<string, number>;
+    spoken_answers: string[];
+    spoken_audio_wav_base64?: (string | null)[];
+  }) =>
+    req<{
+      attempt: AssessmentAttempt;
+      skill_scores: AssessmentAttempt["skill_scores"];
+      speaking_reports: { prompt: string; expected: string; score: number; coaching_tip: string }[];
+      passed: boolean;
+      pass_threshold: number;
+    }>("/api/exams/submit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  generateAdaptiveDrill: (
+    profile_id: string,
+    language_code: LanguageCode,
+    dialect_variant: string,
+    cefr_level: CefrLevel
+  ) =>
+    req<AdaptiveDrill>("/api/practice/generate", {
+      method: "POST",
+      body: JSON.stringify({ profile_id, language_code, dialect_variant, cefr_level }),
+    }),
+  getMistakes: (profileId: string, languageCode: LanguageCode) =>
+    req<MistakeRecord[]>(
+      `/api/mistakes/${encodeURIComponent(profileId)}?language_code=${encodeURIComponent(languageCode)}`
+    ),
+  resolveMistake: (profileId: string, mistakeId: string) =>
+    req<{ id: string; status: "resolved"; resolved_at: string }>(
+      `/api/mistakes/${encodeURIComponent(profileId)}/${encodeURIComponent(mistakeId)}/resolve`,
+      { method: "POST" }
+    ),
   getPlacement: (lang: LanguageCode) =>
     req<{
       language_code: LanguageCode;
-      questions: { id: string; level: CefrLevel; prompt: string; target_sample: string; options: string[] }[];
+      questions: {
+        id: string;
+        level: CefrLevel;
+        prompt: string;
+        target_sample: string;
+        audio_text?: string | null;
+        options: string[];
+      }[];
+      speaking_prompt: { prompt: string; translation: string; expected_target: string } | null;
     }>(`/api/placement/${lang}`),
-  submitPlacement: (profileId: string, lang: LanguageCode, answers: number[]) =>
+  submitPlacement: (profileId: string, lang: LanguageCode, answers: number[], spokenScore = 0) =>
     req<{
       result: { recommended_level: CefrLevel; correct_count: number; total_questions: number; exam_badge: string };
       profile: Profile;
     }>("/api/placement/submit", {
       method: "POST",
-      body: JSON.stringify({ profile_id: profileId, language_code: lang, answers }),
+      body: JSON.stringify({
+        profile_id: profileId,
+        language_code: lang,
+        answers,
+        spoken_score: spokenScore,
+      }),
     }),
   getModels: () => req<ModelsPayload>("/api/models"),
   downloadModel: (modelId: string) =>
     req<{ model_id: string; status: string }>(`/api/models/${modelId}/download`, { method: "POST" }),
   clipUrl: (clipName: string) => `${API_BASE}/api/clips/${encodeURIComponent(clipName)}`,
   backupUrl: () => `${API_BASE}/api/backup/export`,
+  importBackup: async (backupFile: File) => {
+    const form = new FormData();
+    form.append("confirmed", "true");
+    form.append("backup_file", backupFile);
+    const response = await fetch(`${API_BASE}/api/backup/import`, {
+      method: "POST",
+      body: form,
+    });
+    if (!response.ok) {
+      throw new Error(`API ${response.status}: ${await response.text()}`);
+    }
+    return response.json() as Promise<{ restored: boolean; profile_count: number; clip_count: number }>;
+  },
 };

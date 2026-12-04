@@ -4,11 +4,12 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
+import tempfile
 import uuid
 import zipfile
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Iterator
 
 from app.config import BACKUPS_DIR, CLIPS_DIR, DB_PATH, SUPPORTED_LANGUAGES
@@ -113,6 +114,43 @@ CREATE TABLE IF NOT EXISTS fsrs_cards (
 
 CREATE INDEX IF NOT EXISTS idx_fsrs_due
     ON fsrs_cards(profile_id, language_code, due_at);
+
+CREATE TABLE IF NOT EXISTS exam_attempts (
+    id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    language_code TEXT NOT NULL,
+    cefr_level TEXT NOT NULL,
+    unit_id TEXT,
+    exam_badge TEXT NOT NULL,
+    passed INTEGER NOT NULL,
+    overall_score REAL NOT NULL,
+    skill_scores_json TEXT NOT NULL,
+    completed_at TEXT NOT NULL,
+    FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_exam_attempts_profile
+    ON exam_attempts(profile_id, language_code, cefr_level);
+
+CREATE TABLE IF NOT EXISTS mistake_items (
+    id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    language_code TEXT NOT NULL,
+    cefr_level TEXT NOT NULL,
+    lesson_id TEXT,
+    prompt TEXT NOT NULL,
+    target TEXT NOT NULL,
+    phonetic TEXT NOT NULL DEFAULT '',
+    english TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL,
+    resolved_at TEXT,
+    FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_mistakes_profile_status
+    ON mistake_items(profile_id, language_code, status, created_at);
 """
 
 
@@ -617,6 +655,20 @@ class Database:
                 ).fetchall()
             return [dict(r) for r in rows]
 
+    def list_fsrs_lexicon_cards(
+        self, profile_id: str, language_code: str
+    ) -> list[dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT target_script, reps, stability
+                FROM fsrs_cards
+                WHERE profile_id = ? AND language_code = ? AND card_type = 'vocab'
+                """,
+                (profile_id, language_code),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
     def review_fsrs_card(self, card_id: str, rating: int) -> dict[str, Any]:
         now = datetime.now(timezone.utc)
         with self.connect() as conn:
@@ -660,6 +712,153 @@ class Database:
                 "due_at": res.due_at,
             }
 
+    def record_exam_attempt(
+        self,
+        profile_id: str,
+        language_code: str,
+        cefr_level: str,
+        unit_id: str | None,
+        exam_badge: str,
+        passed: bool,
+        overall_score: float,
+        skill_scores: dict[str, float],
+    ) -> dict[str, Any]:
+        attempt_id = f"exam_{uuid.uuid4().hex[:12]}"
+        completed_at = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO exam_attempts (
+                    id, profile_id, language_code, cefr_level, unit_id, exam_badge,
+                    passed, overall_score, skill_scores_json, completed_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    attempt_id,
+                    profile_id,
+                    language_code,
+                    cefr_level,
+                    unit_id,
+                    exam_badge,
+                    int(passed),
+                    overall_score,
+                    json.dumps(skill_scores),
+                    completed_at,
+                ),
+            )
+        return {
+            "id": attempt_id,
+            "profile_id": profile_id,
+            "language_code": language_code,
+            "cefr_level": cefr_level,
+            "unit_id": unit_id,
+            "exam_badge": exam_badge,
+            "passed": passed,
+            "overall_score": overall_score,
+            "skill_scores": skill_scores,
+            "completed_at": completed_at,
+        }
+
+    def list_exam_attempts(
+        self, profile_id: str, language_code: str, cefr_level: str
+    ) -> list[dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM exam_attempts
+                WHERE profile_id = ? AND language_code = ? AND cefr_level = ?
+                ORDER BY completed_at DESC
+                """,
+                (profile_id, language_code, cefr_level),
+            ).fetchall()
+            return [
+                {
+                    **{
+                        key: value
+                        for key, value in dict(row).items()
+                        if key != "skill_scores_json"
+                    },
+                    "passed": bool(row["passed"]),
+                    "skill_scores": json.loads(row["skill_scores_json"]),
+                }
+                for row in rows
+            ]
+
+    def record_mistake(
+        self,
+        profile_id: str,
+        language_code: str,
+        cefr_level: str,
+        lesson_id: str | None,
+        prompt: str,
+        target: str,
+        phonetic: str = "",
+        english: str = "",
+        notes: str = "",
+    ) -> dict[str, Any]:
+        mistake_id = f"mistake_{uuid.uuid4().hex[:12]}"
+        created_at = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO mistake_items (
+                    id, profile_id, language_code, cefr_level, lesson_id,
+                    prompt, target, phonetic, english, notes, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    mistake_id, profile_id, language_code, cefr_level,
+                    lesson_id, prompt, target, phonetic, english, notes, created_at,
+                ),
+            )
+        return {
+            "id": mistake_id,
+            "profile_id": profile_id,
+            "language_code": language_code,
+            "cefr_level": cefr_level,
+            "lesson_id": lesson_id,
+            "prompt": prompt,
+            "target": target,
+            "phonetic": phonetic,
+            "english": english,
+            "notes": notes,
+            "status": "open",
+            "created_at": created_at,
+            "resolved_at": None,
+        }
+
+    def list_mistakes(
+        self, profile_id: str, language_code: str, status: str = "open"
+    ) -> list[dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM mistake_items
+                WHERE profile_id = ? AND language_code = ? AND status = ?
+                ORDER BY created_at DESC LIMIT 100
+                """,
+                (profile_id, language_code, status),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def resolve_mistake(self, profile_id: str, mistake_id: str) -> dict[str, Any]:
+        resolved_at = datetime.now(timezone.utc).isoformat()
+        with self.connect() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE mistake_items SET status = 'resolved', resolved_at = ?
+                WHERE id = ? AND profile_id = ? AND status = 'open'
+                """,
+                (resolved_at, mistake_id, profile_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError("Open mistake not found")
+            return {
+                "id": mistake_id,
+                "status": "resolved",
+                "resolved_at": resolved_at,
+            }
+
     # --- Storage & Backup Utilities ---
     def get_clips_storage_stats(self) -> dict[str, Any]:
         files = list(CLIPS_DIR.glob("*")) if CLIPS_DIR.exists() else []
@@ -683,11 +882,150 @@ class Database:
     def create_backup_zip(self) -> Path:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         zip_path = BACKUPS_DIR / f"ispeak_backup_{stamp}.zip"
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            if self.db_path.exists():
-                zf.write(self.db_path, arcname="ispeak.db")
-            if CLIPS_DIR.exists():
-                for clip in CLIPS_DIR.iterdir():
-                    if clip.is_file():
-                        zf.write(clip, arcname=f"clips/{clip.name}")
+        with tempfile.TemporaryDirectory(prefix="ispeak-backup-", dir=BACKUPS_DIR) as temp:
+            snapshot = Path(temp) / "ispeak.db"
+            with closing(sqlite3.connect(str(self.db_path))) as source, closing(
+                sqlite3.connect(str(snapshot))
+            ) as target:
+                source.backup(target)
+            with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.write(snapshot, arcname="ispeak.db")
+                if CLIPS_DIR.exists():
+                    for clip in CLIPS_DIR.iterdir():
+                        if clip.is_file() and clip.suffix.lower() == ".wav":
+                            zf.write(clip, arcname=f"clips/{clip.name}")
         return zip_path
+
+    def restore_backup_zip(self, archive_path: Path) -> dict[str, Any]:
+        max_uncompressed_bytes = 1024 * 1024 * 1024
+        max_database_bytes = 256 * 1024 * 1024
+        with tempfile.TemporaryDirectory(prefix="ispeak-restore-", dir=BACKUPS_DIR) as temp:
+            stage = Path(temp)
+            staged_db = stage / "ispeak.db"
+            staged_clips = stage / "clips"
+            staged_clips.mkdir()
+            allowed_paths: set[str] = set()
+
+            try:
+                with zipfile.ZipFile(archive_path) as bundle:
+                    members = bundle.infolist()
+                    if not members or len(members) > 10_001:
+                        raise ValueError("Backup archive is empty or contains too many files.")
+                    expanded_bytes = 0
+                    for member in members:
+                        normalized = member.filename.replace("\\", "/")
+                        parts = PurePosixPath(normalized).parts
+                        if (
+                            not normalized
+                            or normalized.startswith("/")
+                            or ".." in parts
+                            or (parts and ":" in parts[0])
+                            or (member.external_attr >> 16) & 0o170000 == 0o120000
+                        ):
+                            raise ValueError("Backup archive contains an unsafe path.")
+                        if member.is_dir():
+                            if normalized.rstrip("/") != "clips":
+                                raise ValueError("Backup archive contains an unexpected directory.")
+                            continue
+                        if normalized != "ispeak.db" and not (
+                            len(parts) == 2 and parts[0] == "clips" and parts[1].lower().endswith(".wav")
+                        ):
+                            raise ValueError("Backup may contain only ispeak.db and clips/*.wav.")
+                        if normalized in allowed_paths:
+                            raise ValueError("Backup archive contains duplicate file paths.")
+                        allowed_paths.add(normalized)
+                        expanded_bytes += member.file_size
+                        if expanded_bytes > max_uncompressed_bytes:
+                            raise ValueError("Backup expands beyond the 1 GiB restore limit.")
+                        if normalized == "ispeak.db" and member.file_size > max_database_bytes:
+                            raise ValueError("Backup database exceeds the 256 MiB restore limit.")
+                    if "ispeak.db" not in allowed_paths:
+                        raise ValueError("Backup archive does not contain ispeak.db.")
+                    if bundle.testzip() is not None:
+                        raise ValueError("Backup archive failed its CRC integrity check.")
+                    for member in members:
+                        normalized = member.filename.replace("\\", "/")
+                        if member.is_dir():
+                            continue
+                        destination = staged_db if normalized == "ispeak.db" else staged_clips / PurePosixPath(normalized).name
+                        with bundle.open(member) as source, destination.open("wb") as target:
+                            shutil.copyfileobj(source, target, length=1024 * 1024)
+            except (zipfile.BadZipFile, OSError) as exc:
+                raise ValueError(f"Unable to read backup archive: {exc}") from exc
+
+            try:
+                with closing(
+                    sqlite3.connect(f"file:{staged_db.as_posix()}?mode=ro", uri=True)
+                ) as restored:
+                    check = restored.execute("PRAGMA quick_check").fetchone()
+                    if not check or check[0] != "ok":
+                        raise ValueError("Backup database failed SQLite integrity checks.")
+                    tables = {
+                        row[0]
+                        for row in restored.execute(
+                            "SELECT name FROM sqlite_master WHERE type = 'table'"
+                        ).fetchall()
+                    }
+                    required = {"profiles", "language_states", "lesson_completions", "fsrs_cards"}
+                    if not required.issubset(tables):
+                        raise ValueError("Backup database does not have the required iSpeak tables.")
+                    if restored.execute("PRAGMA foreign_key_check").fetchone():
+                        raise ValueError("Backup database contains invalid foreign-key references.")
+                Database(staged_db)
+                with closing(sqlite3.connect(str(staged_db))) as restored:
+                    if "conversation_turns" in {
+                        row[0]
+                        for row in restored.execute(
+                            "SELECT name FROM sqlite_master WHERE type = 'table'"
+                        ).fetchall()
+                    }:
+                        included_clips = {
+                            path.name for path in staged_clips.iterdir() if path.is_file()
+                        }
+                        rows = restored.execute(
+                            "SELECT id, audio_clip_path FROM conversation_turns WHERE audio_clip_path IS NOT NULL"
+                        ).fetchall()
+                        missing = [
+                            (row[0],) for row in rows
+                            if Path(row[1]).name not in included_clips
+                        ]
+                        restored.executemany(
+                            "UPDATE conversation_turns SET audio_clip_path = NULL WHERE id = ?",
+                            missing,
+                        )
+                        restored.commit()
+            except sqlite3.DatabaseError as exc:
+                raise ValueError(f"Backup database is invalid: {exc}") from exc
+
+            rollback = stage / "previous"
+            rollback.mkdir()
+            previous_db = rollback / "ispeak.db"
+            previous_clips = rollback / "clips"
+            with closing(sqlite3.connect(str(self.db_path))) as current, closing(
+                sqlite3.connect(str(previous_db))
+            ) as snapshot:
+                current.backup(snapshot)
+            clips_swapped = False
+            try:
+                if CLIPS_DIR.exists():
+                    shutil.move(str(CLIPS_DIR), str(previous_clips))
+                shutil.move(str(staged_clips), str(CLIPS_DIR))
+                clips_swapped = True
+                staged_db.replace(self.db_path)
+            except OSError as exc:
+                if clips_swapped and CLIPS_DIR.exists():
+                    shutil.rmtree(CLIPS_DIR)
+                if previous_clips.exists():
+                    shutil.move(str(previous_clips), str(CLIPS_DIR))
+                shutil.copy2(previous_db, self.db_path)
+                raise RuntimeError(f"Could not safely install backup: {exc}") from exc
+
+            return {
+                "restored": True,
+                "profile_count": self._count_profiles(),
+                "clip_count": sum(1 for path in CLIPS_DIR.iterdir() if path.is_file()),
+            }
+
+    def _count_profiles(self) -> int:
+        with self.connect() as conn:
+            return int(conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0])

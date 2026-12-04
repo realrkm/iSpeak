@@ -3,16 +3,31 @@
 import React from "react";
 import {
   BarChart3,
+  BadgeCheck,
   BookOpen,
+  Headphones,
   Download,
   Globe,
   Mic,
   RefreshCw,
+  CalendarCheck,
+  BookMarked,
 } from "lucide-react";
 import type { ModelsPayload } from "@/lib/types";
 import { OfflineEngineStatus } from "./OfflineEngineStatus";
 
-export type NavTab = "path" | "tutor" | "review" | "ledger" | "models" | "settings" | "profile";
+export type NavTab =
+  | "path"
+  | "stories"
+  | "exams"
+  | "coach"
+  | "handbook"
+  | "tutor"
+  | "review"
+  | "ledger"
+  | "models"
+  | "settings"
+  | "profile";
 
 export interface SidebarNavigationProps {
   activeTab: NavTab;
@@ -30,6 +45,10 @@ export const PRIMARY_NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "path", label: "Learning Path", shortLabel: "Path", icon: BookOpen },
+  { id: "stories", label: "Listening Stories", shortLabel: "Stories", icon: Headphones },
+  { id: "exams", label: "Exams & Checkpoints", shortLabel: "Exams", icon: BadgeCheck },
+  { id: "coach", label: "Daily Coach & Mistakes", shortLabel: "Study Coach", icon: CalendarCheck },
+  { id: "handbook", label: "Grammar & Writing", shortLabel: "Reference", icon: BookMarked },
   { id: "tutor", label: "Live Voice Tutor", shortLabel: "Tutor", icon: Mic },
   { id: "review", label: "FSRS Review", shortLabel: "Review", icon: RefreshCw },
   { id: "ledger", label: "Mastery Ledger", shortLabel: "Mastery", icon: BarChart3 },

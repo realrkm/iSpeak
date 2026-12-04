@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "iSpeak Language Studio",
+  "short_name": "iSpeak",
+  "description": "Offline multilingual language learning and speaking practice.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4338ca",
+  "orientation": "portrait-primary",
+  "categories": ["education", "learning"],
+  "icons": [
+    {
+      "src": "/ispeak-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

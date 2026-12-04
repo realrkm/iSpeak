@@ -274,6 +274,8 @@ export function VoiceInteractionPanel({
       vadEnabled,
       onVolume: setVolume,
       onInterimTranscript: (t) => setInterimText(t),
+      onTranscriptionError: (error) =>
+        setInterimText(`Offline transcription unavailable: ${error.message}. Type your response instead.`),
       onVadAutoStop: async (result) => {
         captureRef.current = null;
         if (result.transcript) {

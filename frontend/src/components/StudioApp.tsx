@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Award, Flame, Globe2, Star, UserPlus, X } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Award, Flame, Globe2, Mic, Star, UserPlus, Volume2, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { speakOffline, startVoiceCapture, type VoiceCaptureHandle } from "@/lib/audio";
 import {
   getGreetingByHour,
   LANGUAGE_THEMES,
@@ -14,11 +15,16 @@ import type {
   LanguageCode,
   LanguageMeta,
   Lesson,
+  LexiconProgress,
   ModelsPayload,
   Profile,
   Unit,
 } from "@/lib/types";
 import { LessonPlayer } from "./LessonPlayer";
+import { GradedStories } from "./GradedStories";
+import { AssessmentCenter } from "./AssessmentCenter";
+import { DailyStudyCoach } from "./DailyStudyCoach";
+import { LanguageReference } from "./LanguageReference";
 import {
   AppShell,
   DailyGoalCard,
@@ -65,6 +71,7 @@ export function StudioApp() {
   const [activeLesson, setActiveLesson] = useState<{ unit: Unit; lesson: Lesson } | null>(null);
 
   const [dueCards, setDueCards] = useState<FSRSCard[]>([]);
+  const [lexiconProgress, setLexiconProgress] = useState<LexiconProgress | null>(null);
   const [ledger, setLedger] = useState<Awaited<ReturnType<typeof api.getLedger>> | null>(null);
   const [allLedger, setAllLedger] = useState<Awaited<ReturnType<typeof api.getLedger>> | null>(null);
   const [models, setModels] = useState<ModelsPayload | null>(null);
@@ -81,16 +88,26 @@ export function StudioApp() {
       level: CefrLevel;
       prompt: string;
       target_sample: string;
+      audio_text?: string | null;
       options: string[];
     }[];
     answers: number[];
+    speaking_prompt: { prompt: string; translation: string; expected_target: string } | null;
     result?: {
       recommended_level: CefrLevel;
       correct_count: number;
       total_questions: number;
       exam_badge: string;
+      spoken_score: number;
     };
   } | null>(null);
+
+  const [placementSpeech, setPlacementSpeech] = useState<{
+    transcript: string;
+    score: number | null;
+    recording: boolean;
+  }>({ transcript: "", score: null, recording: false });
+  const placementCapture = useRef<VoiceCaptureHandle | null>(null);
 
   const [backendError, setBackendError] = useState<string | null>(null);
 
@@ -175,20 +192,25 @@ export function StudioApp() {
   const loadCurriculumAndStats = useCallback(async () => {
     if (!activeProfile) return;
     try {
-      const [ov, uRes, dueRes, langLedgerRes, globalLedgerRes] = await Promise.all([
+      const [ov, uRes, dueRes, langLedgerRes, globalLedgerRes, lexiconRes] = await Promise.all([
         api.getOverview(activeProfile.id, activeLang),
         api.getUnits(activeProfile.id, activeLang, selectedLevel, dialectVariant),
         api.getFsrsDue(activeProfile.id, activeLang),
         api.getLedger(activeProfile.id, activeLang),
         api.getLedger(activeProfile.id),
+        api.getLexicon(activeProfile.id, activeLang),
       ]);
       setOverview(ov.languages);
       setUnits(uRes.units);
       setDueCards(dueRes);
+      setLexiconProgress(lexiconRes);
       setLedger(langLedgerRes);
       setAllLedger(globalLedgerRes);
-    } catch {
-      // gracefully handled by backendError banner
+      setBackendError(null);
+    } catch (err) {
+      setBackendError(
+        err instanceof Error ? err.message : "Unable to load local learning progress."
+      );
     } finally {
       setLoadingCurriculum(false);
     }
@@ -244,14 +266,78 @@ export function StudioApp() {
     setPlacementModal({
       questions: res.questions,
       answers: res.questions.map(() => -1),
+      speaking_prompt: res.speaking_prompt,
     });
+    setPlacementSpeech({ transcript: "", score: null, recording: false });
   };
 
   const submitPlacement = async () => {
     if (!placementModal || !activeProfile) return;
-    const res = await api.submitPlacement(activeProfile.id, activeLang, placementModal.answers);
+    const res = await api.submitPlacement(
+      activeProfile.id,
+      activeLang,
+      placementModal.answers,
+      placementSpeech.score ?? 0
+    );
     setProfiles((prev) => prev.map((p) => (p.id === res.profile.id ? res.profile : p)));
-    setPlacementModal((prev) => (prev ? { ...prev, result: res.result } : null));
+    setPlacementModal((prev) =>
+      prev
+        ? { ...prev, result: { ...res.result, spoken_score: placementSpeech.score ?? 0 } }
+        : null
+    );
+  };
+
+  const recordPlacementSpeech = async () => {
+    if (!placementModal?.speaking_prompt) return;
+    if (placementCapture.current) {
+      const capture = placementCapture.current;
+      placementCapture.current = null;
+      setPlacementSpeech((current) => ({ ...current, recording: false }));
+      const result = await capture.stop();
+      if (!result.transcript.trim()) {
+        setPlacementSpeech((current) => ({
+          ...current,
+          transcript: "",
+          score: null,
+        }));
+        return;
+      }
+      try {
+        const report = await api.evaluateSpeech({
+          language_code: activeLang,
+          expected_text: placementModal.speaking_prompt.expected_target,
+          spoken_text: result.transcript,
+          audio_wav_base64: result.wavBase64,
+        });
+        setPlacementSpeech({
+          transcript: result.transcript,
+          score: report.overall_score,
+          recording: false,
+        });
+      } catch (reason) {
+        setBackendError(reason instanceof Error ? reason.message : "Speech evaluation failed.");
+      }
+      return;
+    }
+
+    try {
+      const capture = await startVoiceCapture({
+        languageCode: dialectVariant || activeLang,
+        vadEnabled: false,
+        onTranscriptionError: (reason) =>
+          setBackendError(`Offline transcription unavailable: ${reason.message}`),
+      });
+      placementCapture.current = capture;
+      setPlacementSpeech((current) => ({ ...current, recording: true, score: null }));
+    } catch (reason) {
+      setBackendError(reason instanceof Error ? reason.message : "Microphone could not be started.");
+    }
+  };
+
+  const closePlacement = () => {
+    void placementCapture.current?.stop();
+    placementCapture.current = null;
+    setPlacementModal(null);
   };
 
   const launchNextIncomplete = () => {
@@ -333,30 +419,18 @@ export function StudioApp() {
 
   const goalMinutes = Math.max(10, Math.round((activeProfile?.daily_xp_goal || 100) * 0.3));
 
-  // Compute real Words & Expressions Mastered in the active language
-  const wordsMastered = useMemo(() => {
-    const seen = new Set<string>();
-    units.forEach((u) => {
-      u.lessons.forEach((l) => {
-        if (l.completed) {
-          (l.items || []).forEach((it) => {
-            seen.add(it.target);
-            (it.tokens || []).forEach((t) => seen.add(t.text));
-          });
-        }
-      });
-    });
-
-    const allCompletedInLang =
-      currentLangMeta?.levels?.reduce((acc, lvl) => acc + lvl.completed_lessons, 0) || 0;
-    // Each completed lesson in other CEFR levels averages ~6 vocabulary items/tokens
-    const currentLevelCompleted = units.reduce(
-      (acc, u) => acc + u.lessons.filter((l) => l.completed).length,
-      0
-    );
-    const otherLevelsEstimated = Math.max(0, allCompletedInLang - currentLevelCompleted) * 6;
-    return seen.size + otherLevelsEstimated;
-  }, [units, currentLangMeta]);
+  const activeLexiconProgress =
+    lexiconProgress &&
+    lexiconProgress.profile_id === activeProfile?.id &&
+    lexiconProgress.language_code === activeLang
+      ? lexiconProgress.levels.find((level) => level.cefr_level === selectedLevel)
+      : undefined;
+  const wordsMastered =
+    lexiconProgress &&
+    lexiconProgress.profile_id === activeProfile?.id &&
+    lexiconProgress.language_code === activeLang
+      ? lexiconProgress.levels.reduce((total, level) => total + level.mastered_entries, 0)
+      : 0;
 
   const fallbackCompleted = units.reduce((acc, u) => acc + (u.completed_lessons || 0), 0);
   const fallbackTotal = Math.max(
@@ -528,6 +602,18 @@ export function StudioApp() {
                   onContinueLearning={launchNextIncomplete}
                 />
 
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("coach")}
+                  className="m3-card flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl p-5 text-left transition hover:border-indigo-500/40"
+                >
+                  <span>
+                    <span className="text-studio-primary block text-lg font-extrabold">Today&apos;s 15-Minute Plan</span>
+                    <span className="text-studio-muted mt-1 block text-sm">Review, learn, strengthen, and speak — in a guided sequence.</span>
+                  </span>
+                  <span className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-extrabold text-white">Open study coach</span>
+                </button>
+
                 {/* 3 Key Metric Cards: Daily Goal, Current Streak, Words Mastered */}
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <DailyGoalCard
@@ -557,12 +643,22 @@ export function StudioApp() {
                   />
 
                   <StatisticsCard
-                    label="Words Mastered"
-                    value={wordsMastered}
-                    sublabel={`${totalLangXp} XP`}
+                    label={`${selectedLevel} Lexicon`}
+                    value={`${activeLexiconProgress?.mastered_entries ?? 0} / ${
+                      activeLexiconProgress?.bank_entries ?? 0
+                    }`}
+                    sublabel={`${activeLexiconProgress?.reviewed_entries ?? 0} reviewed · ${totalLangXp} XP`}
                     icon={<Star className="h-6 w-6 fill-amber-400 text-amber-500" />}
                     iconBgClass="bg-amber-400/15 text-amber-500"
-                    progressPct={Math.min(100, Math.round((wordsMastered / 160) * 100))}
+                    progressPct={
+                      activeLexiconProgress?.bank_entries
+                        ? Math.round(
+                            (activeLexiconProgress.mastered_entries /
+                              activeLexiconProgress.bank_entries) *
+                              100
+                          )
+                        : 0
+                    }
                     progressBarClass="bg-gradient-to-r from-sky-500 to-[#4338CA]"
                     watermark={<Star className="h-16 w-16 fill-indigo-500 text-indigo-500" />}
                   />
@@ -592,6 +688,37 @@ export function StudioApp() {
             cefrLevel={selectedLevel}
             units={units}
           />
+        ) : activeTab === "stories" ? (
+          <GradedStories
+            key={`${activeLang}-${selectedLevel}-${dialectVariant}`}
+            units={units}
+            languageCode={activeLang}
+            dialectVariant={dialectVariant}
+          />
+        ) : activeTab === "exams" && activeProfile ? (
+          <AssessmentCenter
+            key={`${activeLang}-${selectedLevel}-${activeProfile.id}`}
+            profileId={activeProfile.id}
+            languageCode={activeLang}
+            cefrLevel={selectedLevel}
+            dialectVariant={dialectVariant}
+            units={units}
+          />
+        ) : activeTab === "coach" && activeProfile ? (
+          <DailyStudyCoach
+            key={`${activeLang}-${selectedLevel}-${activeProfile.id}`}
+            profileId={activeProfile.id}
+            languageCode={activeLang}
+            dialectVariant={dialectVariant}
+            cefrLevel={selectedLevel}
+            units={units}
+            dueCardsCount={dueCards.length}
+            onReview={() => setActiveTab("review")}
+            onStartLesson={(unit, lesson) => setActiveLesson({ unit, lesson })}
+            onVoiceTutor={() => setActiveTab("tutor")}
+          />
+        ) : activeTab === "handbook" ? (
+          <LanguageReference key={activeLang} languageCode={activeLang} />
         ) : activeTab === "review" ? (
           <FlashcardComponent
             languageCode={activeLang}
@@ -781,7 +908,7 @@ export function StudioApp() {
               </h3>
               <button
                 type="button"
-                onClick={() => setPlacementModal(null)}
+                onClick={closePlacement}
                 className="m3-subcard text-studio-secondary flex h-8 w-8 items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
@@ -794,6 +921,9 @@ export function StudioApp() {
                   Diagnostic Score: {placementModal.result.correct_count} /{" "}
                   {placementModal.result.total_questions}
                 </div>
+                <div className="text-studio-secondary text-sm font-semibold">
+                  Spoken pronunciation: {placementModal.result.spoken_score}%
+                </div>
                 <div className="text-3xl font-extrabold text-[#4338CA] dark:text-indigo-300">
                   Recommended Level: {placementModal.result.recommended_level}
                 </div>
@@ -802,7 +932,7 @@ export function StudioApp() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPlacementModal(null)}
+                  onClick={closePlacement}
                   className="m3-btn-primary mt-2 rounded-full px-7 py-3 text-sm font-extrabold text-white"
                 >
                   Start {placementModal.result.recommended_level} Learning Path
@@ -818,6 +948,15 @@ export function StudioApp() {
                     <div className="text-studio-primary text-sm font-extrabold sm:text-base">
                       {q.prompt}
                     </div>
+                    {q.audio_text && (
+                      <button
+                        type="button"
+                        onClick={() => void speakOffline(q.audio_text || "", dialectVariant || activeLang)}
+                        className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-bold"
+                      >
+                        <Volume2 className="mr-1 inline h-4 w-4" /> Play listening prompt
+                      </button>
+                    )}
                     <div className="grid gap-2 pt-1">
                       {q.options.map((opt, oi) => {
                         const chosen = placementModal.answers[qi] === oi;
@@ -846,6 +985,36 @@ export function StudioApp() {
                     </div>
                   </div>
                 ))}
+
+                {placementModal.speaking_prompt && (
+                  <div className="m3-subcard space-y-3 rounded-2xl p-4">
+                    <div className="text-xs font-extrabold text-[#4338CA] uppercase dark:text-indigo-300">
+                      Spoken pronunciation check
+                    </div>
+                    <p className="text-studio-primary text-sm font-extrabold">
+                      {placementModal.speaking_prompt.prompt}
+                    </p>
+                    <p className="text-studio-muted text-xs">
+                      {placementModal.speaking_prompt.translation}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void recordPlacementSpeech()}
+                      className={`rounded-full px-4 py-2 text-xs font-extrabold ${
+                        placementSpeech.recording ? "bg-rose-600 text-white" : "m3-btn-tonal"
+                      }`}
+                    >
+                      <Mic className="mr-1 inline h-4 w-4" />
+                      {placementSpeech.recording ? "Stop recording" : "Record a short response"}
+                    </button>
+                    {placementSpeech.transcript && (
+                      <p className="text-studio-secondary text-sm">
+                        Heard: {placementSpeech.transcript}
+                        {placementSpeech.score !== null && ` · ${placementSpeech.score}%`}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <button
                   type="button"
