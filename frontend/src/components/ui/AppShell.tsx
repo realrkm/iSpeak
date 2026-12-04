@@ -63,6 +63,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarVisible, setSidebarVisible] = useState(true);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
@@ -74,6 +75,9 @@ export function AppShell({
         activeProfile={activeProfile}
         totalXp={totalXp}
         darkMode={darkMode}
+        sidebarVisible={sidebarVisible}
+        showSidebarToggle={!isLessonActive}
+        onToggleSidebar={() => setSidebarVisible((visible) => !visible)}
         onToggleDarkMode={onToggleDarkMode}
         onSelectLanguage={onSelectLanguage}
         onSelectVariant={onSelectVariant}
@@ -88,7 +92,7 @@ export function AppShell({
       />
 
       <div className="flex flex-1">
-        {!isLessonActive && (
+        {!isLessonActive && sidebarVisible && (
           <SidebarNavigation
             activeTab={activeTab}
             dueCardsCount={dueCardsCount}

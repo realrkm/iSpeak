@@ -48,7 +48,7 @@ export function ResponsiveNavigation({
     <>
       {/* Tablet & Mobile Slide-Over Navigation Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+        <div id="responsive-navigation-drawer" className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Primary navigation sidebar">
           <div
             className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs"
             onClick={onCloseDrawer}
@@ -69,7 +69,7 @@ export function ResponsiveNavigation({
                 <button
                   type="button"
                   onClick={onCloseDrawer}
-                  aria-label="Close navigation menu"
+                  aria-label="Close navigation sidebar"
                   className="m3-subcard text-studio-secondary flex h-9 w-9 items-center justify-center rounded-xl"
                 >
                   <X className="h-4 w-4" />

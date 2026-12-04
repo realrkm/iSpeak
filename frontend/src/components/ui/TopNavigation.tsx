@@ -8,6 +8,8 @@ import {
   Menu,
   Mic,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Star,
   Sun,
@@ -25,6 +27,9 @@ export interface TopNavigationProps {
   activeProfile: Profile | null;
   totalXp: number;
   darkMode: boolean;
+  sidebarVisible: boolean;
+  showSidebarToggle: boolean;
+  onToggleSidebar: () => void;
   onToggleDarkMode: () => void;
   onSelectLanguage: (code: LanguageCode) => void;
   onSelectVariant: (variant: string) => void;
@@ -46,6 +51,9 @@ export function TopNavigation({
   activeProfile,
   totalXp,
   darkMode,
+  sidebarVisible,
+  showSidebarToggle,
+  onToggleSidebar,
   onToggleDarkMode,
   onSelectLanguage,
   onSelectVariant,
@@ -76,12 +84,25 @@ export function TopNavigation({
   return (
     <header className="m3-nav-surface sticky top-0 z-40 border-b border-[var(--border-subtle)]">
       <div className="flex min-h-[68px] w-full items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
-        {/* Left: Mobile Drawer Trigger + iSpeak Brand */}
+        {/* Left: Sidebar Toggle + iSpeak Brand */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {showSidebarToggle && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              aria-label={sidebarVisible ? "Hide navigation sidebar" : "Show navigation sidebar"}
+              aria-expanded={sidebarVisible}
+              title={sidebarVisible ? "Hide navigation sidebar" : "Show navigation sidebar"}
+              className="m3-subcard text-studio-primary hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl lg:flex"
+            >
+              {sidebarVisible ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenMobileDrawer}
-            aria-label="Open navigation menu"
+            aria-label="Open navigation sidebar"
+            aria-haspopup="dialog"
             className="m3-subcard text-studio-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 lg:hidden"
           >
             <Menu className="h-5 w-5" />

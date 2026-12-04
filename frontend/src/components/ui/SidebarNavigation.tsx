@@ -65,6 +65,7 @@ export function SidebarNavigation({
 }: SidebarNavigationProps) {
   return (
     <aside
+      id="primary-sidebar-navigation"
       aria-label="Primary Sidebar Navigation"
       className="hidden w-[256px] shrink-0 flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--surface-nav)] px-4 py-6 lg:sticky lg:top-[69px] lg:flex lg:h-[calc(100vh-69px)]"
     >
