@@ -32,6 +32,14 @@ interface Preferences {
   voiceAutoPlay: boolean;
 }
 
+const LANGUAGE_NAMES: Record<LanguageCode, string> = {
+  es: "Spanish",
+  ja: "Japanese",
+  zh: "Mandarin Chinese",
+  fr: "French",
+  sw: "Kiswahili",
+};
+
 const settingSections = [
   { id: "general", label: "General", icon: Palette },
   { id: "language", label: "Language & Learning", icon: Languages },
@@ -196,7 +204,9 @@ export function SettingsView({
                 ))}
               </div>
               <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.06] p-4">
-                <div className="text-studio-primary text-sm font-bold">Reset {languageCode.toUpperCase()} progress</div>
+                <div className="text-studio-primary text-sm font-bold">
+                  Reset {LANGUAGE_NAMES[languageCode]} progress
+                </div>
                 <p className="text-studio-muted mt-1 text-xs leading-relaxed">
                   Start this language from A1 again. This removes lesson completions, FSRS reviews,
                   exams, mistakes, conversations, and its language XP.
@@ -215,7 +225,7 @@ export function SettingsView({
                 ) : (
                   <div className="mt-3">
                     <div className="text-sm font-bold text-rose-700 dark:text-rose-300">
-                      Reset all {languageCode.toUpperCase()} learning progress permanently?
+                      Reset all {LANGUAGE_NAMES[languageCode]} learning progress permanently?
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
