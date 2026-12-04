@@ -158,16 +158,6 @@ export function TopNavigation({
             </div>
           )}
 
-          <ProfileSwitcher
-            profiles={profiles}
-            activeProfile={activeProfile}
-            activeLang={activeLang}
-            onSelectProfile={onSelectProfile}
-            onCreateNewProfile={onCreateNewProfile}
-            onOpenProfile={onOpenProfile}
-            onSignOut={onSignOut}
-          />
-
           {/* Quick Theme Button */}
           <button
             type="button"
@@ -242,6 +232,16 @@ export function TopNavigation({
               </div>
             )}
           </div>
+
+          <ProfileSwitcher
+            profiles={profiles}
+            activeProfile={activeProfile}
+            activeLang={activeLang}
+            onSelectProfile={onSelectProfile}
+            onCreateNewProfile={onCreateNewProfile}
+            onOpenProfile={onOpenProfile}
+            onSignOut={onSignOut}
+          />
         </div>
       </div>
     </header>
