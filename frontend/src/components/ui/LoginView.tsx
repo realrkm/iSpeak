@@ -28,7 +28,7 @@ export function LoginView({ profiles, onSelectProfile, onCreateProfile }: LoginV
           </div>
           <div className="flex items-center gap-4"><ShieldCheck className="h-6 w-6" /><div className="text-sm font-bold">100% offline · Private by design</div></div>
           <div className="absolute -right-16 -bottom-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-          <div className="mt-10 grid grid-cols-5 gap-3">
+          <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {ORDERED_LANGUAGES.map((code) => <div key={code} className="text-center"><LanguageFlag code={code} size={38} /><div className="mt-1 text-xs text-white/90">{code.toUpperCase()}</div></div>)}
           </div>
         </section>

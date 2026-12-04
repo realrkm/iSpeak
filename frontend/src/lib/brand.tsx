@@ -74,7 +74,7 @@ export const LANGUAGE_THEMES: Record<LanguageCode, LanguageTheme> = {
   },
 };
 
-export const ORDERED_LANGUAGES: LanguageCode[] = ["en", "es", "ja", "zh", "sw", "fr"];
+export const ORDERED_LANGUAGES: LanguageCode[] = ["en", "fr", "ja", "sw", "zh", "es"];
 
 export function LanguageFlag({
   code,
