@@ -103,18 +103,13 @@ export function LanguageFlag({
       <g clipPath={`url(#${id})`}>
         {code === "en" && (
           <>
-            <rect width="36" height="36" fill="#1D4ED8" />
-            <rect width="36" height="3" y="3" fill="#FFFFFF" />
-            <rect width="36" height="3" y="9" fill="#FFFFFF" />
-            <rect width="36" height="3" y="15" fill="#FFFFFF" />
-            <rect width="36" height="3" y="21" fill="#FFFFFF" />
-            <rect width="36" height="3" y="27" fill="#FFFFFF" />
-            <rect width="36" height="3" y="33" fill="#FFFFFF" />
-            <rect width="16" height="16" x="0" y="0" fill="#1E3A8A" />
-            <path d="M0 0L16 16M16 0L0 16" stroke="#FFFFFF" strokeWidth="3" />
-            <path d="M0 0L16 16M16 0L0 16" stroke="#DC2626" strokeWidth="1" />
-            <rect width="36" height="2" y="17" fill="#DC2626" />
-            <rect width="2" height="36" x="17" fill="#DC2626" />
+            <rect width="36" height="36" fill="#012169" />
+            <path d="M0 0L36 36M36 0L0 36" stroke="#FFFFFF" strokeWidth="8" />
+            <path d="M0 0L36 36M36 0L0 36" stroke="#C8102E" strokeWidth="3" />
+            <rect width="36" height="12" y="12" fill="#FFFFFF" />
+            <rect width="12" height="36" x="12" fill="#FFFFFF" />
+            <rect width="36" height="6" y="15" fill="#C8102E" />
+            <rect width="6" height="36" x="15" fill="#C8102E" />
           </>
         )}
         {code === "es" && (
