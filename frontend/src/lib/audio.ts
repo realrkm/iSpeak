@@ -3,6 +3,10 @@
 import { api } from "./api";
 
 const BCP47_MAP: Record<string, string> = {
+  en: "en-US",
+  "en-US": "en-US",
+  "en-GB": "en-GB",
+  "en-AU": "en-AU",
   es: "es-MX",
   "es-419": "es-MX",
   "es-ES": "es-ES",
@@ -17,7 +21,6 @@ const BCP47_MAP: Record<string, string> = {
   fr: "fr-FR",
   "fr-FR": "fr-FR",
   "fr-CA": "fr-CA",
-  en: "en-US",
 };
 
 let activeAudioEl: HTMLAudioElement | null = null;

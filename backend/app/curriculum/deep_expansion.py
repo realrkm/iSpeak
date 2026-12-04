@@ -1,4 +1,4 @@
-"""Deep A2-C2 curriculum expansion units (u2) across all 5 languages: ES, JA, ZH, SW, FR.
+"""Deep A2-C2 curriculum expansion units (u2) across curated languages: EN, ES, JA, ZH, SW, FR.
 
 Gives every learner a thorough multi-unit bridge from Elementary (A2) through Intermediate (B1-B2)
 to Professional (C1) and Expert Mastery (C2), with rich flashcards, gloss tokens, quizzes,

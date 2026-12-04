@@ -342,6 +342,37 @@ class GemmaMoERouter:
                     "Polished Kenyan farewell etiquette.",
                 ),
             ]
+        elif language_code == "en":
+            is_british = dialect_variant == "en-GB"
+            is_australian = dialect_variant == "en-AU"
+            region_name = "British" if is_british else "Australian" if is_australian else "American"
+            replies = [
+                (
+                    "That's a clear point. Could you tell me one more detail so I can help with the next step?"
+                    if not is_advanced
+                    else "That's a well-reasoned point. I would clarify the assumptions, prioritize the highest-impact issue, and propose a concrete next step.",
+                    "thats uh KLEER point. kud yoo TEL mee wun mor DEE-tayl so ay ken help with thuh nekst step?",
+                    "That is a clear point. Could you tell me one more detail so I can help with the next step?",
+                    "Good natural phrasing! Use a clear topic sentence and support it with one specific example.",
+                    f"Natural {region_name} pronunciation, including the local word stress.",
+                ),
+                (
+                    "I agree that the best approach is to keep it specific, practical, and easy to follow."
+                    if not is_advanced
+                    else "I agree in principle, provided we can demonstrate measurable value and mitigate the principal risks.",
+                    "ay uh-GREE that thuh best uh-PROHCH iz tuh KEEP it spuh-SIF-ik, PRAK-tih-kuhl, and EE-zee tuh FAH-loh",
+                    "I agree that the best approach is to keep it specific, practical, and easy to follow.",
+                    "Strong sentence control! Link clauses with however, although, therefore, or provided that.",
+                    f"Strong {region_name} English fluency and register.",
+                ),
+                (
+                    "Thank you for speaking with me. It was a pleasure, and I look forward to the next conversation.",
+                    "THANK yoo for SPEEK-ing with mee. It waz uh PLEZH-er, and ay LOOK FOR-werd tuh thuh nekst kon-ver-SAY-shun",
+                    "Thank you for speaking with me. It was a pleasure, and I look forward to the next conversation.",
+                    "Excellent closing! You covered the speaking objectives clearly.",
+                    f"Natural {region_name} farewell etiquette.",
+                ),
+            ]
         elif language_code == "fr":
             is_ca = dialect_variant == "fr-CA"
             replies = [

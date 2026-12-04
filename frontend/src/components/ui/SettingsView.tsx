@@ -33,6 +33,7 @@ interface Preferences {
 }
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
+  en: "English",
   es: "Spanish",
   ja: "Japanese",
   zh: "Mandarin Chinese",

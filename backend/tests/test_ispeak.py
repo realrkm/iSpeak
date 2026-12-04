@@ -34,7 +34,7 @@ def _make_tone_wav(freq_start: float = 160.0, freq_end: float = 280.0, duration:
 
 
 def test_all_30_language_level_tracks_and_deep_units_have_4_stages():
-    assert set(SUPPORTED_LANGUAGES.keys()) == {"es", "ja", "zh", "sw", "fr"}
+    assert set(SUPPORTED_LANGUAGES.keys()) == {"en", "es", "ja", "zh", "sw", "fr"}
     for lang in SUPPORTED_LANGUAGES:
         for level in CEFR_LEVELS:
             units = get_units_for_language(lang, level)

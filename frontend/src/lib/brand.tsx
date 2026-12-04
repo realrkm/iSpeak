@@ -12,6 +12,16 @@ export interface LanguageTheme {
 }
 
 export const LANGUAGE_THEMES: Record<LanguageCode, LanguageTheme> = {
+  en: {
+    code: "en",
+    name: "English",
+    englishName: "English",
+    hex: "#2563EB",
+    secondaryHex: "#DC2626",
+    softBg: "rgba(37, 99, 235, 0.09)",
+    bannerGradient:
+      "linear-gradient(115deg, #2563EB 0%, #60A5FA 36%, #DC2626 72%, #1E3A8A 100%)",
+  },
   es: {
     code: "es",
     name: "Español",
@@ -64,7 +74,7 @@ export const LANGUAGE_THEMES: Record<LanguageCode, LanguageTheme> = {
   },
 };
 
-export const ORDERED_LANGUAGES: LanguageCode[] = ["es", "ja", "zh", "sw", "fr"];
+export const ORDERED_LANGUAGES: LanguageCode[] = ["en", "es", "ja", "zh", "sw", "fr"];
 
 export function LanguageFlag({
   code,
@@ -91,6 +101,22 @@ export function LanguageFlag({
         </clipPath>
       </defs>
       <g clipPath={`url(#${id})`}>
+        {code === "en" && (
+          <>
+            <rect width="36" height="36" fill="#1D4ED8" />
+            <rect width="36" height="3" y="3" fill="#FFFFFF" />
+            <rect width="36" height="3" y="9" fill="#FFFFFF" />
+            <rect width="36" height="3" y="15" fill="#FFFFFF" />
+            <rect width="36" height="3" y="21" fill="#FFFFFF" />
+            <rect width="36" height="3" y="27" fill="#FFFFFF" />
+            <rect width="36" height="3" y="33" fill="#FFFFFF" />
+            <rect width="16" height="16" x="0" y="0" fill="#1E3A8A" />
+            <path d="M0 0L16 16M16 0L0 16" stroke="#FFFFFF" strokeWidth="3" />
+            <path d="M0 0L16 16M16 0L0 16" stroke="#DC2626" strokeWidth="1" />
+            <rect width="36" height="2" y="17" fill="#DC2626" />
+            <rect width="2" height="36" x="17" fill="#DC2626" />
+          </>
+        )}
         {code === "es" && (
           <>
             <rect width="36" height="36" fill="#FACC15" />

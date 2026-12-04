@@ -11,6 +11,10 @@ from typing import Any
 from app.config import MODELS_DIR
 
 LANG_BCP47 = {
+    "en": "en-US",
+    "en-US": "en-US",
+    "en-GB": "en-GB",
+    "en-AU": "en-AU",
     "es": "es-MX",
     "es-419": "es-MX",
     "es-ES": "es-ES",
@@ -25,7 +29,6 @@ LANG_BCP47 = {
     "fr": "fr-FR",
     "fr-FR": "fr-FR",
     "fr-CA": "fr-CA",
-    "en": "en-US",
 }
 
 

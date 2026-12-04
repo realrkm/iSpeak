@@ -12,7 +12,7 @@ from typing import Any
 
 from app.config import CPU_THREADS, MODELS_DIR
 
-WHISPER_LANGUAGES = {"es": "es", "ja": "ja", "zh": "zh", "sw": "sw", "fr": "fr"}
+WHISPER_LANGUAGES = {"en": "en", "es": "es", "ja": "ja", "zh": "zh", "sw": "sw", "fr": "fr"}
 
 
 class OfflineASREngine:

@@ -5,6 +5,14 @@ import { Eraser, RotateCcw } from "lucide-react";
 import type { LanguageCode } from "@/lib/types";
 
 const REFERENCE: Record<LanguageCode, { title: string; sections: { title: string; body: string }[] }> = {
+  en: {
+    title: "English reference",
+    sections: [
+      { title: "Be, have & do", body: "to be: am, is, are · to have: have, has · do: do, does. Auxiliary do supports questions and negatives in simple present." },
+      { title: "Present-tense anchors", body: "I/you/we/they speak. He/she/it speaks. Use do/does for questions: Do you speak English? Does she live here?" },
+      { title: "English spelling", body: "Use clear punctuation and spelling distinctions: their/there/they're, your/you're, its/it's, to/two/too, and affect/effect." },
+    ],
+  },
   es: {
     title: "Spanish reference",
     sections: [
@@ -48,6 +56,7 @@ const REFERENCE: Record<LanguageCode, { title: string; sections: { title: string
 };
 
 const WRITING_WORDS: Record<LanguageCode, string[]> = {
+  en: ["beautiful", "because", "comfortable"],
   es: ["mañana", "corazón", "pingüino"],
   fr: ["élève", "garçon", "hôtel"],
   sw: ["ng'ombe", "dhahabu", "shangazi"],

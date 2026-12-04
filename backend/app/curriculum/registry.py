@@ -8,12 +8,14 @@ from typing import Any
 from app.config import CEFR_LEVELS, CEFR_META, SUPPORTED_LANGUAGES
 from app.curriculum.chinese import CHINESE_UNITS
 from app.curriculum.deep_expansion import build_expansion_units
+from app.curriculum.english import ENGLISH_UNITS
 from app.curriculum.french import FRENCH_UNITS
 from app.curriculum.japanese import JAPANESE_UNITS
 from app.curriculum.spanish import SPANISH_UNITS
 from app.curriculum.swahili import SWAHILI_UNITS
 
 ALL_UNITS: dict[str, list[dict[str, Any]]] = {
+    "en": ENGLISH_UNITS + build_expansion_units("en"),
     "es": SPANISH_UNITS + build_expansion_units("es"),
     "ja": JAPANESE_UNITS + build_expansion_units("ja"),
     "zh": CHINESE_UNITS + build_expansion_units("zh"),
@@ -22,6 +24,47 @@ ALL_UNITS: dict[str, list[dict[str, Any]]] = {
 }
 
 PLACEMENT_QUESTIONS: dict[str, list[dict[str, Any]]] = {
+    "en": [
+        {
+            "id": "en-pl-1",
+            "level": "A1",
+            "prompt": "How do you politely order a coffee?",
+            "target_sample": "Could I have a coffee, please?",
+            "options": [
+                "Could I have a coffee, please?",
+                "Coffee give me now.",
+                "I am coffee.",
+                "Coffee yesterday.",
+            ],
+            "correct_index": 0,
+        },
+        {
+            "id": "en-pl-2",
+            "level": "B1",
+            "prompt": "Choose the sentence that sounds most natural:",
+            "target_sample": "Even though the train was delayed, we arrived in time.",
+            "options": [
+                "Despite train delayed, arrived time.",
+                "Even though the train was delayed, we arrived in time.",
+                "Train delay though we arrive.",
+                "The train delays because we arrived.",
+            ],
+            "correct_index": 1,
+        },
+        {
+            "id": "en-pl-3",
+            "level": "C1",
+            "prompt": "Select the strongest C1 phrasing for a formal proposal:",
+            "target_sample": "The proposal would be viable, provided that the outstanding risks are adequately mitigated.",
+            "options": [
+                "The idea might work if people try.",
+                "The proposal would be viable, provided that the outstanding risks are adequately mitigated.",
+                "We should maybe do it later.",
+                "It is probably okay.",
+            ],
+            "correct_index": 1,
+        },
+    ],
     "es": [
         {
             "id": "es-pl-1",

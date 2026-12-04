@@ -6,14 +6,14 @@
 
 <p align="center">
   <strong>100% Local &amp; Air-Gapped Language Training Studio</strong><br />
-  Spanish (Español) · Japanese (日本語) · Mandarin Chinese (中文) · Kiswahili · French (Français)<br />
-  <strong>70 Curated Units (280 Lessons) · A1 Beginner → C2 Executive Mastery</strong>
+  English · Spanish (Español) · Japanese (日本語) · Mandarin Chinese (中文) · Kiswahili · French (Français)<br />
+  <strong>84 Curated Units (336 Lessons) · A1 Beginner → C2 Executive Mastery</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Runtime-100%25%20Offline%20Local-10b981?style=for-the-badge" alt="100% Offline Local" />
   <img src="https://img.shields.io/badge/AI%20Engine-Google%20Gemma%20Q4%20MoE-6366f1?style=for-the-badge" alt="Google Gemma MoE" />
-  <img src="https://img.shields.io/badge/Languages-ES%20%7C%20JA%20%7C%20ZH%20%7C%20SW%20%7C%20FR-f59e0b?style=for-the-badge" alt="ES JA ZH SW FR" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES%20%7C%20JA%20%7C%20ZH%20%7C%20SW%20%7C%20FR-f59e0b?style=for-the-badge" alt="EN ES JA ZH SW FR" />
   <img src="https://img.shields.io/badge/Proficiency-CEFR%20A1%E2%80%93C2-0ea5e9?style=for-the-badge" alt="CEFR A1-C2" />
 </p>
 
@@ -25,7 +25,7 @@
 2. [System Architecture & Hybrid Mixture of Experts](#system-architecture--hybrid-mixture-of-experts)
 3. [How Google Gemma Works Inside iSpeak](#how-google-gemma-works-inside-ispeak)
 4. [Live Voice Conversation & Acoustic Prosody Flow](#live-voice-conversation--acoustic-prosody-flow)
-5. [Curated Curriculum Matrix (18 Tracks)](#curated-curriculum-matrix-18-tracks)
+5. [Curated Curriculum Matrix (24 Tracks)](#curated-curriculum-matrix-24-tracks)
 6. [Local SQLite Persistence & FSRS Spaced Repetition](#local-sqlite-persistence--fsrs-spaced-repetition)
 7. [Quick Start & Offline Model Provisioning](#quick-start--offline-model-provisioning)
 8. [API Reference](#api-reference)
@@ -167,7 +167,7 @@ sequenceDiagram
 
 ---
 
-## Curated Curriculum Matrix (18 Tracks)
+## Curated Curriculum Matrix (24 Tracks)
 
 Every language ships offline across all **6 CEFR tiers** with **4 structured lesson stages per unit**—starting with a **4-unit novice-to-confident A1 foundation** (*Letters/Kana/Pinyin & Numbers 0–100*, *Greetings & Ordering*, *Core Sentence Structure / Particles / Measure Words*, and *Time, Weekdays & Daily Routine*):
 1. **Stage 1 — Vocab & Grammar Builder (Three.js 3D Cards + Games & Puzzles + Quiz + Study Sheet):** Real WebGL **Three.js** interactive 3D flip flashcards with hover parallax & studio lighting, an **Interactive Games & Puzzles Arcade** (*Pairs Match Arena*, *Sentence Tile Unscramble Puzzle*, *Audio Speed Sprint*), audio-enabled quizzes, clickable word-tap popovers, and `1.0x`/`0.7x` audio.
@@ -175,14 +175,14 @@ Every language ships offline across all **6 CEFR tiers** with **4 structured les
 3. **Stage 3 — Guided Speaking Drills:** Realistic Q&A prompts scored immediately with spoken coaching tips.
 4. **Stage 4 — Boss Mission (Live Voice Roleplay):** Goal-driven multi-turn voice conversation with live mission objective tracking and Google Gemma MoE coaching.
 
-| CEFR Tier | Spanish | Japanese | Mandarin Chinese | Curated Domains |
-| :--- | :--- | :--- | :--- | :--- |
-| **A1 Beginner (4 Units)** | DELE A1 | JLPT N5 | HSK 1–2 | `u0` Letters/Kana/Pinyin & Numbers 0–100 · `u1` Greetings & Cafés/Ramen/Tea · `u2` Core Structure (`Ser/Estar`, SOV Particles, `是/有/在` & Measure Words) · `u3` Time, Weekdays & Daily Routine |
-| **A2 Elementary** | DELE A2 | JLPT N4 | HSK 3 | Hotel check-in, Shinkansen/high-speed rail, directions, rescheduling |
-| **B1 Intermediate** | DELE B1 | JLPT N3 | HSK 4 | Sprint planning, *Hou-Ren-So* office check-ins, structured reasoning |
-| **B2 Upper-Int.** | DELE B2 | JLPT N2 | HSK 5 | Technical interviews, roadmap trade-offs, *Chengyu* strategy pitches |
-| **C1 Professional** | DELE C1 | JLPT N1 | HSK 6 | Enterprise SLA negotiation, Marunouchi executive *Keigo*, supply-chain deals |
-| **C2 Mastery** | DELE C2 | JLPT N1+ | HSK 7–9 | Crisis press briefings, Tokyo leadership panels, APAC economic forums |
+| CEFR Tier | English | Spanish | Japanese | Mandarin Chinese | Kiswahili | French |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **A1 Beginner (4 Units)** | Cambridge A1 | DELE A1 | JLPT N5 | HSK 1–2 | CHAKITA A1 | DELF A1 |
+| **A2 Elementary** | Cambridge A2 | DELE A2 | JLPT N4 | HSK 3 | CHAKITA A2 | DELF A2 |
+| **B1 Intermediate** | Cambridge B1 | DELE B1 | JLPT N3 | HSK 4 | CHAKITA B1 | DELF B1 |
+| **B2 Upper-Int.** | Cambridge B2 | DELE B2 | JLPT N2 | HSK 5 | CHAKITA B2 | DELF B2 |
+| **C1 Professional** | Cambridge C1 | DELE C1 | JLPT N1 | HSK 6 | CHAKITA C1 | DALF C1 |
+| **C2 Mastery** | Cambridge C2 | DELE C2 | JLPT N1+ | HSK 7–9 | CHAKITA C2 | DALF C2 |
 
 ---
 

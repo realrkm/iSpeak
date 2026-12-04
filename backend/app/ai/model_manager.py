@@ -166,7 +166,7 @@ MODEL_CATALOG: list[dict[str, Any]] = [
         "size_mb": 245,
         "ram_mb": 380,
         "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
-        "required_for": "Air-gapped offline speech transcription in all five languages",
+        "required_for": "Air-gapped offline speech transcription in all six languages",
     },
 ]
 

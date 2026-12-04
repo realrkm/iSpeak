@@ -22,6 +22,26 @@ LLAMA_SERVER_URL = f"http://{LLAMA_SERVER_HOST}:{LLAMA_SERVER_PORT}"
 CPU_THREADS = int(os.environ.get("ISPEAK_CPU_THREADS", "4"))
 
 SUPPORTED_LANGUAGES = {
+    "en": {
+        "code": "en",
+        "name": "English",
+        "native_name": "English",
+        "accent": "blue",
+        "default_variant": "en-US",
+        "variants": [
+            {"code": "en-US", "label": "American English"},
+            {"code": "en-GB", "label": "British English"},
+            {"code": "en-AU", "label": "Australian English"},
+        ],
+        "exam_map": {
+            "A1": "Cambridge A1",
+            "A2": "Cambridge A2",
+            "B1": "Cambridge B1",
+            "B2": "Cambridge B2",
+            "C1": "Cambridge C1",
+            "C2": "Cambridge C2",
+        },
+    },
     "es": {
         "code": "es",
         "name": "Spanish",
