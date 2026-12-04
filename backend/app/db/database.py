@@ -293,6 +293,84 @@ class Database:
                 raise KeyError(f"Profile not found: {profile_id}")
             conn.execute("DELETE FROM profiles WHERE id = ?", (profile_id,))
 
+    def reset_language_progress(self, profile_id: str, language_code: str) -> dict[str, Any]:
+        """Remove one language's learning progress while preserving the learner profile."""
+        with self.connect() as conn:
+            profile = conn.execute(
+                "SELECT id FROM profiles WHERE id = ?", (profile_id,)
+            ).fetchone()
+            if not profile:
+                raise KeyError(f"Profile not found: {profile_id}")
+
+            state = conn.execute(
+                """
+                SELECT profile_id FROM language_states
+                WHERE profile_id = ? AND language_code = ?
+                """,
+                (profile_id, language_code),
+            ).fetchone()
+            if not state:
+                raise KeyError(f"Language state not found: {profile_id}/{language_code}")
+
+            clip_paths = conn.execute(
+                """
+                SELECT DISTINCT ct.audio_clip_path
+                FROM conversation_turns ct
+                JOIN conversation_sessions cs ON cs.id = ct.session_id
+                WHERE cs.profile_id = ? AND cs.language_code = ? AND ct.audio_clip_path IS NOT NULL
+                """,
+                (profile_id, language_code),
+            ).fetchall()
+
+            conn.execute(
+                "DELETE FROM lesson_completions WHERE profile_id = ? AND language_code = ?",
+                (profile_id, language_code),
+            )
+            conn.execute(
+                "DELETE FROM fsrs_cards WHERE profile_id = ? AND language_code = ?",
+                (profile_id, language_code),
+            )
+            conn.execute(
+                "DELETE FROM exam_attempts WHERE profile_id = ? AND language_code = ?",
+                (profile_id, language_code),
+            )
+            conn.execute(
+                "DELETE FROM mistake_items WHERE profile_id = ? AND language_code = ?",
+                (profile_id, language_code),
+            )
+            conn.execute(
+                "DELETE FROM conversation_sessions WHERE profile_id = ? AND language_code = ?",
+                (profile_id, language_code),
+            )
+            conn.execute(
+                """
+                UPDATE language_states
+                SET selected_cefr_level = 'A1', total_xp = 0
+                WHERE profile_id = ? AND language_code = ?
+                """,
+                (profile_id, language_code),
+            )
+
+        for clip_row in clip_paths:
+            clip_path = clip_row["audio_clip_path"]
+            if not clip_path:
+                continue
+            try:
+                candidate = Path(clip_path)
+                if not candidate.is_absolute():
+                    candidate = CLIPS_DIR / candidate.name
+                candidate.resolve().relative_to(CLIPS_DIR.resolve())
+                if candidate.exists():
+                    candidate.unlink()
+            except (OSError, ValueError):
+                continue
+
+        return self._row_to_profile_for_reset(profile_id)
+
+    def _row_to_profile_for_reset(self, profile_id: str) -> dict[str, Any]:
+        with self.connect() as conn:
+            return self._row_to_profile(conn, profile_id)
+
     def update_language_state(
         self,
         profile_id: str,

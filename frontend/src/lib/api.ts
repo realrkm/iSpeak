@@ -56,6 +56,11 @@ export const api = {
     req<{ deleted: boolean }>(`/api/profiles/${encodeURIComponent(profileId)}`, {
       method: "DELETE",
     }),
+  resetLanguageProgress: (profileId: string, lang: LanguageCode) =>
+    req<Profile>(
+      `/api/profiles/${encodeURIComponent(profileId)}/languages/${lang}/reset`,
+      { method: "POST" }
+    ),
   updateLanguageState: (
     profileId: string,
     lang: LanguageCode,

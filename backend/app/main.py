@@ -227,6 +227,16 @@ def update_lang_state(
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@app.post("/api/profiles/{profile_id}/languages/{language_code}/reset")
+def reset_language_progress(profile_id: str, language_code: str) -> dict[str, Any]:
+    if language_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported language")
+    try:
+        return db.reset_language_progress(profile_id, language_code)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 # ===================== Curriculum & Placement =====================
 @app.get("/api/curriculum/overview")
 def curriculum_overview(profile_id: str = Query(...), language_code: str = Query("es")) -> dict[str, Any]:

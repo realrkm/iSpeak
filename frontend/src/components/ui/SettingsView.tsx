@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Bell,
   CloudOff,
@@ -13,10 +13,23 @@ import {
   Sun,
   Volume2,
 } from "lucide-react";
+import { api } from "@/lib/api";
+import type { LanguageCode, Profile } from "@/lib/types";
 
 interface SettingsViewProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  profile: Profile | null;
+  languageCode: LanguageCode;
+  onResetComplete: (profile: Profile) => void;
+}
+
+interface Preferences {
+  animations: boolean;
+  autosave: boolean;
+  offline: boolean;
+  notifications: boolean;
+  voiceAutoPlay: boolean;
 }
 
 const settingSections = [
@@ -53,24 +66,36 @@ function Toggle({
   );
 }
 
-export function SettingsView({ darkMode, onToggleDarkMode }: SettingsViewProps) {
+export function SettingsView({
+  darkMode,
+  onToggleDarkMode,
+  profile,
+  languageCode,
+  onResetComplete,
+}: SettingsViewProps) {
   const [activeSection, setActiveSection] = useState("general");
-  const [preferences, setPreferences] = useState({
-    animations: true,
-    autosave: true,
-    offline: true,
-    notifications: true,
-    voiceAutoPlay: true,
-  });
-
-  useEffect(() => {
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [preferences, setPreferences] = useState<Preferences>(() => {
+    const defaults = {
+      animations: true,
+      autosave: true,
+      offline: true,
+      notifications: true,
+      voiceAutoPlay: true,
+    };
+    if (typeof window === "undefined") return defaults;
     try {
       const saved = window.localStorage.getItem("ispeak_preferences");
-      if (saved) setPreferences((prev) => ({ ...prev, ...JSON.parse(saved) }));
+      return saved
+        ? { ...defaults, ...(JSON.parse(saved) as Partial<Preferences>) }
+        : defaults;
     } catch {
-      // Ignore malformed local preferences.
+      return defaults;
     }
-  }, []);
+  });
 
   const updatePreference = (key: keyof typeof preferences, value: boolean) => {
     setPreferences((prev) => {
@@ -82,6 +107,23 @@ export function SettingsView({ darkMode, onToggleDarkMode }: SettingsViewProps) 
       }
       return next;
     });
+  };
+
+  const resetLanguage = async () => {
+    if (!profile) return;
+    setResetting(true);
+    setResetError(null);
+    setResetMessage(null);
+    try {
+      const updated = await api.resetLanguageProgress(profile.id, languageCode);
+      onResetComplete(updated);
+      setResetConfirm(false);
+      setResetMessage("Language progress was reset. Lessons, reviews, and exams are ready to start again.");
+    } catch (reason) {
+      setResetError(reason instanceof Error ? reason.message : "Could not reset language progress.");
+    } finally {
+      setResetting(false);
+    }
   };
 
   return (
@@ -152,6 +194,49 @@ export function SettingsView({ darkMode, onToggleDarkMode }: SettingsViewProps) 
                     </select>
                   </label>
                 ))}
+              </div>
+              <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.06] p-4">
+                <div className="text-studio-primary text-sm font-bold">Reset {languageCode.toUpperCase()} progress</div>
+                <p className="text-studio-muted mt-1 text-xs leading-relaxed">
+                  Start this language from A1 again. This removes lesson completions, FSRS reviews,
+                  exams, mistakes, conversations, and its language XP.
+                </p>
+                {resetError && <p role="alert" className="mt-3 text-xs font-semibold text-rose-600">{resetError}</p>}
+                {resetMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">{resetMessage}</p>}
+                {!resetConfirm ? (
+                  <button
+                    type="button"
+                    disabled={!profile || resetting}
+                    onClick={() => setResetConfirm(true)}
+                    className="mt-3 rounded-full border border-rose-500/40 px-4 py-2 text-xs font-extrabold text-rose-600 disabled:opacity-50"
+                  >
+                    Reset this language
+                  </button>
+                ) : (
+                  <div className="mt-3">
+                    <div className="text-sm font-bold text-rose-700 dark:text-rose-300">
+                      Reset all {languageCode.toUpperCase()} learning progress permanently?
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={resetting}
+                        onClick={() => void resetLanguage()}
+                        className="rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                      >
+                        {resetting ? "Resetting…" : "Reset Permanently"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={resetting}
+                        onClick={() => setResetConfirm(false)}
+                        className="m3-subcard rounded-full px-4 py-2 text-xs font-bold text-studio-secondary"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

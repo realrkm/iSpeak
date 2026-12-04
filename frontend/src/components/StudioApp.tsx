@@ -752,6 +752,12 @@ export function StudioApp() {
           <SettingsView
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((d) => !d)}
+            profile={activeProfile}
+            languageCode={activeLang}
+            onResetComplete={(updated) => {
+              setProfiles((previous) => previous.map((item) => (item.id === updated.id ? updated : item)));
+              void loadCurriculumAndStats();
+            }}
           />
         ) : activeTab === "profile" ? (
           <ProfileView

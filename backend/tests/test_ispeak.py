@@ -344,6 +344,64 @@ def test_kiswahili_offline_neural_tts():
         assert len(raw_wav) > 5000
 
 
+def test_reset_language_progress_isolated_to_one_language(tmp_path: Path, monkeypatch):
+    test_db = Database(tmp_path / "reset-progress.db")
+    monkeypatch.setattr("app.main.db", test_db)
+
+    profile = test_db.create_profile("Reset learner")
+    profile_id = profile["id"]
+
+    test_db.record_lesson_completion(
+        profile_id=profile_id,
+        lesson_id="es-a1-u1-l1",
+        unit_id="es-a1-u1",
+        language_code="es",
+        cefr_level="A1",
+        stage_type="vocab_builder",
+        overall_score=90,
+        pronunciation_score=88,
+    )
+    test_db.record_lesson_completion(
+        profile_id=profile_id,
+        lesson_id="ja-a1-u1-l1",
+        unit_id="ja-a1-u1",
+        language_code="ja",
+        cefr_level="A1",
+        stage_type="vocab_builder",
+        overall_score=92,
+        pronunciation_score=90,
+    )
+    test_db.record_mistake(
+        profile_id=profile_id,
+        language_code="es",
+        cefr_level="A1",
+        lesson_id="es-a1-u1-l1",
+        prompt="Choose the greeting",
+        target="Buenos días",
+        phonetic="",
+        english="Good morning",
+        notes="Practice again",
+    )
+    test_db.update_language_state(
+        profile_id=profile_id,
+        language_code="es",
+        selected_cefr_level="B1",
+    )
+
+    response = TestClient(app).post(
+        f"/api/profiles/{profile_id}/languages/es/reset"
+    )
+
+    assert response.status_code == 200
+    updated = response.json()
+    assert updated["languages"]["es"]["selected_cefr_level"] == "A1"
+    assert updated["languages"]["es"]["total_xp"] == 0
+    assert updated["languages"]["ja"]["selected_cefr_level"] == "A1"
+    assert test_db.get_lesson_mastery_map(profile_id, "es") == {}
+    assert test_db.get_lesson_mastery_map(profile_id, "ja")
+    assert test_db.list_mistakes(profile_id, "es") == []
+
+
 def test_mistake_inbox_records_and_resolves_lesson_mistakes(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("app.main.db", Database(tmp_path / "mistakes.db"))
     client = TestClient(app)
