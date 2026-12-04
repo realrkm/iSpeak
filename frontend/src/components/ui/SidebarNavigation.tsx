@@ -79,15 +79,15 @@ export function SidebarNavigation({
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex min-h-[48px] w-full items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-semibold transition-all ${
+              className={`group relative flex min-h-[48px] w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition-all ${
                 active
                   ? "m3-btn-primary text-white"
                   : "text-studio-secondary hover:bg-indigo-500/[0.06] hover:text-studio-primary"
               }`}
             >
-              <span className="flex items-center gap-3.5">
+              <span className="flex min-w-0 flex-1 items-center gap-3.5">
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${
                     active
                       ? "bg-white/18 text-white"
                       : "text-studio-primary group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
@@ -95,7 +95,7 @@ export function SidebarNavigation({
                 >
                   <Icon className="h-[19px] w-[19px]" />
                 </span>
-                <span>{item.label}</span>
+                <span className="min-w-0 flex-1 text-left leading-[1.15]">{item.label}</span>
               </span>
 
               {item.id === "review" && dueCardsCount > 0 && (

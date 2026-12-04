@@ -89,15 +89,15 @@ export function ResponsiveNavigation({
                         onSelectTab(item.id);
                         onCloseDrawer();
                       }}
-                      className={`flex min-h-[46px] w-full items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                      className={`flex min-h-[46px] w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left text-sm font-semibold transition ${
                         active
                           ? "m3-btn-primary text-white"
                           : "text-studio-secondary hover:bg-indigo-500/[0.07]"
                       }`}
                     >
-                      <span className="flex items-center gap-3">
-                        <Icon className="h-[18px] w-[18px]" />
-                        <span>{item.label}</span>
+                      <span className="flex min-w-0 flex-1 items-center gap-3">
+                        <Icon className="h-[18px] w-[18px] shrink-0" />
+                        <span className="min-w-0 flex-1 text-left leading-[1.15]">{item.label}</span>
                       </span>
                       {item.id === "review" && dueCardsCount > 0 && (
                         <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs font-bold">
