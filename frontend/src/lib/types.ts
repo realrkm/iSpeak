@@ -15,7 +15,9 @@ export interface LanguageState {
 export interface Profile {
   id: string;
   display_name: string;
+  email: string | null;
   avatar_color: string;
+  avatar_data_url: string | null;
   daily_xp_goal: number;
   current_streak: number;
   longest_streak: number;

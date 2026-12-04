@@ -33,6 +33,7 @@ export interface TopNavigationProps {
   onOpenPlacement: () => void;
   onOpenSettings: () => void;
   onOpenProfile: () => void;
+  onSignOut: () => void;
   onOpenMobileDrawer: () => void;
   onResetToDashboard: () => void;
 }
@@ -53,6 +54,7 @@ export function TopNavigation({
   onOpenPlacement,
   onOpenSettings,
   onOpenProfile,
+  onSignOut,
   onOpenMobileDrawer,
   onResetToDashboard,
 }: TopNavigationProps) {
@@ -163,6 +165,7 @@ export function TopNavigation({
             onSelectProfile={onSelectProfile}
             onCreateNewProfile={onCreateNewProfile}
             onOpenProfile={onOpenProfile}
+            onSignOut={onSignOut}
           />
 
           {/* Quick Theme Button */}

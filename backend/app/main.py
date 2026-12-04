@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import base64
+import re
+import sqlite3
 import tempfile
 import uuid
 from pathlib import Path
@@ -10,7 +12,7 @@ from typing import Any
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.ai.asr_engine import offline_asr
 from app.ai.gemma_moe import gemma_moe
@@ -56,10 +58,80 @@ class CreateProfileRequest(BaseModel):
     daily_xp_goal: int = Field(100, ge=20, le=500)
 
 
+def _validate_email(value: str) -> str:
+    email = value.strip().casefold()
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise ValueError("Enter a valid email address.")
+    return email
+
+
+class LocalAccountRegisterRequest(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=40)
+    email: str = Field(..., min_length=5, max_length=254)
+    password: str = Field(..., min_length=10, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return _validate_email(value)
+
+
+class LocalAccountLoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return _validate_email(value)
+
+
+class LocalAccountRecoveryRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=254)
+    recovery_key: str = Field(..., min_length=10, max_length=100)
+    new_password: str = Field(..., min_length=10, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return _validate_email(value)
+
+
+class ChangeLocalPasswordRequest(BaseModel):
+    profile_id: str
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=10, max_length=128)
+
+
+def _validate_avatar_data_url(value: str) -> str:
+    if value == "":
+        return value
+    match = re.fullmatch(
+        r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)", value
+    )
+    if not match:
+        raise HTTPException(status_code=400, detail="Profile photo must be a PNG, JPEG, or WebP image.")
+    try:
+        image_bytes = base64.b64decode(match.group(2), validate=True)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Profile photo data is invalid.") from exc
+    if not image_bytes or len(image_bytes) > 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Profile photos must be smaller than 1 MB.")
+    signatures = {
+        "png": image_bytes.startswith(b"\x89PNG\r\n\x1a\n"),
+        "jpeg": image_bytes.startswith(b"\xff\xd8\xff"),
+        "webp": image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP",
+    }
+    if not signatures[match.group(1)]:
+        raise HTTPException(status_code=400, detail="The selected image does not match its file type.")
+    return value
+
+
 class UpdateProfileRequest(BaseModel):
     display_name: str | None = Field(None, min_length=1, max_length=40)
     avatar_color: str | None = None
     daily_xp_goal: int | None = Field(None, ge=20, le=500)
+    avatar_data_url: str | None = Field(None, max_length=1_500_000)
 
 
 class UpdateLanguageStateRequest(BaseModel):
@@ -177,6 +249,45 @@ def download_model(model_id: str) -> dict[str, Any]:
 
 
 # ===================== Profiles =====================
+@app.post("/api/auth/register", status_code=201)
+def register_local_account(req: LocalAccountRegisterRequest) -> dict[str, Any]:
+    try:
+        profile, recovery_key = db.register_local_account(
+            req.display_name.strip(), req.email, req.password
+        )
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(status_code=409, detail="An account with this email already exists on this device.") from exc
+    return {"profile": profile, "recovery_key": recovery_key}
+
+
+@app.post("/api/auth/login")
+def login_local_account(req: LocalAccountLoginRequest) -> dict[str, Any]:
+    profile = db.authenticate_local_account(req.email, req.password)
+    if profile is None:
+        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    return {"profile": profile}
+
+
+@app.post("/api/auth/recover")
+def recover_local_account(req: LocalAccountRecoveryRequest) -> dict[str, Any]:
+    result = db.recover_local_account(req.email, req.recovery_key, req.new_password)
+    if result is None:
+        raise HTTPException(status_code=400, detail="Email or recovery key is incorrect.")
+    profile, replacement_key = result
+    return {"profile": profile, "recovery_key": replacement_key}
+
+
+@app.post("/api/auth/change-password")
+def change_local_password(req: ChangeLocalPasswordRequest) -> dict[str, bool]:
+    try:
+        db.get_profile(req.profile_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if not db.change_local_password(req.profile_id, req.current_password, req.new_password):
+        raise HTTPException(status_code=401, detail="Current password is incorrect or this is a legacy local profile.")
+    return {"changed": True}
+
+
 @app.get("/api/profiles")
 def list_profiles() -> list[dict[str, Any]]:
     return db.list_profiles()
@@ -190,11 +301,17 @@ def create_profile(req: CreateProfileRequest) -> dict[str, Any]:
 @app.patch("/api/profiles/{profile_id}")
 def update_profile(profile_id: str, req: UpdateProfileRequest) -> dict[str, Any]:
     try:
+        avatar_data_url = (
+            _validate_avatar_data_url(req.avatar_data_url)
+            if req.avatar_data_url is not None
+            else None
+        )
         return db.update_profile(
             profile_id,
             display_name=req.display_name,
             avatar_color=req.avatar_color,
             daily_xp_goal=req.daily_xp_goal,
+            avatar_data_url=avatar_data_url,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import io
 import math
+import sqlite3
 import wave
 from pathlib import Path
 
@@ -477,3 +478,133 @@ def test_backup_import_replaces_database_and_restores_clips(tmp_path: Path, monk
     assert "Restored profile" in names
     assert "Replace this profile" not in names
     assert (clip_dir / "restored.wav").read_bytes() == b"RIFF\x00\x00\x00\x00WAVE"
+
+
+def test_local_account_registration_login_recovery_and_password_change(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr("app.main.db", Database(tmp_path / "local-auth.db"))
+    client = TestClient(app)
+    registration = client.post(
+        "/api/auth/register",
+        json={
+            "display_name": "Offline learner",
+            "email": "Learner@Example.com",
+            "password": "first-password-123",
+        },
+    )
+    assert registration.status_code == 201
+    result = registration.json()
+    profile_id = result["profile"]["id"]
+    recovery_key = result["recovery_key"]
+    assert result["profile"]["email"] == "learner@example.com"
+    assert "password_hash" not in result["profile"]
+    assert "recovery_key_hash" not in result["profile"]
+
+    duplicate = client.post(
+        "/api/auth/register",
+        json={
+            "display_name": "Duplicate",
+            "email": "learner@example.com",
+            "password": "another-password-123",
+        },
+    )
+    assert duplicate.status_code == 409
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "learner@example.com", "password": "wrong-password"},
+    ).status_code == 401
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "LEARNER@example.com", "password": "first-password-123"},
+    ).json()["profile"]["id"] == profile_id
+
+    recovered = client.post(
+        "/api/auth/recover",
+        json={
+            "email": "learner@example.com",
+            "recovery_key": recovery_key,
+            "new_password": "second-password-456",
+        },
+    )
+    assert recovered.status_code == 200
+    rotated_key = recovered.json()["recovery_key"]
+    assert rotated_key != recovery_key
+    assert client.post(
+        "/api/auth/recover",
+        json={
+            "email": "learner@example.com",
+            "recovery_key": recovery_key,
+            "new_password": "third-password-789",
+        },
+    ).status_code == 400
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "learner@example.com", "password": "second-password-456"},
+    ).status_code == 200
+
+    changed = client.post(
+        "/api/auth/change-password",
+        json={
+            "profile_id": profile_id,
+            "current_password": "second-password-456",
+            "new_password": "final-password-789",
+        },
+    )
+    assert changed.status_code == 200
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "learner@example.com", "password": "final-password-789"},
+    ).status_code == 200
+
+
+def test_existing_profile_database_migrates_avatar_without_losing_profile(tmp_path: Path):
+    db_path = tmp_path / "legacy-profiles.db"
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE profiles (
+                id TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL,
+                avatar_color TEXT NOT NULL DEFAULT '#6366f1',
+                daily_xp_goal INTEGER NOT NULL DEFAULT 100,
+                current_streak INTEGER NOT NULL DEFAULT 0,
+                longest_streak INTEGER NOT NULL DEFAULT 0,
+                last_active_date TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            "INSERT INTO profiles (id, display_name, created_at) VALUES (?, ?, ?)",
+            ("legacy-profile", "Legacy learner", "2024-01-01T00:00:00+00:00"),
+        )
+
+    migrated = Database(db_path)
+    profile = migrated.get_profile("legacy-profile")
+    assert profile["display_name"] == "Legacy learner"
+    assert profile["avatar_data_url"] is None
+    assert profile["email"] is None
+    assert profile["languages"]["en"]["selected_cefr_level"] == "A1"
+
+
+def test_profile_avatar_validation_rejects_mismatched_images(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr("app.main.db", Database(tmp_path / "avatar.db"))
+    client = TestClient(app)
+    profile = client.post(
+        "/api/profiles",
+        json={"display_name": "Photo learner", "avatar_color": "#4338CA"},
+    ).json()
+
+    valid_png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n").decode("ascii")
+    saved = client.patch(
+        f"/api/profiles/{profile['id']}",
+        json={"avatar_data_url": valid_png},
+    )
+    assert saved.status_code == 200
+    assert saved.json()["avatar_data_url"] == valid_png
+
+    invalid_png = "data:image/png;base64," + base64.b64encode(b"not an image").decode("ascii")
+    rejected = client.patch(
+        f"/api/profiles/{profile['id']}",
+        json={"avatar_data_url": invalid_png},
+    )
+    assert rejected.status_code == 400

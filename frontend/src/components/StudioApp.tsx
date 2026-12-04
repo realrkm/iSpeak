@@ -40,6 +40,7 @@ import {
   StatisticsCard,
   VoiceInteractionPanel,
 } from "./ui";
+import type { ThemeMode } from "./ui/SettingsView";
 import type { WeeklyDayPoint } from "./ui/LearningPathCard";
 
 const AVATAR_SWATCHES = ["#4338CA", "#7C3AED", "#16A34A", "#F59E0B", "#E11D48", "#0EA5E9"];
@@ -57,11 +58,14 @@ function toLocalDateKey(d: Date): string {
 }
 
 export function StudioApp() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>("system");
+  const [systemDarkMode, setSystemDarkMode] = useState(false);
+  const [themeReady, setThemeReady] = useState(false);
   const [greeting, setGreeting] = useState("Good morning");
   const [clientNow, setClientNow] = useState<Date | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>("path");
-  const [signedIn, setSignedIn] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
+  const rememberedSession = useRef(true);
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string>("");
@@ -111,6 +115,8 @@ export function StudioApp() {
 
   const [backendError, setBackendError] = useState<string | null>(null);
 
+  const darkMode = themeMode === "dark" || (themeMode === "system" && systemDarkMode);
+
   // Hydrate saved theme & local greeting asynchronously after mount
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
@@ -118,17 +124,28 @@ export function StudioApp() {
       setGreeting(getGreetingByHour());
       try {
         const saved = window.localStorage.getItem("ispeak_theme");
-        if (saved === "dark") {
-          setDarkMode(true);
-        } else if (saved === "light") {
-          setDarkMode(false);
-        }
-        setSignedIn(window.localStorage.getItem("ispeak_session") === "active");
+        if (saved === "dark" || saved === "light" || saved === "system") setThemeMode(saved);
+        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setSystemDarkMode(systemPrefersDark);
+        const localProfileId = window.localStorage.getItem("ispeak_profile_id");
+        const sessionProfileId = window.sessionStorage.getItem("ispeak_profile_id");
+        const savedProfileId = localProfileId || sessionProfileId;
+        rememberedSession.current = Boolean(localProfileId);
+        if (savedProfileId) setActiveProfileId(savedProfileId);
+        setSignedIn(Boolean(savedProfileId) || window.localStorage.getItem("ispeak_session") === "active");
       } catch {
-        // ignore storage errors
+        setSignedIn(false);
       }
+      setThemeReady(true);
     });
     return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateSystemTheme = (event: MediaQueryListEvent) => setSystemDarkMode(event.matches);
+    media.addEventListener("change", updateSystemTheme);
+    return () => media.removeEventListener("change", updateSystemTheme);
   }, []);
 
   // Sync dark/light class onto <html>
@@ -136,12 +153,45 @@ export function StudioApp() {
     const root = document.documentElement;
     if (darkMode) root.classList.add("dark");
     else root.classList.remove("dark");
-    try {
-      window.localStorage.setItem("ispeak_theme", darkMode ? "dark" : "light");
-    } catch {
-      // ignore
-    }
   }, [darkMode]);
+
+  useEffect(() => {
+    if (!themeReady) return;
+    window.localStorage.setItem("ispeak_theme", themeMode);
+  }, [themeMode, themeReady]);
+
+  const saveLocalSession = useCallback((profileId: string, rememberMe: boolean) => {
+    rememberedSession.current = rememberMe;
+    window.localStorage.removeItem("ispeak_profile_id");
+    window.sessionStorage.removeItem("ispeak_profile_id");
+    window.localStorage.removeItem("ispeak_session");
+    window.sessionStorage.removeItem("ispeak_session");
+    const storage = rememberMe ? window.localStorage : window.sessionStorage;
+    storage.setItem("ispeak_profile_id", profileId);
+    storage.setItem("ispeak_session", "active");
+  }, []);
+
+  const signOut = useCallback(() => {
+    window.localStorage.removeItem("ispeak_profile_id");
+    window.sessionStorage.removeItem("ispeak_profile_id");
+    window.localStorage.removeItem("ispeak_session");
+    window.sessionStorage.removeItem("ispeak_session");
+    setActiveLesson(null);
+    setActiveTab("path");
+    setSignedIn(false);
+  }, []);
+
+  const acceptAuthenticatedProfile = useCallback((profile: Profile, rememberMe: boolean) => {
+    setProfiles((previous) => {
+      const exists = previous.some((item) => item.id === profile.id);
+      return exists
+        ? previous.map((item) => (item.id === profile.id ? profile : item))
+        : [...previous, profile];
+    });
+    setActiveProfileId(profile.id);
+    saveLocalSession(profile.id, rememberMe);
+    setSignedIn(true);
+  }, [saveLocalSession]);
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeProfileId) || profiles[0] || null,
@@ -444,18 +494,12 @@ export function StudioApp() {
     return (
       <LoginView
         profiles={profiles}
-        onSelectProfile={(profileId) => {
+        onSelectProfile={(profileId, rememberMe) => {
           setActiveProfileId(profileId);
-          window.localStorage.setItem("ispeak_session", "active");
+          saveLocalSession(profileId, rememberMe);
           setSignedIn(true);
         }}
-        onCreateProfile={async (name) => {
-          const prof = await api.createProfile(name, AVATAR_SWATCHES[profiles.length % AVATAR_SWATCHES.length], 100);
-          setProfiles((prev) => [...prev, prof]);
-          setActiveProfileId(prof.id);
-          window.localStorage.setItem("ispeak_session", "active");
-          setSignedIn(true);
-        }}
+        onAuthenticated={acceptAuthenticatedProfile}
       />
     );
   }
@@ -475,7 +519,7 @@ export function StudioApp() {
         backendError={backendError}
         darkMode={darkMode}
         isLessonActive={Boolean(activeLesson)}
-        onToggleDarkMode={() => setDarkMode((d) => !d)}
+        onToggleDarkMode={() => setThemeMode(darkMode ? "light" : "dark")}
         onSelectTab={(tab) => {
           setActiveLesson(null);
           setActiveTab(tab);
@@ -487,12 +531,14 @@ export function StudioApp() {
         onSelectVariant={(variant) => void handleSelectVariant(variant)}
         onSelectProfile={(pid) => {
           setActiveProfileId(pid);
+          saveLocalSession(pid, rememberedSession.current);
           setActiveLesson(null);
         }}
         onCreateNewProfile={() => setShowNewProfile(true)}
         onOpenPlacement={() => void openPlacement()}
         onOpenSettings={() => setActiveTab("settings")}
         onOpenProfile={() => setActiveTab("profile")}
+        onSignOut={signOut}
         onRetryBackend={() => void loadBootstrap()}
         onResetToDashboard={() => {
           setActiveLesson(null);
@@ -751,9 +797,18 @@ export function StudioApp() {
         ) : activeTab === "settings" ? (
           <SettingsView
             darkMode={darkMode}
-            onToggleDarkMode={() => setDarkMode((d) => !d)}
+            themeMode={themeMode}
+            onThemeChange={setThemeMode}
             profile={activeProfile}
             languageCode={activeLang}
+            currentLangMeta={currentLangMeta}
+            onSelectLanguage={(code) => {
+              setActiveLang(code);
+              setActiveLesson(null);
+            }}
+            onUpdateProfile={(updated) =>
+              setProfiles((previous) => previous.map((item) => (item.id === updated.id ? updated : item)))
+            }
             onResetComplete={(updated) => {
               setProfiles((previous) => previous.map((item) => (item.id === updated.id ? updated : item)));
               void loadCurriculumAndStats();
@@ -761,9 +816,14 @@ export function StudioApp() {
           />
         ) : activeTab === "profile" ? (
           <ProfileView
+            key={activeProfile?.id || "no-profile"}
             profile={activeProfile}
             languageCode={activeLang}
             wordsMastered={wordsMastered}
+            onSignOut={signOut}
+            onChangePassword={async (currentPassword, newPassword) => {
+              await api.changeLocalPassword(activeProfile?.id || "", currentPassword, newPassword);
+            }}
             onUpdateProfile={(updated) =>
               setProfiles((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
             }
@@ -773,9 +833,9 @@ export function StudioApp() {
               setProfiles(remaining);
               if (remaining.length > 0) {
                 setActiveProfileId(remaining[0].id);
+                saveLocalSession(remaining[0].id, rememberedSession.current);
               } else {
-                window.localStorage.removeItem("ispeak_session");
-                setSignedIn(false);
+                signOut();
               }
             }}
           />

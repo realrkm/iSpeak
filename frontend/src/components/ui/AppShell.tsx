@@ -29,6 +29,7 @@ export interface AppShellProps {
   onOpenPlacement: () => void;
   onOpenSettings: () => void;
   onOpenProfile: () => void;
+  onSignOut: () => void;
   onRetryBackend: () => void;
   onResetToDashboard: () => void;
   children: React.ReactNode;
@@ -56,6 +57,7 @@ export function AppShell({
   onOpenPlacement,
   onOpenSettings,
   onOpenProfile,
+  onSignOut,
   onRetryBackend,
   onResetToDashboard,
   children,
@@ -80,6 +82,7 @@ export function AppShell({
         onOpenPlacement={onOpenPlacement}
         onOpenSettings={onOpenSettings}
         onOpenProfile={onOpenProfile}
+        onSignOut={onSignOut}
         onOpenMobileDrawer={() => setDrawerOpen(true)}
         onResetToDashboard={onResetToDashboard}
       />

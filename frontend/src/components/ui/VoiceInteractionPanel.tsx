@@ -83,6 +83,16 @@ export function VoiceInteractionPanel({
   onScoreRecorded,
   onFinishLesson,
 }: VoiceInteractionPanelProps) {
+  const [autoPlayTutorReplies] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const saved = window.localStorage.getItem("ispeak_preferences");
+      return saved ? JSON.parse(saved).voiceAutoPlay !== false : true;
+    } catch {
+      return true;
+    }
+  });
+
   // Collect available roleplay scenarios from units when running in standalone Tutor tab
   const availableRoleplays = useMemo(() => {
     const list: { id: string; title: string; unitTitle: string; scenario: RoleplayScenario; lessonId: string }[] = [];
@@ -242,7 +252,9 @@ export function VoiceInteractionPanel({
       setManualText("");
       setInterimText("");
 
-      if (res.tutor.voice_interrupt && res.tutor.expert_notes.pronunciation) {
+      if (!autoPlayTutorReplies) {
+        setOrbState("idle");
+      } else if (res.tutor.voice_interrupt && res.tutor.expert_notes.pronunciation) {
         void speakOffline(
           res.tutor.expert_notes.pronunciation,
           "en",

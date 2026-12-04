@@ -30,7 +30,16 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`API ${res.status}: ${text}`);
+    let message = text;
+    try {
+      const body: unknown = JSON.parse(text);
+      if (body && typeof body === "object" && "detail" in body && typeof body.detail === "string") {
+        message = body.detail;
+      }
+    } catch {
+      // Keep plain-text API errors intact.
+    }
+    throw new Error(`API ${res.status}: ${message}`);
   }
   return res.json() as Promise<T>;
 }
@@ -38,6 +47,26 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => req<{ status: string; offline_only: boolean; models: ModelsPayload }>("/api/health"),
   getSpeechStatus: () => req<SpeechStatus>("/api/speech/status"),
+  registerLocalAccount: (display_name: string, email: string, password: string) =>
+    req<{ profile: Profile; recovery_key: string }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ display_name, email, password }),
+    }),
+  loginLocalAccount: (email: string, password: string) =>
+    req<{ profile: Profile }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  recoverLocalAccount: (email: string, recovery_key: string, new_password: string) =>
+    req<{ profile: Profile; recovery_key: string }>("/api/auth/recover", {
+      method: "POST",
+      body: JSON.stringify({ email, recovery_key, new_password }),
+    }),
+  changeLocalPassword: (profile_id: string, current_password: string, new_password: string) =>
+    req<{ changed: boolean }>("/api/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ profile_id, current_password, new_password }),
+    }),
   listProfiles: () => req<Profile[]>("/api/profiles"),
   createProfile: (display_name: string, avatar_color: string, daily_xp_goal = 100) =>
     req<Profile>("/api/profiles", {
@@ -46,7 +75,12 @@ export const api = {
     }),
   updateProfile: (
     profileId: string,
-    payload: { display_name?: string; avatar_color?: string; daily_xp_goal?: number }
+    payload: {
+      display_name?: string;
+      avatar_color?: string;
+      daily_xp_goal?: number;
+      avatar_data_url?: string;
+    }
   ) =>
     req<Profile>(`/api/profiles/${encodeURIComponent(profileId)}`, {
       method: "PATCH",

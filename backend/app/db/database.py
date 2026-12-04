@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import json
+import base64
+import hashlib
+import hmac
+import secrets
 import shutil
 import sqlite3
 import tempfile
@@ -27,7 +31,18 @@ CREATE TABLE IF NOT EXISTS profiles (
     current_streak INTEGER NOT NULL DEFAULT 0,
     longest_streak INTEGER NOT NULL DEFAULT 0,
     last_active_date TEXT,
+    avatar_data_url TEXT,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS local_auth_accounts (
+    id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    recovery_key_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS language_states (
@@ -153,6 +168,44 @@ CREATE INDEX IF NOT EXISTS idx_mistakes_profile_status
     ON mistake_items(profile_id, language_code, status, created_at);
 """
 
+_PASSWORD_HASH_ITERATIONS = 600_000
+
+
+def _hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, _PASSWORD_HASH_ITERATIONS
+    )
+    return "$".join(
+        (
+            "pbkdf2_sha256",
+            str(_PASSWORD_HASH_ITERATIONS),
+            base64.urlsafe_b64encode(salt).decode("ascii"),
+            base64.urlsafe_b64encode(digest).decode("ascii"),
+        )
+    )
+
+
+def _verify_password(password: str, password_hash: str) -> bool:
+    try:
+        algorithm, iterations, salt_text, expected_text = password_hash.split("$", 3)
+        if algorithm != "pbkdf2_sha256":
+            return False
+        salt = base64.urlsafe_b64decode(salt_text.encode("ascii"))
+        expected = base64.urlsafe_b64decode(expected_text.encode("ascii"))
+        actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, int(iterations))
+        return hmac.compare_digest(actual, expected)
+    except (ValueError, TypeError):
+        return False
+
+
+def _new_recovery_key() -> str:
+    return "-".join((secrets.token_urlsafe(6), secrets.token_urlsafe(6), secrets.token_urlsafe(6)))
+
+
+def _hash_recovery_key(recovery_key: str) -> str:
+    return hashlib.sha256(recovery_key.strip().encode("utf-8")).hexdigest()
+
 
 class Database:
     def __init__(self, db_path: Path | None = None) -> None:
@@ -174,6 +227,11 @@ class Database:
     def _init_db(self) -> None:
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            profile_columns = {
+                row["name"] for row in conn.execute("PRAGMA table_info(profiles)").fetchall()
+            }
+            if "avatar_data_url" not in profile_columns:
+                conn.execute("ALTER TABLE profiles ADD COLUMN avatar_data_url TEXT")
             existing = conn.execute("SELECT COUNT(*) AS c FROM profiles").fetchone()["c"]
             if existing == 0:
                 self._create_profile_in_conn(conn, "Alex (Default)", "#6366f1", 100)
@@ -233,8 +291,13 @@ class Database:
             """,
             (profile_id, today_str),
         ).fetchone()["xp"]
+        account = conn.execute(
+            "SELECT email FROM local_auth_accounts WHERE profile_id = ?",
+            (profile_id,),
+        ).fetchone()
         return {
             **dict(row),
+            "email": account["email"] if account else None,
             "today_xp": today_xp,
             "languages": {r["language_code"]: dict(r) for r in langs},
         }
@@ -255,12 +318,92 @@ class Database:
         with self.connect() as conn:
             return self._create_profile_in_conn(conn, display_name, avatar_color, daily_xp_goal)
 
+    def register_local_account(
+        self, display_name: str, email: str, password: str
+    ) -> tuple[dict[str, Any], str]:
+        normalized_email = email.strip().casefold()
+        recovery_key = _new_recovery_key()
+        with self.connect() as conn:
+            profile = self._create_profile_in_conn(conn, display_name, "#4338ca", 100)
+            conn.execute(
+                """
+                INSERT INTO local_auth_accounts
+                    (id, profile_id, email, password_hash, recovery_key_hash, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    f"auth_{uuid.uuid4().hex}",
+                    profile["id"],
+                    normalized_email,
+                    _hash_password(password),
+                    _hash_recovery_key(recovery_key),
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
+            return self._row_to_profile(conn, profile["id"]), recovery_key
+
+    def authenticate_local_account(
+        self, email: str, password: str
+    ) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            account = conn.execute(
+                "SELECT profile_id, password_hash FROM local_auth_accounts WHERE email = ? COLLATE NOCASE",
+                (email.strip(),),
+            ).fetchone()
+            if not account or not _verify_password(password, account["password_hash"]):
+                return None
+            return self._row_to_profile(conn, account["profile_id"])
+
+    def recover_local_account(
+        self, email: str, recovery_key: str, new_password: str
+    ) -> tuple[dict[str, Any], str] | None:
+        normalized_email = email.strip()
+        replacement_key = _new_recovery_key()
+        with self.connect() as conn:
+            account = conn.execute(
+                """
+                SELECT profile_id, recovery_key_hash
+                FROM local_auth_accounts WHERE email = ? COLLATE NOCASE
+                """,
+                (normalized_email,),
+            ).fetchone()
+            if not account or not hmac.compare_digest(
+                _hash_recovery_key(recovery_key), account["recovery_key_hash"]
+            ):
+                return None
+            conn.execute(
+                """
+                UPDATE local_auth_accounts
+                SET password_hash = ?, recovery_key_hash = ?
+                WHERE profile_id = ?
+                """,
+                (_hash_password(new_password), _hash_recovery_key(replacement_key), account["profile_id"]),
+            )
+            return self._row_to_profile(conn, account["profile_id"]), replacement_key
+
+    def change_local_password(
+        self, profile_id: str, current_password: str, new_password: str
+    ) -> bool:
+        with self.connect() as conn:
+            account = conn.execute(
+                "SELECT password_hash FROM local_auth_accounts WHERE profile_id = ?",
+                (profile_id,),
+            ).fetchone()
+            if not account or not _verify_password(current_password, account["password_hash"]):
+                return False
+            conn.execute(
+                "UPDATE local_auth_accounts SET password_hash = ? WHERE profile_id = ?",
+                (_hash_password(new_password), profile_id),
+            )
+            return True
+
     def update_profile(
         self,
         profile_id: str,
         display_name: str | None = None,
         avatar_color: str | None = None,
         daily_xp_goal: int | None = None,
+        avatar_data_url: str | None = None,
     ) -> dict[str, Any]:
         with self.connect() as conn:
             row = conn.execute("SELECT id FROM profiles WHERE id = ?", (profile_id,)).fetchone()
@@ -278,6 +421,9 @@ class Database:
             if daily_xp_goal is not None:
                 updates.append("daily_xp_goal = ?")
                 values.append(daily_xp_goal)
+            if avatar_data_url is not None:
+                updates.append("avatar_data_url = ?")
+                values.append(avatar_data_url)
             if updates:
                 values.append(profile_id)
                 conn.execute(

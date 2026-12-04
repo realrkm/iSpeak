@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Flame, Plus, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { Check, ChevronDown, Flame, LogOut, Plus, Sparkles } from "lucide-react";
 import type { LanguageCode, Profile } from "@/lib/types";
 
 export interface ProfileSwitcherProps {
@@ -11,6 +12,7 @@ export interface ProfileSwitcherProps {
   onSelectProfile: (profileId: string) => void;
   onCreateNewProfile: () => void;
   onOpenProfile: () => void;
+  onSignOut: () => void;
 }
 
 function getCleanName(name: string): string {
@@ -31,6 +33,7 @@ export function ProfileSwitcher({
   onSelectProfile,
   onCreateNewProfile,
   onOpenProfile,
+  onSignOut,
 }: ProfileSwitcherProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -63,7 +66,7 @@ export function ProfileSwitcher({
             background: `linear-gradient(135deg, ${activeProfile.avatar_color || "#4338CA"}, #7C3AED)`,
           }}
         >
-          {getInitials(activeProfile.display_name)}
+          {activeProfile.avatar_data_url ? <Image src={activeProfile.avatar_data_url} alt="" width={36} height={36} unoptimized className="h-full w-full object-cover" /> : getInitials(activeProfile.display_name)}
         </span>
         <span className="text-studio-primary hidden max-w-[110px] truncate text-sm font-bold sm:inline">
           {shortName}
@@ -99,7 +102,7 @@ export function ProfileSwitcher({
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                       style={{ backgroundColor: prof.avatar_color || "#4338CA" }}
                     >
-                      {getInitials(prof.display_name)}
+                      {prof.avatar_data_url ? <Image src={prof.avatar_data_url} alt="" width={32} height={32} unoptimized className="h-full w-full object-cover" /> : getInitials(prof.display_name)}
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-bold">{prof.display_name}</div>
@@ -141,6 +144,17 @@ export function ProfileSwitcher({
             >
               <Plus className="h-4 w-4" />
               New Learner Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onSignOut();
+              }}
+              className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-500/10"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
             </button>
           </div>
         </div>
