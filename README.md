@@ -28,10 +28,11 @@
 5. [Curated Curriculum Matrix (24 Tracks)](#curated-curriculum-matrix-24-tracks)
 6. [Local SQLite Persistence & FSRS Spaced Repetition](#local-sqlite-persistence--fsrs-spaced-repetition)
 7. [Quick Start & Offline Model Provisioning](#quick-start--offline-model-provisioning)
-8. [API Reference](#api-reference)
-9. [Repository Structure](#repository-structure)
-10. [AI Agent Maintenance Skills & Guidelines](#ai-agent-maintenance-skills--guidelines)
-11. [Testing & Verification](#testing--verification)
+8. [Rebuilding the Production Bundle](#rebuilding-the-production-bundle)
+9. [API Reference](#api-reference)
+10. [Repository Structure](#repository-structure)
+11. [AI Agent Maintenance Skills & Guidelines](#ai-agent-maintenance-skills--guidelines)
+12. [Testing & Verification](#testing--verification)
 
 ---
 
@@ -261,6 +262,30 @@ Download weights once into `models/` via either:
   ```
 - In **Offline AI**, download a Piper voice model to install that voice and its config automatically. Available voices include Latin American/Castilian Spanish, Mandarin, French, and Kiswahili. Japanese Piper weights are not present in the official Piper catalog; Kokoro neural Japanese requires a compatible `kokoro-onnx` and `onnxruntime` install. This workspace is on Python 3.15, which has no matching ONNX Runtime wheel, so Japanese speech requires a locally installed browser voice until Kokoro can run in a supported Python environment.
 - *(Optional)* Place precompiled `llama-server.exe` from [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) inside `models/` alongside `gemma-3-4b-it-Q4_K_M.gguf`, and `start_ispeak.ps1` will automatically boot the local Google Gemma MoE server on `http://127.0.0.1:8081`.
+
+---
+
+## Rebuilding the Production Bundle
+
+The production bundle is the Next.js frontend output generated in `frontend/.next/`. From the repository root, run:
+
+```powershell
+Set-Location .\frontend
+
+# Only needed if frontend dependencies are not installed yet or package-lock.json changed
+npm ci
+
+npm run build
+Set-Location ..
+```
+
+After the build succeeds, start or restart iSpeak to serve the rebuilt frontend:
+
+```powershell
+.\scripts\start_ispeak.ps1
+```
+
+`npm run build` rebuilds the frontend only. It does not package the Python backend, model weights, certificates, or local learner data into a standalone installer; those remain separate parts of the local iSpeak setup. For frontend development without a production build, use `npm run dev` from `frontend/`.
 
 ---
 
