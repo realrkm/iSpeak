@@ -118,7 +118,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={onRetryBackend}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-rose-500"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Retry Connection
                 </button>

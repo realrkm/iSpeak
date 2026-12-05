@@ -15,7 +15,7 @@ export interface VoiceOrbProps {
 export function VoiceOrb({
   state,
   volume,
-  accentHex = "#4338CA",
+  accentHex = "#0B7285",
   onToggle,
   vadEnabled,
   compact = false,
@@ -31,10 +31,10 @@ export function VoiceOrb({
     state === "listening"
       ? "linear-gradient(135deg, #E11D48 0%, #F59E0B 100%)"
       : state === "speaking"
-        ? "linear-gradient(135deg, #16A34A 0%, #4338CA 100%)"
+        ? "linear-gradient(135deg, #16A34A 0%, #0B7285 100%)"
         : state === "thinking"
-          ? "linear-gradient(135deg, #7C3AED 0%, #4338CA 100%)"
-          : `linear-gradient(135deg, ${accentHex} 0%, #7C3AED 100%)`;
+          ? "linear-gradient(135deg, #38B9CF 0%, #0B7285 100%)"
+          : `linear-gradient(135deg, ${accentHex} 0%, #38B9CF 100%)`;
 
   const statusPill =
     state === "listening"
@@ -47,7 +47,7 @@ export function VoiceOrb({
       : state === "thinking"
         ? {
             text: "Processing · Gemma MoE Experts Routing...",
-            cls: "bg-violet-500/12 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300",
+            cls: "bg-brand-500/12 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300",
           }
         : state === "speaking"
           ? {
@@ -56,7 +56,7 @@ export function VoiceOrb({
             }
           : {
               text: vadEnabled ? "Ready · Tap orb for Hands-Free" : "Ready · Tap orb (Push-to-Talk)",
-              cls: "bg-indigo-500/10 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300",
+              cls: "bg-brand-500/10 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300",
             };
 
   const outerSize = compact ? "h-20 w-20" : "h-24 w-24";
@@ -68,7 +68,7 @@ export function VoiceOrb({
         type="button"
         onClick={onToggle}
         aria-label={state === "listening" ? "Stop recording" : "Start speaking"}
-        className={`group relative flex ${outerSize} items-center justify-center rounded-full transition-transform duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/35`}
+        className={`group relative flex ${outerSize} items-center justify-center rounded-full transition-transform duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/35`}
         style={{ transform: `scale(${scale})` }}
       >
         {/* Ambient Glow Ring */}
@@ -88,7 +88,7 @@ export function VoiceOrb({
               ? "border-rose-400/60"
               : state === "speaking"
                 ? "border-emerald-400/60"
-                : "border-indigo-400/30 group-hover:border-indigo-400/60"
+                : "border-brand-400/30 group-hover:border-brand-400/60"
           }`}
         />
 
@@ -110,7 +110,7 @@ export function VoiceOrb({
       </button>
 
       <span
-        className={`inline-flex items-center rounded-full px-3 py-1 text-center text-xs font-bold ${statusPill.cls}`}
+        className={`inline-flex items-center rounded-full px-3 py-1 text-center text-xs font-semibold ${statusPill.cls}`}
       >
         {statusPill.text}
       </span>

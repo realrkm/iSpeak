@@ -11,66 +11,63 @@ export interface LanguageTheme {
   bannerGradient: string;
 }
 
+/** One calm, deep-petrol hero for every language (flag + skyline carry the identity). */
+const HERO_GRADIENT = "linear-gradient(120deg, #0A2530 0%, #0B3B4A 58%, #0B5668 100%)";
+
 export const LANGUAGE_THEMES: Record<LanguageCode, LanguageTheme> = {
   en: {
     code: "en",
     name: "English",
     englishName: "English",
-    hex: "#2563EB",
+    hex: "#0B7285",
     secondaryHex: "#DC2626",
-    softBg: "rgba(37, 99, 235, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #2563EB 0%, #60A5FA 36%, #DC2626 72%, #1E3A8A 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
   es: {
     code: "es",
     name: "Español",
     englishName: "Spanish",
-    hex: "#4338CA",
+    hex: "#0B7285",
     secondaryHex: "#F59E0B",
-    softBg: "rgba(67, 56, 202, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #F97316 0%, #EC4899 36%, #7C3AED 72%, #312E81 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
   ja: {
     code: "ja",
     name: "日本語",
     englishName: "Japanese",
-    hex: "#4338CA",
+    hex: "#0B7285",
     secondaryHex: "#EC4899",
-    softBg: "rgba(67, 56, 202, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #FB7185 0%, #D946EF 38%, #6366F1 74%, #1E1B4B 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
   zh: {
     code: "zh",
     name: "中文",
     englishName: "Mandarin Chinese",
-    hex: "#4338CA",
+    hex: "#0B7285",
     secondaryHex: "#E11D48",
-    softBg: "rgba(67, 56, 202, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #EF4444 0%, #F59E0B 34%, #7C3AED 72%, #312E81 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
   sw: {
     code: "sw",
     name: "Kiswahili",
     englishName: "Kiswahili",
-    hex: "#4338CA",
+    hex: "#0B7285",
     secondaryHex: "#16A34A",
-    softBg: "rgba(67, 56, 202, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #F59E0B 0%, #10B981 36%, #4338CA 74%, #1E1B4B 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
   fr: {
     code: "fr",
     name: "Français",
     englishName: "French",
-    hex: "#4338CA",
+    hex: "#0B7285",
     secondaryHex: "#2563EB",
-    softBg: "rgba(67, 56, 202, 0.09)",
-    bannerGradient:
-      "linear-gradient(115deg, #3B82F6 0%, #8B5CF6 42%, #4338CA 76%, #1E1B4B 100%)",
+    softBg: "rgba(11, 114, 133, 0.08)",
+    bannerGradient: HERO_GRADIENT,
   },
 };
 
@@ -172,27 +169,27 @@ export function CulturalSkyline({ code }: { code: LanguageCode }) {
       viewBox="0 0 540 190"
       fill="none"
       aria-hidden="true"
-      className="pointer-events-none absolute right-0 bottom-0 h-full w-auto max-w-[65%] select-none opacity-90"
+      className="pointer-events-none absolute right-0 bottom-0 h-full w-auto max-w-[65%] select-none text-white opacity-[0.13]"
     >
       {/* Warm golden sun disc */}
       <circle cx="388" cy="112" r="56" fill="url(#sun-glow)" opacity="0.72" />
       <defs>
         <radialGradient id="sun-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0%" stopColor="#FDE047" />
-          <stop offset="65%" stopColor="#FB923C" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#FB923C" stopOpacity="0" />
+          <stop offset="0%" stopColor="#99F6E4" />
+          <stop offset="65%" stopColor="#2DD4BF" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0" />
         </radialGradient>
       </defs>
 
       {/* Distant horizon hills / clouds */}
       <path
         d="M10 190 C90 155, 180 148, 270 164 C350 176, 440 142, 540 158 L540 190 Z"
-        fill="#2E1065"
+        fill="currentColor"
         opacity="0.38"
       />
 
       {code === "es" && (
-        <g fill="#3B1D7A">
+        <g fill="currentColor">
           {/* Sagrada Familia & Spanish Cathedral Spires */}
           <path d="M180 190V145H215V190H180Z" opacity="0.65" />
           <path d="M235 190V125L242 52L249 125V190H235Z" />
@@ -208,7 +205,7 @@ export function CulturalSkyline({ code }: { code: LanguageCode }) {
       )}
 
       {code === "ja" && (
-        <g fill="#311B6E">
+        <g fill="currentColor">
           {/* Mt. Fuji + Five-story Pagoda + Torii */}
           <path d="M145 190L245 86H278L378 190H145Z" opacity="0.45" />
           <path d="M232 100L245 86H278L291 100L276 96L262 103L248 96L232 100Z" fill="#FFF" opacity="0.55" />
@@ -225,7 +222,7 @@ export function CulturalSkyline({ code }: { code: LanguageCode }) {
       )}
 
       {code === "zh" && (
-        <g fill="#3B1D7A">
+        <g fill="currentColor">
           {/* Temple of Heaven triple roof + Oriental Pearl silhouette */}
           <path d="M225 138L275 112L325 138H225Z" />
           <path d="M238 114L275 90L312 114H238Z" />
@@ -240,14 +237,14 @@ export function CulturalSkyline({ code }: { code: LanguageCode }) {
       )}
 
       {code === "sw" && (
-        <g fill="#2E1B69">
+        <g fill="currentColor">
           {/* KICC Tower + East African Skyline & Acacia Silhouette */}
           <ellipse cx="282" cy="74" rx="22" ry="6" />
           <rect x="268" y="76" width="28" height="114" />
           <rect x="230" y="114" width="28" height="76" opacity="0.8" />
           <rect x="308" y="102" width="26" height="88" opacity="0.85" />
           {/* Acacia tree */}
-          <path d="M432 190V142L414 126M432 146L452 128" stroke="#2E1B69" strokeWidth="5" />
+          <path d="M432 190V142L414 126M432 146L452 128" stroke="currentColor" strokeWidth="5" />
           <ellipse cx="432" cy="122" rx="42" ry="9" />
           <ellipse cx="408" cy="128" rx="22" ry="6" />
           <ellipse cx="456" cy="127" rx="24" ry="6" />
@@ -255,19 +252,19 @@ export function CulturalSkyline({ code }: { code: LanguageCode }) {
       )}
 
       {code === "fr" && (
-        <g fill="#311B6E">
+        <g fill="currentColor">
           {/* Eiffel Tower & Parisian Rooftops */}
           <path d="M286 24H292L302 115L324 190H306L296 152H282L272 190H254L276 115L286 24Z" />
           <rect x="272" y="112" width="34" height="6" />
           <rect x="264" y="146" width="50" height="7" />
           <path d="M365 190V132L385 116L405 132V190H365Z" opacity="0.85" />
           <rect x="415" y="126" width="68" height="64" opacity="0.85" />
-          <rect x="436" y="148" width="24" height="42" fill="#4C1D95" opacity="0.5" />
+          <rect x="436" y="148" width="24" height="42" fill="currentColor" opacity="0.5" />
         </g>
       )}
 
       {/* Foreground city base */}
-      <path d="M120 190C210 174 360 170 540 178V190H120Z" fill="#1E1B4B" opacity="0.7" />
+      <path d="M120 190C210 174 360 170 540 178V190H120Z" fill="currentColor" opacity="0.7" />
     </svg>
   );
 }
@@ -278,7 +275,7 @@ export function WorldMapWatermark() {
       viewBox="0 0 380 150"
       fill="currentColor"
       aria-hidden="true"
-      className="pointer-events-none select-none text-indigo-900/[0.06] dark:text-indigo-300/[0.06]"
+      className="pointer-events-none select-none text-slate-900/[0.05] dark:text-white/[0.05]"
     >
       <path d="M28 32c18-8 44-6 58 6 8 7 4 19-6 25-12 7-15 16-9 27 5 9 14 14 11 26-3 12-16 19-25 11-8-7-10-21-17-30-9-11-24-15-26-31-2-14 3-28 14-34z" />
       <path d="M148 22c24-7 58-5 82 5 19 8 36 18 56 16 18-2 36 8 42 23 5 13-6 26-20 29-16 3-31-4-46 3-12 6-14 22-26 28-14 7-31-2-36-16-4-12 4-25-6-34-11-9-29-4-41-13-11-9-14-34-5-41z" />

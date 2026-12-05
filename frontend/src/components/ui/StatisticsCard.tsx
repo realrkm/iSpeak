@@ -18,9 +18,9 @@ export function StatisticsCard({
   value,
   sublabel,
   icon,
-  iconBgClass = "bg-indigo-600/12 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300",
+  iconBgClass = "bg-brand-600/12 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300",
   progressPct,
-  progressBarClass = "bg-gradient-to-r from-[#4338CA] to-[#7C3AED]",
+  progressBarClass = "bg-(--primary)",
   watermark,
 }: StatisticsCardProps) {
   return (
@@ -43,13 +43,13 @@ export function StatisticsCard({
           </div>
           <div>
             <div className="text-studio-muted text-xs font-semibold">{label}</div>
-            <div className="text-studio-primary mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">
+            <div className="text-studio-primary mt-0.5 text-xl font-bold tracking-tight sm:text-2xl">
               {value}
             </div>
           </div>
         </div>
         {sublabel && (
-          <span className="text-studio-muted relative z-10 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold">
+          <span className="text-studio-muted relative z-10 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-semibold">
             {sublabel}
           </span>
         )}

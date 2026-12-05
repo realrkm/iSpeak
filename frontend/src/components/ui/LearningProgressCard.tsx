@@ -45,7 +45,7 @@ export function LearningProgressCard({
   return (
     <section
       aria-label="Featured Learning Progress"
-      className="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-7"
+      className="relative overflow-hidden rounded-[20px] p-6 text-white shadow-[0_12px_30px_-14px_rgba(10,37,48,0.55)] sm:p-7"
       style={{ background: theme.bannerGradient }}
     >
       {/* Decorative Cultural Skyline */}
@@ -59,12 +59,12 @@ export function LearningProgressCard({
           </div>
 
           <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white/95">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white/95">
               <span>{theme.englishName}</span>
               <span>•</span>
               <span>{cefrLevel}</span>
               {examBadge && (
-                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide backdrop-blur-xs">
+                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide backdrop-blur-xs">
                   {examBadge}
                 </span>
               )}
@@ -75,19 +75,19 @@ export function LearningProgressCard({
               )}
             </div>
 
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-[28px] sm:leading-tight">
+            <h2 className="text-2xl tracking-tight sm:text-[28px] sm:leading-tight">
               {headline}
             </h2>
 
             {/* Progress Bar + Percentage */}
             <div className="flex max-w-md items-center gap-3 pt-0.5">
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/28 p-0.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/18">
                 <div
-                  className="h-full rounded-full bg-white shadow-xs transition-all duration-500"
+                  className="h-full rounded-full bg-[#5EEAD4] transition-all duration-500"
                   style={{ width: `${Math.max(pct, completed > 0 ? 6 : 0)}%` }}
                 />
               </div>
-              <span className="text-sm font-extrabold text-white">{pct}%</span>
+              <span className="text-sm font-semibold text-white">{pct}%</span>
             </div>
 
             {/* Bottom Metadata */}
@@ -109,11 +109,11 @@ export function LearningProgressCard({
           <button
             type="button"
             onClick={onContinueLearning}
-            className="inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-sm font-extrabold text-[#1E1B4B] shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-50 active:translate-y-0"
+            className="inline-flex min-h-[46px] items-center gap-2.5 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-(--ink) shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition hover:bg-brand-50"
           >
-            <Play className="h-4 w-4 fill-[#4338CA] text-[#4338CA]" />
+            <Play className="h-4 w-4 fill-(--primary-text) text-(--primary-text)" />
             <span>Continue Learning</span>
-            <ArrowRight className="h-4 w-4 text-[#4338CA]" />
+            <ArrowRight className="h-4 w-4 text-(--primary-text)" />
           </button>
         </div>
       </div>

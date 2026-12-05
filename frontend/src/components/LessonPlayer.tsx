@@ -58,7 +58,7 @@ export function LessonPlayer({
   languageCode,
   dialectVariant,
   cefrLevel,
-  accentHex = "#4338CA",
+  accentHex = "#0B7285",
   onExit,
   onCompleted,
 }: LessonPlayerProps) {
@@ -244,13 +244,13 @@ export function LessonPlayer({
   if (completionBanner) {
     return (
       <div className="m3-card mx-auto my-6 max-w-xl rounded-3xl p-8 text-center shadow-2xl">
-        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 text-emerald-600 dark:text-emerald-400">
+        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/20 to-brand-500/20 text-emerald-600 dark:text-emerald-400">
           <Crown className="h-10 w-10 fill-amber-400 text-amber-500" />
         </div>
-        <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">
+        <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
           Stage Completed ✓
         </span>
-        <h2 className="text-studio-primary mt-3 text-2xl font-extrabold">
+        <h2 className="text-studio-primary mt-3 text-2xl font-bold">
           Great work on {lesson.title}!
         </h2>
         <p className="text-studio-secondary mt-2 text-sm">
@@ -260,19 +260,19 @@ export function LessonPlayer({
         <div className="mt-6 grid grid-cols-3 gap-3">
           <div className="m3-subcard rounded-2xl p-4">
             <div className="text-studio-muted text-xs font-semibold">Overall Score</div>
-            <div className="text-studio-primary mt-1 text-2xl font-extrabold">
+            <div className="text-studio-primary mt-1 text-2xl font-bold">
               {completionBanner.score}%
             </div>
           </div>
           <div className="m3-subcard rounded-2xl p-4">
             <div className="text-studio-muted text-xs font-semibold">XP Earned</div>
-            <div className="mt-1 text-2xl font-extrabold text-amber-500">
+            <div className="mt-1 text-2xl font-bold text-amber-500">
               +{completionBanner.xp}
             </div>
           </div>
           <div className="m3-subcard rounded-2xl p-4">
             <div className="text-studio-muted text-xs font-semibold">Crowns</div>
-            <div className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            <div className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
               {completionBanner.crowns} / 3
             </div>
           </div>
@@ -281,7 +281,7 @@ export function LessonPlayer({
         <button
           type="button"
           onClick={onExit}
-          className="m3-btn-primary mt-7 w-full rounded-full py-3.5 text-sm font-extrabold text-white"
+          className="m3-btn-primary mt-7 w-full rounded-full py-3.5 text-sm font-semibold text-white"
         >
           Return to Learning Path
         </button>
@@ -297,13 +297,13 @@ export function LessonPlayer({
           <button
             type="button"
             onClick={onExit}
-            className="m3-subcard text-studio-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold hover:border-indigo-400"
+            className="m3-subcard text-studio-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold hover:border-brand-400"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Path
           </button>
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide uppercase">
-              <span className="rounded-full bg-indigo-600/12 px-2.5 py-0.5 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+              <span className="rounded-full bg-brand-600/12 px-2.5 py-0.5 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                 Unit {unit.order} · {unit.cefr_level}
               </span>
               <span className="text-studio-muted">{unit.exam_badge}</span>
@@ -312,7 +312,7 @@ export function LessonPlayer({
                 {lesson.stage_type.replace("_", " ")}
               </span>
             </div>
-            <h2 className="text-studio-primary mt-0.5 text-lg font-extrabold sm:text-xl">
+            <h2 className="text-studio-primary mt-0.5 text-lg font-bold sm:text-xl">
               {lesson.title}
             </h2>
           </div>
@@ -324,9 +324,9 @@ export function LessonPlayer({
             <button
               type="button"
               onClick={() => setShowPhonetics((v) => !v)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 showPhonetics
-                  ? "bg-indigo-600/12 text-[#4338CA] ring-1 ring-indigo-500/35 dark:bg-indigo-500/20 dark:text-indigo-300"
+                  ? "bg-brand-600/12 text-(--primary-text) ring-1 ring-brand-500/35 dark:bg-brand-500/20 dark:text-brand-300"
                   : "m3-subcard text-studio-muted"
               }`}
             >
@@ -335,7 +335,7 @@ export function LessonPlayer({
             <button
               type="button"
               onClick={() => setShowEnglish((v) => !v)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 showEnglish
                   ? "bg-emerald-500/12 text-emerald-700 ring-1 ring-emerald-500/35 dark:bg-emerald-500/20 dark:text-emerald-300"
                   : "m3-subcard text-studio-muted"
@@ -346,7 +346,7 @@ export function LessonPlayer({
             <button
               type="button"
               onClick={() => setAudioFirst((v) => !v)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 audioFirst
                   ? "bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/35 dark:bg-amber-500/20 dark:text-amber-300"
                   : "m3-subcard text-studio-muted"
@@ -362,8 +362,8 @@ export function LessonPlayer({
       {lesson.stage_type === "vocab_builder" && (
         <div className="space-y-5">
           {lesson.grammar_note && (
-            <div className="m3-card rounded-3xl border-l-4 border-l-[#4338CA] p-5">
-              <div className="mb-1 text-xs font-extrabold tracking-wider text-[#4338CA] uppercase dark:text-indigo-300">
+            <div className="m3-card rounded-3xl border-l-4 border-l-(--primary) p-5">
+              <div className="mb-1 text-xs font-semibold tracking-wider text-(--primary-text) uppercase dark:text-brand-300">
                 Grammar, Sound &amp; Register Spotlight
               </div>
               <p className="text-studio-primary text-sm leading-relaxed sm:text-[15px]">
@@ -395,7 +395,7 @@ export function LessonPlayer({
                   key={tab.id}
                   type="button"
                   onClick={() => setVocabMode(tab.id)}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                     vocabMode === tab.id
                       ? "m3-btn-primary text-white"
                       : "text-studio-secondary hover:text-studio-primary"
@@ -408,7 +408,7 @@ export function LessonPlayer({
             </div>
 
             {(quizScore !== null || gameScore !== null) && (
-              <span className="rounded-full bg-emerald-500/12 px-3.5 py-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">
+              <span className="rounded-full bg-emerald-500/12 px-3.5 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
                 {quizScore !== null ? `Quiz ${quizScore}%` : ""}
                 {quizScore !== null && gameScore !== null ? " · " : ""}
                 {gameScore !== null ? `Games ${gameScore}%` : ""}
@@ -474,11 +474,11 @@ export function LessonPlayer({
                           </button>
                         ) : (
                           <>
-                            <div className="text-studio-primary text-xl font-extrabold leading-relaxed sm:text-2xl">
+                            <div className="text-studio-primary text-xl font-bold leading-relaxed sm:text-2xl">
                               {item.target}
                             </div>
                             {showPhonetics && (
-                              <div className="text-sm font-bold text-[#4338CA] dark:text-indigo-300">
+                              <div className="text-sm font-semibold text-(--primary-text) dark:text-brand-300">
                                 {item.phonetic}
                               </div>
                             )}
@@ -503,14 +503,14 @@ export function LessonPlayer({
                         <button
                           type="button"
                           onClick={() => playPhrase(item.target, 1.0)}
-                          className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
+                          className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-brand-400"
                         >
-                          <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> 1.0x
+                          <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" /> 1.0x
                         </button>
                         <button
                           type="button"
                           onClick={() => playPhrase(item.target, 0.7)}
-                          className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-amber-600 dark:text-amber-300"
+                          className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300"
                         >
                           <Gauge className="h-4 w-4" /> 0.7x Slow
                         </button>
@@ -524,9 +524,9 @@ export function LessonPlayer({
                             key={ti}
                             type="button"
                             onClick={() => setActiveToken(tok)}
-                            className="m3-subcard text-studio-primary rounded-xl px-3 py-1.5 text-xs font-semibold transition hover:border-[#4338CA]"
+                            className="m3-subcard text-studio-primary rounded-xl px-3 py-1.5 text-xs font-semibold transition hover:border-(--primary)"
                           >
-                            <span className="font-extrabold">{tok.text}</span>
+                            <span className="font-bold">{tok.text}</span>
                             <span className="text-studio-muted ml-1.5">({tok.pos})</span>
                           </button>
                         ))}
@@ -541,8 +541,8 @@ export function LessonPlayer({
           {activeToken && (
             <div className="m3-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-emerald-500/35 bg-emerald-500/[0.06] p-4 text-sm">
               <div>
-                <span className="text-studio-primary font-extrabold">{activeToken.text}</span>
-                <span className="mx-2 font-bold text-[#4338CA] dark:text-indigo-300">
+                <span className="text-studio-primary font-bold">{activeToken.text}</span>
+                <span className="mx-2 font-bold text-(--primary-text) dark:text-brand-300">
                   {activeToken.phonetic}
                 </span>
                 <span className="text-studio-secondary">— {activeToken.meaning}</span>
@@ -550,7 +550,7 @@ export function LessonPlayer({
               <button
                 type="button"
                 onClick={() => playPhrase(activeToken.text, 0.8)}
-                className="m3-btn-tonal rounded-xl px-3.5 py-1.5 text-xs font-extrabold"
+                className="m3-btn-tonal rounded-xl px-3.5 py-1.5 text-xs font-semibold"
               >
                 Hear Word
               </button>
@@ -562,7 +562,7 @@ export function LessonPlayer({
               type="button"
               disabled={completing}
               onClick={() => void finishLesson()}
-              className="m3-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-white disabled:opacity-50"
+              className="m3-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               {completing ? "Saving Progress..." : `Complete Stage (+${lesson.xp_reward} XP)`}
@@ -578,19 +578,19 @@ export function LessonPlayer({
             <div className="m3-card space-y-4 rounded-3xl p-6">
               {/* Exercise Progress Bar */}
               <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-                  <span className="text-[#4338CA] uppercase dark:text-indigo-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <span className="text-(--primary-text) uppercase dark:text-brand-300">
                     Exercise {stepIdx + 1} of {Math.max(totalDrillCount, 1)}
                   </span>
                   {lesson.focus_feature && (
-                    <span className="rounded-full bg-indigo-600/10 px-3 py-1 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+                    <span className="rounded-full bg-brand-600/10 px-3 py-1 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                       {lesson.focus_feature}
                     </span>
                   )}
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-500/12">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-brand-500/12">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+                    className="h-full rounded-full bg-(--primary) transition-all duration-300"
                     style={{
                       width: `${Math.round(((stepIdx + 1) / Math.max(totalDrillCount, 1)) * 100)}%`,
                     }}
@@ -601,14 +601,14 @@ export function LessonPlayer({
               {lesson.stage_type === "guided_speaking" && currentPrompts[stepIdx] ? (
                 <div className="space-y-4 pt-1">
                   <div className="m3-subcard rounded-2xl p-4">
-                    <div className="mb-1 text-xs font-extrabold text-amber-600 uppercase dark:text-amber-400">
+                    <div className="mb-1 text-xs font-semibold text-amber-600 uppercase dark:text-amber-400">
                       Tutor Prompt
                     </div>
-                    <div className="text-studio-primary text-xl font-extrabold">
+                    <div className="text-studio-primary text-xl font-bold">
                       {currentPrompts[stepIdx].prompt_target}
                     </div>
                     {showPhonetics && (
-                      <div className="mt-1 text-xs font-bold text-[#4338CA] dark:text-indigo-300">
+                      <div className="mt-1 text-xs font-semibold text-(--primary-text) dark:text-brand-300">
                         {currentPrompts[stepIdx].prompt_phonetic}
                       </div>
                     )}
@@ -620,22 +620,22 @@ export function LessonPlayer({
                     <button
                       type="button"
                       onClick={() => playPhrase(currentPrompts[stepIdx].prompt_target, 0.95)}
-                      className="m3-card text-studio-primary mt-3 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
+                      className="m3-card text-studio-primary mt-3 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-brand-400"
                     >
-                      <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" />
+                      <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" />
                       Play Tutor Prompt
                     </button>
                   </div>
 
                   <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
-                    <div className="mb-1 text-xs font-extrabold text-emerald-700 uppercase dark:text-emerald-300">
+                    <div className="mb-1 text-xs font-semibold text-emerald-700 uppercase dark:text-emerald-300">
                       Target Spoken Response
                     </div>
-                    <div className="text-studio-primary text-lg font-extrabold sm:text-xl">
+                    <div className="text-studio-primary text-lg font-bold sm:text-xl">
                       {currentPrompts[stepIdx].expected_target}
                     </div>
                     {showPhonetics && (
-                      <div className="mt-1 text-xs font-bold text-[#4338CA] dark:text-indigo-300">
+                      <div className="mt-1 text-xs font-semibold text-(--primary-text) dark:text-brand-300">
                         {currentPrompts[stepIdx].expected_phonetic}
                       </div>
                     )}
@@ -648,15 +648,15 @@ export function LessonPlayer({
                       <button
                         type="button"
                         onClick={() => playPhrase(currentPrompts[stepIdx].expected_target, 1.0)}
-                        className="m3-card text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+                        className="m3-card text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
                       >
-                        <Volume2 className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+                        <Volume2 className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
                         1.0x Reference
                       </button>
                       <button
                         type="button"
                         onClick={() => playPhrase(currentPrompts[stepIdx].expected_target, 0.7)}
-                        className="m3-card inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-300"
+                        className="m3-card inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300"
                       >
                         <Gauge className="h-3.5 w-3.5" />
                         0.7x Slow
@@ -666,11 +666,11 @@ export function LessonPlayer({
                 </div>
               ) : currentItems[stepIdx] ? (
                 <div className="space-y-3 pt-1">
-                  <div className="text-studio-primary text-2xl font-extrabold sm:text-3xl">
+                  <div className="text-studio-primary text-2xl font-bold sm:text-3xl">
                     {currentItems[stepIdx].target}
                   </div>
                   {showPhonetics && (
-                    <div className="text-sm font-bold text-[#4338CA] dark:text-indigo-300">
+                    <div className="text-sm font-semibold text-(--primary-text) dark:text-brand-300">
                       {currentItems[stepIdx].phonetic}
                     </div>
                   )}
@@ -691,14 +691,14 @@ export function LessonPlayer({
                     <button
                       type="button"
                       onClick={() => playPhrase(currentItems[stepIdx].target, 1.0)}
-                      className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold hover:border-indigo-400"
+                      className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold hover:border-brand-400"
                     >
-                      <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> Native 1.0x
+                      <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" /> Native 1.0x
                     </button>
                     <button
                       type="button"
                       onClick={() => playPhrase(currentItems[stepIdx].target, 0.7)}
-                      className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-amber-600 dark:text-amber-300"
+                      className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300"
                     >
                       <Gauge className="h-4 w-4" /> Slow 0.7x
                     </button>
@@ -723,13 +723,13 @@ export function LessonPlayer({
           <div className="m3-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-5">
             <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <span className="text-studio-muted text-xs font-extrabold tracking-wider uppercase">
+                <span className="text-studio-muted text-xs font-semibold tracking-wider uppercase">
                   Voice Studio Capture
                 </span>
                 <button
                   type="button"
                   onClick={() => setVadEnabled((v) => !v)}
-                  className="m3-btn-tonal rounded-full px-3 py-1 text-xs font-bold"
+                  className="m3-btn-tonal rounded-full px-3 py-1 text-xs font-semibold"
                 >
                   {vadEnabled ? "Hands-Free VAD" : "Push-to-Talk"}
                 </button>
@@ -746,7 +746,7 @@ export function LessonPlayer({
               </div>
 
               {interimText && (
-                <div className="m3-subcard rounded-2xl p-3 text-center text-sm font-bold text-[#4338CA] dark:text-indigo-300">
+                <div className="m3-subcard rounded-2xl p-3 text-center text-sm font-semibold text-(--primary-text) dark:text-brand-300">
                   “{interimText}”
                 </div>
               )}
@@ -763,7 +763,7 @@ export function LessonPlayer({
                       if (e.key === "Enter") void handleEvaluateDrill(manualText, null);
                     }}
                     placeholder="Speak above or type here..."
-                    className="m3-subcard text-studio-primary flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-[#4338CA] focus:outline-none"
+                    className="m3-subcard text-studio-primary flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-(--primary) focus:outline-none"
                   />
                   <button
                     type="button"
@@ -786,7 +786,7 @@ export function LessonPlayer({
                     setStepIdx((i) => Math.max(0, i - 1));
                     setLastReport(null);
                   }}
-                  className="m3-subcard text-studio-primary rounded-full px-4 py-3 text-xs font-extrabold"
+                  className="m3-subcard text-studio-primary rounded-full px-4 py-3 text-xs font-semibold"
                 >
                   ← Prev
                 </button>
@@ -799,7 +799,7 @@ export function LessonPlayer({
                     setStepIdx((i) => i + 1);
                     setLastReport(null);
                   }}
-                  className="m3-btn-primary flex-1 rounded-full py-3 text-sm font-extrabold text-white"
+                  className="m3-btn-primary flex-1 rounded-full py-3 text-sm font-semibold text-white"
                 >
                   Next Exercise →
                 </button>
@@ -808,7 +808,7 @@ export function LessonPlayer({
                   type="button"
                   disabled={completing}
                   onClick={() => void finishLesson()}
-                  className="m3-btn-primary flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-extrabold text-white disabled:opacity-50"
+                  className="m3-btn-primary flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-white disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   {completing ? "Saving..." : "Complete & Log Lesson"}

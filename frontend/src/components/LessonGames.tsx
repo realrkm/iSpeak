@@ -53,7 +53,7 @@ function deterministicShuffle<T>(arr: T[], seed: number): T[] {
 
 export function LessonGames({
   items,
-  accentHex = "#4338CA",
+  accentHex = "#0B7285",
   onPlayAudio,
   onGameScore,
   onMistake,
@@ -338,7 +338,7 @@ export function LessonGames({
               key={m.id}
               type="button"
               onClick={() => setGameMode(m.id)}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
                 gameMode === m.id ? "m3-btn-primary text-white" : "m3-subcard text-studio-secondary hover:text-studio-primary"
               }`}
             >
@@ -346,7 +346,7 @@ export function LessonGames({
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-500">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-500">
           <Sparkles className="h-4 w-4" /> 5 Interactive Games
         </span>
       </div>
@@ -356,7 +356,7 @@ export function LessonGames({
         <div className="studio-card space-y-5 rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-studio-primary text-lg font-extrabold">Pairs Match Arena</h3>
+              <h3 className="text-studio-primary text-lg font-bold">Pairs Match Arena</h3>
               <p className="text-studio-secondary text-sm">
                 Match each target phrase/token to its English meaning and chain combos!
               </p>
@@ -379,14 +379,14 @@ export function LessonGames({
           {matchedPairIds.length === matchPairs.length && matchPairs.length > 0 ? (
             <div className="space-y-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-7 text-center">
               <Trophy className="mx-auto h-11 w-11 text-amber-500" />
-              <div className="text-studio-primary text-xl font-extrabold">Board Cleared!</div>
+              <div className="text-studio-primary text-xl font-bold">Board Cleared!</div>
               <p className="text-studio-secondary text-sm">
                 Matched all {matchPairs.length} pairs in {moves} moves!
               </p>
               <button
                 type="button"
                 onClick={resetMatch}
-                className="rounded-xl px-5 py-2.5 text-sm font-bold text-white"
+                className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
                 style={{ backgroundColor: accentHex }}
               >
                 Play Another Round
@@ -410,13 +410,13 @@ export function LessonGames({
                         : isWrong
                           ? "border-rose-500 bg-rose-500/15 text-rose-500 animate-pulse"
                           : isSelected
-                            ? "border-indigo-500 bg-indigo-500/15 text-studio-primary ring-2 ring-indigo-500/40"
-                            : "studio-subcard text-studio-primary hover:border-indigo-400"
+                            ? "border-brand-500 bg-brand-500/15 text-studio-primary ring-2 ring-brand-500/40"
+                            : "studio-subcard text-studio-primary hover:border-brand-400"
                     }`}
                   >
-                    <div className="text-[15px] font-bold leading-snug">{tile.label}</div>
+                    <div className="text-[15px] font-semibold leading-snug">{tile.label}</div>
                     {tile.side === "target" && tile.sublabel && !isMatched && (
-                      <div className="mt-1 text-xs font-medium text-indigo-500 dark:text-indigo-300">
+                      <div className="mt-1 text-xs font-medium text-brand-500 dark:text-brand-300">
                         {tile.sublabel}
                       </div>
                     )}
@@ -433,7 +433,7 @@ export function LessonGames({
         <div className="studio-card space-y-5 rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-studio-primary text-lg font-extrabold">Sentence &amp; Word-Order Puzzle</h3>
+              <h3 className="text-studio-primary text-lg font-bold">Sentence &amp; Word-Order Puzzle</h3>
               <p className="text-studio-secondary text-sm">
                 Tap tiles in exact native word order ({puzzleIdx + 1}/{builderPuzzles.length}).
               </p>
@@ -448,7 +448,7 @@ export function LessonGames({
           </div>
 
           <div className="studio-subcard rounded-2xl p-4">
-            <div className="text-studio-muted text-xs font-bold uppercase">Build This Meaning:</div>
+            <div className="text-studio-muted text-xs font-semibold uppercase">Build This Meaning:</div>
             <div className="text-studio-primary mt-1 text-lg font-bold">{activePuzzle.english}</div>
           </div>
 
@@ -464,7 +464,7 @@ export function LessonGames({
                     key={id}
                     type="button"
                     onClick={() => togglePuzzleTile(id)}
-                    className="rounded-xl px-4 py-2 text-[15px] font-bold text-white shadow"
+                    className="rounded-xl px-4 py-2 text-[15px] font-semibold text-white shadow"
                     style={{ backgroundColor: accentHex }}
                   >
                     {tile.text}
@@ -483,10 +483,10 @@ export function LessonGames({
                   type="button"
                   disabled={used}
                   onClick={() => togglePuzzleTile(tile.id)}
-                  className={`min-h-[44px] rounded-xl border px-4 py-2 text-[15px] font-bold transition ${
+                  className={`min-h-[44px] rounded-xl border px-4 py-2 text-[15px] font-semibold transition ${
                     used
                       ? "studio-subcard text-studio-muted opacity-35"
-                      : "studio-subcard text-studio-primary hover:border-indigo-400"
+                      : "studio-subcard text-studio-primary hover:border-brand-400"
                   }`}
                 >
                   {tile.text}
@@ -525,7 +525,7 @@ export function LessonGames({
                 type="button"
                 disabled={placedIds.length === 0}
                 onClick={checkPuzzle}
-                className="rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+                className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
                 style={{ backgroundColor: accentHex }}
               >
                 Check Order
@@ -538,7 +538,7 @@ export function LessonGames({
                   setPlacedIds([]);
                   setPuzzleStatus("playing");
                 }}
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white"
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Next Puzzle →
               </button>
@@ -552,7 +552,7 @@ export function LessonGames({
         <div className="studio-card space-y-5 rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-studio-primary text-lg font-extrabold">Fill-in-the-Blank Cloze Puzzle</h3>
+              <h3 className="text-studio-primary text-lg font-bold">Fill-in-the-Blank Cloze Puzzle</h3>
               <p className="text-studio-secondary text-sm">
                 Complete the missing keyword in context ({clozeIdx + 1}/{clozePuzzles.length}).
               </p>
@@ -567,11 +567,11 @@ export function LessonGames({
           </div>
 
           <div className="studio-subcard space-y-2 rounded-2xl p-5">
-            <div className="text-studio-primary text-xl font-extrabold leading-relaxed sm:text-2xl">
+            <div className="text-studio-primary text-xl font-bold leading-relaxed sm:text-2xl">
               {clozePick === activeCloze.answer ? activeCloze.fullTarget : activeCloze.masked}
             </div>
             <div className="text-studio-secondary text-sm">{activeCloze.english}</div>
-            <div className="text-xs font-semibold text-indigo-500 dark:text-indigo-300">
+            <div className="text-xs font-semibold text-brand-500 dark:text-brand-300">
               Clue: {activeCloze.hint}
             </div>
           </div>
@@ -597,12 +597,12 @@ export function LessonGames({
                       );
                     }
                   }}
-                  className={`min-h-[54px] rounded-2xl border px-4 py-3 text-[15px] font-bold transition ${
+                  className={`min-h-[54px] rounded-2xl border px-4 py-3 text-[15px] font-semibold transition ${
                     chosen && isRight
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-200"
                       : chosen && !isRight
                         ? "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-200"
-                        : "studio-subcard text-studio-primary hover:border-indigo-400"
+                        : "studio-subcard text-studio-primary hover:border-brand-400"
                   }`}
                 >
                   {opt}
@@ -619,7 +619,7 @@ export function LessonGames({
                   setClozeIdx((i) => (i + 1) % clozePuzzles.length);
                   setClozePick(null);
                 }}
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white"
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Next Cloze Sentence →
               </button>
@@ -633,7 +633,7 @@ export function LessonGames({
         <div className="studio-card space-y-5 rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-studio-primary text-lg font-extrabold">Memory Flip Concentration Grid</h3>
+              <h3 className="text-studio-primary text-lg font-bold">Memory Flip Concentration Grid</h3>
               <p className="text-studio-secondary text-sm">
                 Flip two hidden cards at a time to uncover matching Target Script &amp; English pairs!
               </p>
@@ -668,19 +668,19 @@ export function LessonGames({
                     solved
                       ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-200"
                       : revealed
-                        ? "border-indigo-500 bg-indigo-500/15 text-studio-primary shadow-md"
+                        ? "border-brand-500 bg-brand-500/15 text-studio-primary shadow-md"
                         : "studio-subcard text-studio-muted hover:scale-[1.02]"
                   }`}
                 >
                   {revealed ? (
                     <>
-                      <span className="text-sm font-extrabold leading-snug">{card.label}</span>
+                      <span className="text-sm font-semibold leading-snug">{card.label}</span>
                       {card.sublabel && (
                         <span className="mt-1 text-[11px] font-medium opacity-80">{card.sublabel}</span>
                       )}
                     </>
                   ) : (
-                    <span className="text-2xl font-extrabold opacity-40" style={{ color: accentHex }}>
+                    <span className="text-2xl font-bold opacity-40" style={{ color: accentHex }}>
                       ?
                     </span>
                   )}
@@ -695,7 +695,7 @@ export function LessonGames({
       {gameMode === "sprint" && sprintTarget && (
         <div className="studio-card space-y-5 rounded-3xl p-6 text-center">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-extrabold uppercase tracking-wider text-indigo-500 dark:text-indigo-300">
+            <span className="font-bold uppercase tracking-wider text-brand-500 dark:text-brand-300">
               Audio Speed Sprint
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3.5 py-1 font-bold text-amber-500">
@@ -711,7 +711,7 @@ export function LessonGames({
               <button
                 type="button"
                 onClick={() => onPlayAudio(sprintTarget.target, 1.0)}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold text-white shadow-lg"
                 style={{ backgroundColor: accentHex }}
               >
                 <Volume2 className="h-5 w-5" /> Play Mystery Audio (1.0x)
@@ -719,7 +719,7 @@ export function LessonGames({
               <button
                 type="button"
                 onClick={() => onPlayAudio(sprintTarget.target, 0.7)}
-                className="studio-subcard min-h-[46px] rounded-2xl px-4 py-3 text-sm font-bold text-amber-500"
+                className="studio-subcard min-h-[46px] rounded-2xl px-4 py-3 text-sm font-semibold text-amber-500"
               >
                 0.7x Slow
               </button>
@@ -737,10 +737,10 @@ export function LessonGames({
                     ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-200"
                     : sprintFeedback === "miss"
                       ? "border-rose-500/40 studio-subcard text-studio-secondary"
-                      : "studio-subcard text-studio-primary hover:border-indigo-400"
+                      : "studio-subcard text-studio-primary hover:border-brand-400"
                 }`}
               >
-                <div className="text-base font-extrabold">{choice.target}</div>
+                <div className="text-base font-bold">{choice.target}</div>
                 <div className="text-studio-muted mt-1 text-xs font-medium">{choice.meaning}</div>
               </button>
             ))}

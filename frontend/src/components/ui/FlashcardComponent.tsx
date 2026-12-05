@@ -104,10 +104,10 @@ export function FlashcardComponent({
           <LanguageFlag code={languageCode} size={42} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-studio-primary text-xl font-extrabold sm:text-2xl">
+              <h2 className="text-studio-primary text-xl font-bold sm:text-2xl">
                 FSRS Spaced Repetition
               </h2>
-              <span className="rounded-full bg-indigo-600/12 px-2.5 py-0.5 text-xs font-extrabold text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+              <span className="rounded-full bg-brand-600/12 px-2.5 py-0.5 text-xs font-semibold text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                 {langTheme.englishName}
               </span>
             </div>
@@ -121,7 +121,7 @@ export function FlashcardComponent({
           <button
             type="button"
             onClick={() => setViewMode("fsrs")}
-            className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               viewMode === "fsrs"
                 ? "m3-btn-primary text-white"
                 : "text-studio-secondary hover:text-studio-primary"
@@ -132,7 +132,7 @@ export function FlashcardComponent({
           <button
             type="button"
             onClick={() => setViewMode("deck3d")}
-            className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               viewMode === "deck3d"
                 ? "m3-btn-primary text-white"
                 : "text-studio-secondary hover:text-studio-primary"
@@ -166,14 +166,14 @@ export function FlashcardComponent({
           value={avgStability > 0 ? `${avgStability}d` : "90% Target"}
           sublabel="FSRS-4.5"
           icon={<Brain className="h-6 w-6" />}
-          iconBgClass="bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300"
+          iconBgClass="bg-brand-500/12 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
           progressPct={90}
-          progressBarClass="bg-gradient-to-r from-[#7C3AED] to-[#4338CA]"
+          progressBarClass="bg-(--primary)"
         />
       </div>
 
       {lastIntervalMsg && (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
           <span className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             {lastIntervalMsg}
@@ -202,7 +202,7 @@ export function FlashcardComponent({
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
             <Sparkles className="h-8 w-8" />
           </div>
-          <h3 className="text-studio-primary text-xl font-extrabold sm:text-2xl">
+          <h3 className="text-studio-primary text-xl font-bold sm:text-2xl">
             Your FSRS Review Queue is Clear!
           </h3>
           <p className="text-studio-secondary mx-auto max-w-md text-sm leading-relaxed">
@@ -212,7 +212,7 @@ export function FlashcardComponent({
             <button
               type="button"
               onClick={onLaunchNextLesson}
-              className="m3-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-white"
+              className="m3-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white"
             >
               <Play className="h-4 w-4 fill-white" /> Start Next Lesson
             </button>
@@ -220,7 +220,7 @@ export function FlashcardComponent({
               <button
                 type="button"
                 onClick={() => setViewMode("deck3d")}
-                className="m3-btn-tonal inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold"
+                className="m3-btn-tonal inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
               >
                 Practice 3D Warm-Up Deck
               </button>
@@ -247,9 +247,9 @@ export function FlashcardComponent({
               }`}
             >
               {/* FRONT FACE */}
-              <div className="backface-hidden m3-card absolute inset-0 flex flex-col justify-between rounded-3xl border-indigo-500/30 p-7 text-center sm:p-8">
-                <div className="flex items-center justify-between text-xs font-extrabold tracking-wider uppercase">
-                  <span className="rounded-full bg-indigo-600/12 px-3 py-1 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+              <div className="backface-hidden m3-card absolute inset-0 flex flex-col justify-between rounded-3xl border-brand-500/30 p-7 text-center sm:p-8">
+                <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
+                  <span className="rounded-full bg-brand-600/12 px-3 py-1 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                     {activeCard.cefr_level} · {activeCard.card_type.replace("_", " ")}
                   </span>
                   <span className="text-studio-muted">
@@ -258,23 +258,23 @@ export function FlashcardComponent({
                 </div>
 
                 <div className="my-auto space-y-2 py-6">
-                  <div className="text-studio-muted text-xs font-bold uppercase">
+                  <div className="text-studio-muted text-xs font-semibold uppercase">
                     Recall Target Expression For
                   </div>
-                  <div className="text-studio-primary text-2xl font-extrabold leading-snug sm:text-3xl">
+                  <div className="text-studio-primary text-2xl font-bold leading-snug sm:text-3xl">
                     {activeCard.front_prompt}
                   </div>
                 </div>
 
-                <div className="text-studio-muted inline-flex items-center justify-center gap-1.5 text-xs font-bold">
-                  <RotateCw className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+                <div className="text-studio-muted inline-flex items-center justify-center gap-1.5 text-xs font-semibold">
+                  <RotateCw className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
                   Tap Card or Press Space to Flip &amp; Grade
                 </div>
               </div>
 
               {/* BACK FACE */}
               <div className="backface-hidden rotate-y-180 m3-card absolute inset-0 flex flex-col justify-between rounded-3xl border-emerald-500/35 p-7 text-center sm:p-8">
-                <div className="flex items-center justify-between text-xs font-extrabold tracking-wider uppercase">
+                <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
                   <span className="rounded-full bg-emerald-500/12 px-3 py-1 text-emerald-700 dark:text-emerald-300">
                     Target Script &amp; Pronunciation
                   </span>
@@ -284,11 +284,11 @@ export function FlashcardComponent({
                 </div>
 
                 <div className="my-auto space-y-2.5 py-3">
-                  <div className="text-studio-primary text-2xl font-extrabold sm:text-3xl">
+                  <div className="text-studio-primary text-2xl font-bold sm:text-3xl">
                     {activeCard.target_script}
                   </div>
                   {activeCard.phonetic_ruby && (
-                    <div className="text-base font-bold text-[#4338CA] dark:text-indigo-300">
+                    <div className="text-base font-bold text-(--primary-text) dark:text-brand-300">
                       {activeCard.phonetic_ruby}
                     </div>
                   )}
@@ -312,9 +312,9 @@ export function FlashcardComponent({
                           1.0
                         );
                       }}
-                      className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold hover:border-indigo-400"
+                      className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold hover:border-brand-400"
                     >
-                      <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> 1.0x Audio
+                      <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" /> 1.0x Audio
                     </button>
                     <button
                       type="button"
@@ -326,7 +326,7 @@ export function FlashcardComponent({
                           0.7
                         );
                       }}
-                      className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-amber-600 dark:text-amber-300"
+                      className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300"
                     >
                       <Gauge className="h-4 w-4" /> 0.7x Slow
                     </button>
@@ -359,7 +359,7 @@ export function FlashcardComponent({
                         r: 4 as const,
                         label: "Easy",
                         sub: "Boost",
-                        cls: "border-indigo-500/35 bg-indigo-500/12 text-[#4338CA] hover:bg-indigo-500/20 dark:text-indigo-300",
+                        cls: "border-brand-500/35 bg-brand-500/12 text-(--primary-text) hover:bg-brand-500/20 dark:text-brand-300",
                       },
                     ]
                   ).map((btn) => (
@@ -373,7 +373,7 @@ export function FlashcardComponent({
                       }}
                       className={`flex flex-col items-center justify-center rounded-xl border py-2.5 transition disabled:opacity-50 ${btn.cls}`}
                     >
-                      <span className="text-xs font-extrabold">{btn.label}</span>
+                      <span className="text-xs font-semibold">{btn.label}</span>
                       <span className="text-[10px] font-semibold opacity-80">{btn.sub}</span>
                     </button>
                   ))}

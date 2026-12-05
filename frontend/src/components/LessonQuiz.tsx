@@ -115,7 +115,7 @@ export function LessonQuiz({
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
           <Trophy className="h-8 w-8" />
         </div>
-        <h3 className="text-studio-primary text-2xl font-extrabold">Quiz Completed!</h3>
+        <h3 className="text-studio-primary text-2xl font-bold">Quiz Completed!</h3>
         <p className="text-studio-secondary text-sm">
           You answered{" "}
           <strong className="text-emerald-600 dark:text-emerald-400">
@@ -132,7 +132,7 @@ export function LessonQuiz({
               setCorrectCount(0);
               setFinished(false);
             }}
-            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold"
+            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Retake Quiz
           </button>
@@ -145,17 +145,17 @@ export function LessonQuiz({
     <div className="m3-card mx-auto max-w-2xl space-y-5 rounded-3xl p-6 sm:p-7">
       {/* Progress Header */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-extrabold tracking-wider uppercase">
-          <span className="inline-flex items-center gap-1.5 text-[#4338CA] dark:text-indigo-300">
+        <div className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
+          <span className="inline-flex items-center gap-1.5 text-(--primary-text) dark:text-brand-300">
             <HelpCircle className="h-4 w-4" /> Question {qIdx + 1} of {questions.length}
           </span>
           <span className="text-emerald-600 dark:text-emerald-400">
             Score: {correctCount}/{qIdx + (answered ? 1 : 0)}
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-500/12">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-brand-500/12">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+            className="h-full rounded-full bg-(--primary) transition-all duration-300"
             style={{ width: `${stepPct}%` }}
           />
         </div>
@@ -163,7 +163,7 @@ export function LessonQuiz({
 
       {/* Question Prompt */}
       <div className="space-y-3">
-        <h3 className="text-studio-primary text-lg font-extrabold leading-snug sm:text-xl">
+        <h3 className="text-studio-primary text-lg font-bold leading-snug sm:text-xl">
           {q.question}
         </h3>
         {q.audio_text && (
@@ -171,14 +171,14 @@ export function LessonQuiz({
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 1.0)}
-              className="m3-subcard text-studio-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold hover:border-indigo-400"
+              className="m3-subcard text-studio-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold hover:border-brand-400"
             >
-              <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> Play Audio (1.0x)
+              <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" /> Play Audio (1.0x)
             </button>
             <button
               type="button"
               onClick={() => onPlayAudio(q.audio_text!, 0.7)}
-              className="m3-subcard inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-amber-600 hover:border-amber-400 dark:text-amber-300"
+              className="m3-subcard inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-amber-600 hover:border-amber-400 dark:text-amber-300"
             >
               <Gauge className="h-4 w-4" /> 0.7x Slow
             </button>
@@ -190,7 +190,7 @@ export function LessonQuiz({
       <div className="grid gap-3">
         {q.options.map((opt, oi) => {
           const letter = String.fromCharCode(65 + oi);
-          let cls = "m3-subcard text-studio-primary hover:border-[#4338CA]";
+          let cls = "m3-subcard text-studio-primary hover:border-(--primary)";
           if (answered) {
             if (oi === q.correct_index) {
               cls =
@@ -210,7 +210,7 @@ export function LessonQuiz({
               className={`flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${cls}`}
             >
               <span className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-xs font-extrabold text-[#4338CA] dark:text-indigo-300">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-xs font-semibold text-(--primary-text) dark:text-brand-300">
                   {letter}
                 </span>
                 <span>{opt}</span>
@@ -236,7 +236,7 @@ export function LessonQuiz({
           }`}
         >
           <div className="space-y-0.5">
-            <div className="text-sm font-extrabold">
+            <div className="text-sm font-semibold">
               {isCorrect ? "Spot on!" : "Not quite — review the pronunciation note:"}
             </div>
             {q.explanation && <p className="opacity-90">{q.explanation}</p>}
@@ -245,7 +245,7 @@ export function LessonQuiz({
           <button
             type="button"
             onClick={advance}
-            className="m3-btn-primary rounded-full px-5 py-2 text-xs font-extrabold text-white"
+            className="m3-btn-primary rounded-full px-5 py-2 text-xs font-semibold text-white"
           >
             {qIdx + 1 < questions.length ? "Next Question →" : "See Results"}
           </button>

@@ -97,7 +97,7 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
     setCopied(false);
   };
 
-  const title = mode === "login" ? "Welcome Back!" : mode === "register" ? "Create Your Account" : "Recover Your Account";
+  const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create Your Account" : "Recover Your Account";
   const legacyProfiles = profiles.filter((profile) => !profile.email);
   const description =
     mode === "login"
@@ -107,26 +107,26 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
         : "Use your saved recovery key to reset your local password.";
 
   return (
-    <main className="min-h-screen bg-[var(--bg-app)] p-0 sm:p-4 lg:p-6">
-      <div className="mx-auto grid min-h-screen max-w-[1440px] overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-1)] shadow-2xl sm:min-h-[calc(100vh-32px)] sm:rounded-[28px] lg:min-h-[calc(100vh-48px)] lg:grid-cols-[1fr_.95fr]">
-        <section className="relative flex min-h-[220px] flex-col overflow-hidden bg-gradient-to-br from-[#312E81] via-[#4338CA] to-[#7C3AED] p-6 text-white sm:min-h-[260px] sm:p-9 lg:min-h-0 lg:justify-between lg:p-12">
+    <main className="min-h-screen bg-[var(--surface-1)]">
+      <div className="grid min-h-screen lg:grid-cols-[1.05fr_.95fr]">
+        <section className="relative flex min-h-[220px] flex-col overflow-hidden auth-hero p-6 text-white sm:min-h-[260px] sm:p-9 lg:min-h-0 lg:justify-between lg:p-16">
           <div className="pointer-events-none absolute -right-10 top-12 opacity-15 sm:right-6 lg:top-1/4">
             <Globe2 className="h-48 w-48 sm:h-64 sm:w-64 lg:h-80 lg:w-80" strokeWidth={0.7} />
           </div>
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-indigo-700 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-lg">
               <Mic className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold tracking-tight sm:text-3xl">iSpeak</div>
-              <div className="text-xs font-medium text-indigo-100">Learn • Speak • Go Global</div>
+              <div className="text-2xl font-bold tracking-tight sm:text-3xl">iSpeak</div>
+              <div className="text-xs font-medium text-brand-100">Learn • Speak • Go Global</div>
             </div>
           </div>
           <div className="relative z-10 mt-7 max-w-xl sm:mt-8 lg:mt-auto lg:mb-auto lg:pt-12">
-            <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
-              Master Languages.<br />Unlock Opportunities.
+            <h1 className="text-3xl leading-[1.08] tracking-tight sm:text-4xl lg:text-[46px]">
+              Master languages.<br /><span className="text-[#5EEAD4]">Unlock opportunities.</span>
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-indigo-100 sm:text-base">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-brand-100 sm:text-base">
               AI-powered language learning in your pocket, anytime, anywhere.
             </p>
             <div className="mt-5 grid max-w-lg grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-6 lg:mt-8">
@@ -143,8 +143,8 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
           <div className="relative z-10 mt-5 hidden items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm sm:flex lg:mt-8 lg:max-w-md">
             <ShieldCheck className="h-6 w-6 shrink-0 text-emerald-300" />
             <div>
-              <div className="text-sm font-bold">Learn Anywhere. Speak Everywhere.</div>
-              <div className="text-xs text-indigo-100">Your learning data stays on this device.</div>
+              <div className="text-sm font-semibold">Learn Anywhere. Speak Everywhere.</div>
+              <div className="text-xs text-brand-100">Your learning data stays on this device.</div>
             </div>
           </div>
           <div className="pointer-events-none absolute -bottom-16 -right-2 h-48 w-48 rounded-full bg-white/10 blur-3xl lg:-right-12 lg:h-80 lg:w-80" />
@@ -158,59 +158,58 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
                   <CheckCircle2 className="h-7 w-7" />
                 </div>
                 <div className="text-center">
-                  <h2 className="text-studio-primary text-2xl font-extrabold">Save your recovery key</h2>
+                  <h2 className="text-studio-primary text-2xl font-bold">Save your recovery key</h2>
                   <p className="text-studio-secondary mt-2 text-sm">This key is required to reset your password. It is shown only once and is not sent by email.</p>
                 </div>
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
-                  <code className="block break-all text-center text-base font-extrabold tracking-wide text-studio-primary">{pendingRegistration.recoveryKey}</code>
-                  <button type="button" onClick={() => void copyRecoveryKey(pendingRegistration.recoveryKey)} className="m3-btn-tonal mt-3 min-h-10 w-full rounded-xl px-3 py-2 text-sm font-bold">
+                  <code className="block break-all text-center text-base font-bold tracking-wide text-studio-primary">{pendingRegistration.recoveryKey}</code>
+                  <button type="button" onClick={() => void copyRecoveryKey(pendingRegistration.recoveryKey)} className="m3-btn-tonal mt-3 min-h-10 w-full rounded-xl px-3 py-2 text-sm font-semibold">
                     {copied ? "Copied" : "Copy recovery key"}
                   </button>
                 </div>
                 {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-700 dark:text-rose-300">{error}</p>}
-                <button type="button" onClick={() => onAuthenticated(pendingRegistration.profile, rememberMe)} className="m3-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold text-white">
+                <button type="button" onClick={() => onAuthenticated(pendingRegistration.profile, rememberMe)} className="m3-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white">
                   Continue to iSpeak <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             ) : (
               <>
-                <div className="mb-7 text-center">
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white lg:hidden"><Mic className="h-6 w-6" /></div>
-                  <h2 className="text-studio-primary text-3xl font-extrabold">{title}</h2>
-                  <div className="mx-auto mt-3 h-1 w-14 rounded-full bg-indigo-600" />
-                  <p className="text-studio-secondary mt-3 text-sm sm:text-base">{description}</p>
+                <div className="mb-7">
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white lg:hidden"><Mic className="h-6 w-6" /></div>
+                  <h2 className="text-studio-primary text-3xl">{title}</h2>
+                                    <p className="text-studio-secondary mt-3 text-sm sm:text-base">{description}</p>
                 </div>
 
                 {rotatedRecoveryKey && (
                   <div role="status" className="mb-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-                    <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">Password updated. Save your new recovery key.</p>
-                    <code className="mt-2 block break-all text-center font-extrabold text-studio-primary">{rotatedRecoveryKey}</code>
-                    <button type="button" onClick={() => void copyRecoveryKey(rotatedRecoveryKey)} className="m3-btn-tonal mt-3 min-h-10 w-full rounded-xl px-3 py-2 text-sm font-bold">{copied ? "Copied" : "Copy recovery key"}</button>
+                    <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">Password updated. Save your new recovery key.</p>
+                    <code className="mt-2 block break-all text-center font-bold text-studio-primary">{rotatedRecoveryKey}</code>
+                    <button type="button" onClick={() => void copyRecoveryKey(rotatedRecoveryKey)} className="m3-btn-tonal mt-3 min-h-10 w-full rounded-xl px-3 py-2 text-sm font-semibold">{copied ? "Copied" : "Copy recovery key"}</button>
                     {error && <p role="alert" className="mt-2 text-xs font-semibold text-rose-700 dark:text-rose-300">{error}</p>}
                   </div>
                 )}
 
                 {mode === "login" && legacyProfiles.length > 0 && (
                   <div className="mb-5">
-                    <div className="text-studio-muted mb-2 text-xs font-bold uppercase tracking-wide">Legacy profiles on this device</div>
+                    <div className="text-studio-muted mb-2 text-xs font-semibold uppercase tracking-wide">Legacy profiles on this device</div>
                     <div className="max-h-32 space-y-2 overflow-y-auto">
                       {legacyProfiles.map((profile) => (
                         <button
                           key={profile.id}
                           type="button"
                           onClick={() => onSelectProfile(profile.id, rememberMe)}
-                          className="m3-subcard flex min-h-12 w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition hover:border-indigo-400"
+                          className="m3-subcard flex min-h-12 w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition hover:border-brand-400"
                         >
                           <span className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-xs font-extrabold text-white">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-xs font-semibold text-white">
                               {profile.avatar_data_url ? <Image src={profile.avatar_data_url} alt="" width={36} height={36} unoptimized className="h-full w-full object-cover" /> : profile.display_name.slice(0, 2).toUpperCase()}
                             </span>
                             <span className="min-w-0">
-                              <span className="text-studio-primary block truncate text-sm font-bold">{profile.display_name}</span>
+                              <span className="text-studio-primary block truncate text-sm font-semibold">{profile.display_name}</span>
                               <span className="text-studio-muted block text-xs">{profile.email || "Saved on this device"}</span>
                             </span>
                           </span>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-indigo-500" />
+                          <ArrowRight className="h-4 w-4 shrink-0 text-brand-500" />
                         </button>
                       ))}
                     </div>
@@ -263,10 +262,10 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
                   {mode === "login" && (
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="text-studio-secondary inline-flex min-h-11 items-center gap-2 text-sm">
-                        <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="h-4 w-4 accent-indigo-700" />
+                        <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="h-4 w-4 accent-brand-700" />
                         Remember me
                       </label>
-                      <button type="button" onClick={() => changeMode("recover")} className="min-h-11 px-1 text-sm font-bold text-indigo-700 hover:text-indigo-900 dark:text-indigo-300">
+                      <button type="button" onClick={() => changeMode("recover")} className="min-h-11 px-1 text-sm font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300">
                         Forgot password?
                       </button>
                     </div>
@@ -275,7 +274,7 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
                   <button
                     type="submit"
                     disabled={busy || (mode === "register" && password !== confirmPassword)}
-                    className="m3-btn-primary mt-1 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="m3-btn-primary mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {mode === "recover" ? <KeyRound className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
                     {busy ? "Please wait…" : mode === "login" ? "Sign In" : mode === "register" ? "Create Account" : "Reset Password"}
@@ -290,7 +289,7 @@ export function LoginView({ profiles, onSelectProfile, onAuthenticated }: LoginV
                 )}
                 <div className="text-studio-muted mt-6 text-center text-sm">
                   {mode === "login" ? "Don’t have an account?" : mode === "register" ? "Already have an account?" : "Remember your password?"}{" "}
-                  <button type="button" onClick={() => changeMode(mode === "login" ? "register" : "login")} className="min-h-11 px-1 font-extrabold text-indigo-700 hover:text-indigo-900 dark:text-indigo-300">
+                  <button type="button" onClick={() => changeMode(mode === "login" ? "register" : "login")} className="min-h-11 px-1 font-bold text-brand-700 hover:text-brand-900 dark:text-brand-300">
                     {mode === "login" ? "Create Account" : "Sign In"}
                   </button>
                 </div>
@@ -329,9 +328,9 @@ function AuthInput({
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
   return (
     <label className="block">
-      <span className="text-studio-secondary mb-1.5 block text-xs font-bold">{label}</span>
-      <span className="m3-subcard flex min-h-[52px] items-center gap-3 rounded-[14px] border border-[var(--border-strong)] px-4 transition focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15">
-        {React.cloneElement(icon, { className: "h-4.5 w-4.5 shrink-0 text-indigo-600" })}
+      <span className="text-studio-secondary mb-1.5 block text-xs font-semibold">{label}</span>
+      <span className="m3-subcard flex min-h-12 items-center gap-3 rounded-xl border border-[var(--border-strong)] px-4 transition focus-within:border-(--primary) focus-within:ring-4 focus-within:ring-(--primary)/15">
+        {React.cloneElement(icon, { className: "h-[18px] w-[18px] shrink-0 text-studio-muted" })}
         <input {...props} value={value} onChange={(event) => onChange(event.target.value)} className="w-full bg-transparent py-3 text-sm text-[var(--text-primary)] outline-none placeholder:text-studio-muted" />
       </span>
     </label>
@@ -354,11 +353,11 @@ function PasswordInput({
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type">) {
   return (
     <label className="block">
-      <span className="text-studio-secondary mb-1.5 block text-xs font-bold">{label}</span>
-      <span className="m3-subcard flex min-h-[52px] items-center gap-3 rounded-[14px] border border-[var(--border-strong)] px-4 transition focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15">
-        <LockKeyhole className="h-4.5 w-4.5 shrink-0 text-indigo-600" />
+      <span className="text-studio-secondary mb-1.5 block text-xs font-semibold">{label}</span>
+      <span className="m3-subcard flex min-h-12 items-center gap-3 rounded-xl border border-[var(--border-strong)] px-4 transition focus-within:border-(--primary) focus-within:ring-4 focus-within:ring-(--primary)/15">
+        <LockKeyhole className="h-[18px] w-[18px] shrink-0 text-studio-muted" />
         <input {...props} type={showPassword ? "text" : "password"} value={value} onChange={(event) => onChange(event.target.value)} className="w-full bg-transparent py-3 text-sm text-[var(--text-primary)] outline-none placeholder:text-studio-muted" placeholder="Enter your password" />
-        <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-studio-muted hover:text-studio-primary focus-visible:outline-2 focus-visible:outline-indigo-500">
+        <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-studio-muted hover:text-studio-primary focus-visible:outline-2 focus-visible:outline-brand-500">
           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </span>

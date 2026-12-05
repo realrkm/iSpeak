@@ -312,10 +312,10 @@ export function VoiceInteractionPanel({
             <LanguageFlag code={languageCode} size={42} />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-studio-primary text-xl font-extrabold sm:text-2xl">
+                <h2 className="text-studio-primary text-xl font-bold sm:text-2xl">
                   Live AI Voice Tutor
                 </h2>
-                <span className="rounded-full bg-indigo-600/12 px-2.5 py-0.5 text-xs font-extrabold text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+                <span className="rounded-full bg-brand-600/12 px-2.5 py-0.5 text-xs font-semibold text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                   {langTheme.englishName} · {cefrLevel}
                 </span>
               </div>
@@ -329,7 +329,7 @@ export function VoiceInteractionPanel({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="tutor-scenario-select"
-                className="text-studio-muted text-xs font-bold"
+                className="text-studio-muted text-xs font-semibold"
               >
                 Scenario:
               </label>
@@ -344,7 +344,7 @@ export function VoiceInteractionPanel({
                     resetForScenario(found.scenario);
                   }
                 }}
-                className="m3-subcard text-studio-primary rounded-xl px-3 py-2 text-xs font-bold focus:outline-none"
+                className="m3-subcard text-studio-primary rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none"
               >
                 {availableRoleplays.map((rp) => (
                   <option key={rp.id} value={rp.id}>
@@ -364,10 +364,10 @@ export function VoiceInteractionPanel({
           {/* Persona & Scaffolding Bar */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="min-w-0">
-              <div className="text-xs font-extrabold tracking-wider text-[#4338CA] uppercase dark:text-indigo-300">
+              <div className="text-xs font-semibold tracking-wider text-(--primary-text) uppercase dark:text-brand-300">
                 Active Roleplay Persona
               </div>
-              <div className="text-studio-primary truncate text-sm font-bold">
+              <div className="text-studio-primary truncate text-sm font-semibold">
                 {activeScenarioObj.scenario.persona}
               </div>
             </div>
@@ -376,9 +376,9 @@ export function VoiceInteractionPanel({
               <button
                 type="button"
                 onClick={() => setShowPhonetics((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition ${
                   showPhonetics
-                    ? "bg-indigo-600/12 text-[#4338CA] dark:bg-indigo-500/25 dark:text-indigo-200"
+                    ? "bg-brand-600/12 text-(--primary-text) dark:bg-brand-500/25 dark:text-brand-200"
                     : "m3-subcard text-studio-muted"
                 }`}
               >
@@ -387,7 +387,7 @@ export function VoiceInteractionPanel({
               <button
                 type="button"
                 onClick={() => setShowEnglish((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition ${
                   showEnglish
                     ? "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                     : "m3-subcard text-studio-muted"
@@ -398,7 +398,7 @@ export function VoiceInteractionPanel({
               <button
                 type="button"
                 onClick={() => setCoachMode((m) => (m === "flow" ? "strict" : "flow"))}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   coachMode === "strict"
                     ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                     : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
@@ -428,7 +428,7 @@ export function VoiceInteractionPanel({
                         : "m3-subcard text-studio-primary"
                     }`}
                   >
-                    <div className="mb-1 flex items-center gap-2 text-[11px] font-bold opacity-80">
+                    <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold opacity-80">
                       <span>{isUser ? "You" : "AI Tutor"}</span>
                       {turn.voice_interrupt && (
                         <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-300">
@@ -442,7 +442,7 @@ export function VoiceInteractionPanel({
                     {showPhonetics && turn.phonetic_ruby && (
                       <div
                         className={`mt-1 text-xs font-semibold ${
-                          isUser ? "text-indigo-100" : "text-[#4338CA] dark:text-indigo-300"
+                          isUser ? "text-brand-100" : "text-(--primary-text) dark:text-brand-300"
                         }`}
                       >
                         {turn.phonetic_ruby}
@@ -464,15 +464,15 @@ export function VoiceInteractionPanel({
                         <button
                           type="button"
                           onClick={() => playPhrase(turn.target_text, 1.0)}
-                          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold hover:border-indigo-400"
+                          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold hover:border-brand-400"
                         >
-                          <Volume2 className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+                          <Volume2 className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
                           1.0x
                         </button>
                         <button
                           type="button"
                           onClick={() => playPhrase(turn.target_text, 0.7)}
-                          className="m3-card inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-amber-600 hover:border-amber-400 dark:text-amber-300"
+                          className="m3-card inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-600 hover:border-amber-400 dark:text-amber-300"
                         >
                           <Gauge className="h-3.5 w-3.5" />
                           0.7x Slow
@@ -481,7 +481,7 @@ export function VoiceInteractionPanel({
                     )}
 
                     {turn.pronunciation && (
-                      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-white/18 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         <span>Score {turn.pronunciation.overall_score}%</span>
                         <span>•</span>
                         <span>Prosody {turn.pronunciation.prosody_score}%</span>
@@ -508,7 +508,7 @@ export function VoiceInteractionPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="text-studio-secondary font-semibold">
                     {interimText ? (
-                      <span className="text-[#4338CA] dark:text-indigo-300">
+                      <span className="text-(--primary-text) dark:text-brand-300">
                         Hearing: “{interimText}”
                       </span>
                     ) : (
@@ -518,7 +518,7 @@ export function VoiceInteractionPanel({
                   <button
                     type="button"
                     onClick={() => setVadEnabled((v) => !v)}
-                    className="inline-flex items-center gap-1 font-bold text-[#4338CA] hover:underline dark:text-indigo-300"
+                    className="inline-flex items-center gap-1 font-bold text-(--primary-text) hover:underline dark:text-brand-300"
                   >
                     <Mic className="h-3 w-3" />
                     {vadEnabled ? "Switch to Push-to-Talk" : "Switch to Hands-Free VAD"}
@@ -533,7 +533,7 @@ export function VoiceInteractionPanel({
                       if (e.key === "Enter") void handleSendTurn(manualText, null);
                     }}
                     placeholder={`Reply in ${langTheme.englishName}...`}
-                    className="m3-subcard text-studio-primary flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-[#4338CA] focus:outline-none"
+                    className="m3-subcard text-studio-primary flex-1 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-(--primary) focus:outline-none"
                   />
                   <button
                     type="button"
@@ -555,10 +555,10 @@ export function VoiceInteractionPanel({
           {/* Mission Objectives */}
           <div className="m3-card rounded-3xl p-5">
             <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+              <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
                 <ShieldCheck className="h-4 w-4" /> Conversation Objectives
               </div>
-              <span className="text-studio-muted text-xs font-bold">
+              <span className="text-studio-muted text-xs font-semibold">
                 {completedObjectives.length}/{activeScenarioObj.scenario.objectives.length}
               </span>
             </div>
@@ -589,14 +589,14 @@ export function VoiceInteractionPanel({
 
           {/* Google Gemma MoE Specialist Feedback */}
           <div className="m3-card space-y-3 rounded-3xl p-5">
-            <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-[#4338CA] uppercase dark:text-indigo-300">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-(--primary-text) uppercase dark:text-brand-300">
               <MessageSquare className="h-4 w-4" /> AI Tutor Specialist Feedback
             </div>
 
             {latestExpertNotes ? (
               <div className="space-y-2.5 text-xs">
                 <div className="m3-subcard rounded-xl p-3">
-                  <div className="font-extrabold text-amber-600 dark:text-amber-400">
+                  <div className="font-bold text-amber-600 dark:text-amber-400">
                     Grammar &amp; Syntax
                   </div>
                   <p className="text-studio-secondary mt-1 leading-relaxed">
@@ -604,7 +604,7 @@ export function VoiceInteractionPanel({
                   </p>
                 </div>
                 <div className="m3-subcard rounded-xl p-3">
-                  <div className="font-extrabold text-[#4338CA] dark:text-indigo-300">
+                  <div className="font-bold text-(--primary-text) dark:text-brand-300">
                     Register &amp; Cultural Nuance
                   </div>
                   <p className="text-studio-secondary mt-1 leading-relaxed">
@@ -612,7 +612,7 @@ export function VoiceInteractionPanel({
                   </p>
                 </div>
                 <div className="m3-subcard rounded-xl p-3">
-                  <div className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <div className="font-bold text-emerald-600 dark:text-emerald-400">
                     Pronunciation Coaching
                   </div>
                   <p className="text-studio-secondary mt-1 leading-relaxed">
@@ -645,7 +645,7 @@ export function VoiceInteractionPanel({
               type="button"
               disabled={completing}
               onClick={() => onFinishLesson(chatTurns.length)}
-              className="m3-btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold text-white disabled:opacity-50"
+              className="m3-btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               <Crown className="h-4 w-4" />
               {completing ? "Saving Progress..." : "Complete Voice Roleplay & Claim XP"}

@@ -124,7 +124,7 @@ function StorySentence({
           key={`gloss-${index}`}
           type="button"
           onClick={() => onTranslate(match.meaning)}
-          className="rounded-sm decoration-dotted underline underline-offset-4 hover:bg-indigo-500/10"
+          className="rounded-sm decoration-dotted underline underline-offset-4 hover:bg-brand-500/10"
           aria-label={`Translate ${match.text}`}
         >
           {line.target.slice(index, index + match.text.length)}
@@ -149,7 +149,7 @@ function StorySentence({
         key={`word-${index}`}
         type="button"
         onClick={() => onTranslate(line.english)}
-        className="rounded-sm hover:bg-indigo-500/10"
+        className="rounded-sm hover:bg-brand-500/10"
         aria-label={`Translate ${text}`}
       >
         {text}
@@ -182,8 +182,8 @@ export function GradedStories({
   if (!activeStory) {
     return (
       <section className="m3-card rounded-3xl p-8 text-center">
-        <BookOpenText className="mx-auto h-8 w-8 text-indigo-500" />
-        <h2 className="text-studio-primary mt-3 text-xl font-extrabold">No stories for this level yet</h2>
+        <BookOpenText className="mx-auto h-8 w-8 text-brand-500" />
+        <h2 className="text-studio-primary mt-3 text-xl font-bold">No stories for this level yet</h2>
         <p className="text-studio-secondary mt-2 text-sm">
           Add a unit with a roleplay and guided-speaking stage to build a listening dialogue.
         </p>
@@ -210,8 +210,8 @@ export function GradedStories({
     <div className="grid gap-5 lg:grid-cols-[minmax(230px,0.75fr)_minmax(0,1.7fr)]">
       <aside className="m3-card h-fit rounded-3xl p-4">
         <div className="mb-3 flex items-center gap-2 px-2">
-          <Headphones className="h-5 w-5 text-indigo-500" />
-          <h2 className="text-studio-primary font-extrabold">Graded dialogues</h2>
+          <Headphones className="h-5 w-5 text-brand-500" />
+          <h2 className="text-studio-primary font-bold">Graded dialogues</h2>
         </div>
         <div className="space-y-2">
           {stories.map((story) => (
@@ -221,14 +221,14 @@ export function GradedStories({
               onClick={() => selectStory(story.id)}
               className={`w-full rounded-2xl p-3 text-left transition ${
                 activeStory.id === story.id
-                  ? "bg-indigo-600 text-white"
-                  : "m3-subcard text-studio-primary hover:border-indigo-400"
+                  ? "bg-brand-600 text-white"
+                  : "m3-subcard text-studio-primary hover:border-brand-400"
               }`}
             >
-              <span className="block text-[11px] font-extrabold uppercase tracking-wide opacity-75">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-75">
                 {story.cefrLevel} · {story.domain}
               </span>
-              <span className="mt-1 block text-sm font-bold">{story.title}</span>
+              <span className="mt-1 block text-sm font-semibold">{story.title}</span>
             </button>
           ))}
         </div>
@@ -237,24 +237,24 @@ export function GradedStories({
       <section className="m3-card space-y-5 rounded-3xl p-5 sm:p-7">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="rounded-full bg-indigo-500/12 px-2.5 py-1 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-200">
+            <span className="rounded-full bg-brand-500/12 px-2.5 py-1 text-[11px] font-semibold text-brand-700 dark:text-brand-200">
               {activeStory.cefrLevel} listening
             </span>
-            <h1 className="text-studio-primary mt-2 text-2xl font-extrabold">{activeStory.title}</h1>
+            <h1 className="text-studio-primary mt-2 text-2xl font-bold">{activeStory.title}</h1>
             <p className="text-studio-secondary mt-1 text-sm">{activeStory.domain}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setShowPhonetics((visible) => !visible)}
-              className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-bold"
+              className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-semibold"
             >
               {showPhonetics ? "Hide phonetics" : "Show phonetics"}
             </button>
             <button
               type="button"
               onClick={() => setShowEnglish((visible) => !visible)}
-              className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-bold"
+              className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-semibold"
             >
               {showEnglish ? "Hide translation" : "Show translation"}
             </button>
@@ -266,9 +266,9 @@ export function GradedStories({
             <article key={`${activeStory.id}-${index}`} className="m3-subcard rounded-2xl p-4">
               <div className="flex items-start gap-3">
                 <span
-                  className={`mt-0.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase ${
+                  className={`mt-0.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase ${
                     line.speaker === "Tutor"
-                      ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-200"
+                      ? "bg-brand-500/12 text-brand-700 dark:text-brand-200"
                       : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-200"
                   }`}
                 >
@@ -288,7 +288,7 @@ export function GradedStories({
                     <p className="text-studio-muted mt-1 text-sm">{line.phonetic}</p>
                   )}
                   {(showEnglish || translations[index]) && (
-                    <p className="mt-2 text-sm font-medium text-indigo-700 dark:text-indigo-200">
+                    <p className="mt-2 text-sm font-medium text-brand-700 dark:text-brand-200">
                       {translations[index] || line.english}
                     </p>
                   )}
@@ -309,8 +309,8 @@ export function GradedStories({
         {activeStory.questions.length > 0 && (
           <section className="border-t border-[var(--border-subtle)] pt-5">
             <div className="mb-3 flex items-center gap-2">
-              <CircleHelp className="h-4 w-4 text-indigo-500" />
-              <h2 className="text-studio-primary font-extrabold">Check your understanding</h2>
+              <CircleHelp className="h-4 w-4 text-brand-500" />
+              <h2 className="text-studio-primary font-bold">Check your understanding</h2>
             </div>
             <div className="space-y-4">
               {activeStory.questions.map((question, questionIndex) => (
@@ -331,7 +331,7 @@ export function GradedStories({
                             showResults && isCorrect
                               ? "border-emerald-500 bg-emerald-500/10"
                               : chosen
-                                ? "border-indigo-500 bg-indigo-500/10"
+                                ? "border-brand-500 bg-brand-500/10"
                                 : "m3-subcard border-transparent"
                           }`}
                         >
@@ -351,12 +351,12 @@ export function GradedStories({
                 type="button"
                 onClick={submitAnswers}
                 disabled={Object.keys(answers).length !== activeStory.questions.length}
-                className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"
+                className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
               >
                 Check answers
               </button>
               {showResults && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                   <Check className="h-4 w-4" /> {correctCount} / {activeStory.questions.length} correct
                 </span>
               )}

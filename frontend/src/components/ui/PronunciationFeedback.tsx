@@ -22,14 +22,14 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
       {/* Header Metrics */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-[#4338CA] dark:text-indigo-400" />
-          <span className="text-studio-primary text-xs font-extrabold tracking-wider uppercase">
+          <Activity className="h-4 w-4 text-(--primary-text) dark:text-brand-400" />
+          <span className="text-studio-primary text-xs font-semibold tracking-wider uppercase">
             Pronunciation &amp; Prosody Assessment
           </span>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold ${badgeCls}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${badgeCls}`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           Overall {report.overall_score}%
@@ -40,19 +40,19 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
       <div className="grid grid-cols-3 gap-2.5 text-center">
         <div className="m3-subcard rounded-xl p-2.5">
           <div className="text-studio-muted text-[11px] font-semibold">Lexical</div>
-          <div className="text-studio-primary text-sm font-extrabold">
+          <div className="text-studio-primary text-sm font-semibold">
             {report.lexical_score}%
           </div>
         </div>
         <div className="m3-subcard rounded-xl p-2.5">
           <div className="text-studio-muted text-[11px] font-semibold">F0 Prosody</div>
-          <div className="text-studio-primary text-sm font-extrabold">
+          <div className="text-studio-primary text-sm font-semibold">
             {report.prosody_score}%
           </div>
         </div>
         <div className="m3-subcard rounded-xl p-2.5">
           <div className="text-studio-muted text-[11px] font-semibold">Mean Pitch</div>
-          <div className="text-studio-primary text-sm font-extrabold">
+          <div className="text-studio-primary text-sm font-semibold">
             {report.audio_metrics?.mean_hz ? `${Math.round(report.audio_metrics.mean_hz)} Hz` : "Text"}
           </div>
         </div>
@@ -61,7 +61,7 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
       {/* Token-Level Accuracy Pills */}
       {report.tokens && report.tokens.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-studio-muted text-[11px] font-bold uppercase">
+          <div className="text-studio-muted text-[11px] font-semibold uppercase">
             Word-by-Word Accuracy
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -76,7 +76,7 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
                 <span
                   key={i}
                   title={t.heard ? `Heard: "${t.heard}" (${t.score}%)` : `${t.score}%`}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${cls}`}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${cls}`}
                 >
                   {t.token}
                 </span>
@@ -97,9 +97,9 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
       )}
 
       {/* Coaching Tip + Saved Audio Replay */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-indigo-500/[0.07] p-3 dark:bg-indigo-500/[0.12]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-500/[0.07] p-3 dark:bg-brand-500/[0.12]">
         <div className="flex items-start gap-2 text-xs leading-relaxed">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#4338CA] dark:text-indigo-300" />
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-(--primary-text) dark:text-brand-300" />
           <span className="text-studio-primary font-medium">{report.coaching_tip}</span>
         </div>
 
@@ -110,9 +110,9 @@ export function PronunciationFeedback({ report }: PronunciationFeedbackProps) {
               const audio = new Audio(api.clipUrl(report.audio_clip_name!));
               void audio.play();
             }}
-            className="m3-card text-studio-primary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold hover:border-indigo-400"
+            className="m3-card text-studio-primary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:border-brand-400"
           >
-            <Volume2 className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+            <Volume2 className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
             Replay My Voice
           </button>
         )}

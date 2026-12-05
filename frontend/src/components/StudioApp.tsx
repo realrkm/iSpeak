@@ -43,7 +43,7 @@ import {
 import type { ThemeMode } from "./ui/SettingsView";
 import type { WeeklyDayPoint } from "./ui/LearningPathCard";
 
-const AVATAR_SWATCHES = ["#4338CA", "#7C3AED", "#16A34A", "#F59E0B", "#E11D48", "#0EA5E9"];
+const AVATAR_SWATCHES = ["#0B7285", "#2563EB", "#15803D", "#D97706", "#DC2626", "#475569"];
 
 function cleanLearnerName(raw?: string): string {
   if (!raw) return "Learner";
@@ -553,7 +553,7 @@ export function StudioApp() {
             languageCode={activeLang}
             dialectVariant={dialectVariant}
             cefrLevel={selectedLevel}
-            accentHex="#4338CA"
+            accentHex="#0B7285"
             onExit={() => setActiveLesson(null)}
             onCompleted={() => {
               void loadBootstrap();
@@ -565,7 +565,7 @@ export function StudioApp() {
             {/* Greeting Header + World Map Watermark */}
             <div className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden pt-1">
               <div className="relative z-10">
-                <h1 className="text-studio-primary text-2xl font-extrabold tracking-tight sm:text-[34px] sm:leading-tight">
+                <h1 className="text-studio-primary text-2xl font-bold tracking-tight sm:text-[34px] sm:leading-tight">
                   {greeting}, {cleanLearnerName(activeProfile?.display_name)}
                 </h1>
                 <p className="text-studio-muted mt-1 text-sm font-medium sm:text-base">
@@ -576,8 +576,8 @@ export function StudioApp() {
               {/* Quick Dialect & Level Context Pills */}
               <div className="relative z-10 flex flex-wrap items-center gap-2">
                 {currentLangMeta && currentLangMeta.variants.length > 0 && (
-                  <div className="m3-card inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold">
-                    <Globe2 className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+                  <div className="m3-card inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
+                    <Globe2 className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
                     <select
                       aria-label="Dialect and Script Variant"
                       value={dialectVariant}
@@ -605,7 +605,7 @@ export function StudioApp() {
                         key={lvl}
                         type="button"
                         onClick={() => void handleSelectLevel(lvl)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                           isSelected
                             ? "m3-btn-primary text-white"
                             : "text-studio-secondary hover:text-studio-primary"
@@ -651,13 +651,13 @@ export function StudioApp() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("coach")}
-                  className="m3-card flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl p-5 text-left transition hover:border-indigo-500/40"
+                  className="m3-card flex w-full flex-wrap items-center justify-between gap-3 rounded-3xl p-5 text-left transition hover:border-brand-500/40"
                 >
                   <span>
-                    <span className="text-studio-primary block text-lg font-extrabold">Today&apos;s 15-Minute Plan</span>
+                    <span className="text-studio-primary block text-lg font-bold">Today&apos;s 15-Minute Plan</span>
                     <span className="text-studio-muted mt-1 block text-sm">Review, learn, strengthen, and speak — in a guided sequence.</span>
                   </span>
-                  <span className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-extrabold text-white">Open study coach</span>
+                  <span className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-semibold text-white">Open study coach</span>
                 </button>
 
                 {/* 3 Key Metric Cards: Daily Goal, Current Streak, Words Mastered */}
@@ -685,7 +685,7 @@ export function StudioApp() {
                       100,
                       Math.round(((activeProfile?.current_streak ?? 0) / 14) * 100)
                     )}
-                    progressBarClass="bg-gradient-to-r from-orange-500 to-amber-400"
+                    progressBarClass="bg-(--streak)"
                   />
 
                   <StatisticsCard
@@ -705,8 +705,8 @@ export function StudioApp() {
                           )
                         : 0
                     }
-                    progressBarClass="bg-gradient-to-r from-sky-500 to-[#4338CA]"
-                    watermark={<Star className="h-16 w-16 fill-indigo-500 text-indigo-500" />}
+                    progressBarClass="bg-(--xp)"
+                    watermark={<Star className="h-16 w-16 fill-brand-500 text-brand-500" />}
                   />
                 </div>
 
@@ -860,8 +860,8 @@ export function StudioApp() {
         >
           <div className="m3-card w-full max-w-md space-y-5 rounded-3xl p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <div className="text-studio-primary flex items-center gap-2.5 text-lg font-extrabold">
-                <UserPlus className="h-5 w-5 text-[#4338CA] dark:text-indigo-300" />
+              <div className="text-studio-primary flex items-center gap-2.5 text-lg font-bold">
+                <UserPlus className="h-5 w-5 text-(--primary-text) dark:text-brand-300" />
                 Create Learner Profile
               </div>
               <button
@@ -875,7 +875,7 @@ export function StudioApp() {
 
             <div className="space-y-3">
               <div>
-                <label className="text-studio-muted mb-1 block text-xs font-bold">
+                <label className="text-studio-muted mb-1 block text-xs font-semibold">
                   Learner Name
                 </label>
                 <input
@@ -885,12 +885,12 @@ export function StudioApp() {
                     if (e.key === "Enter") void handleCreateProfile();
                   }}
                   placeholder="e.g., Sofia, Kenji, Amina..."
-                  className="m3-subcard text-studio-primary w-full rounded-xl px-4 py-3 text-sm font-semibold focus:border-[#4338CA] focus:outline-none"
+                  className="m3-subcard text-studio-primary w-full rounded-xl px-4 py-3 text-sm font-semibold focus:border-(--primary) focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-studio-muted mb-1.5 block text-xs font-bold">
+                <label className="text-studio-muted mb-1.5 block text-xs font-semibold">
                   Avatar Theme
                 </label>
                 <div className="flex items-center gap-2">
@@ -902,7 +902,7 @@ export function StudioApp() {
                       aria-label={`Select color ${hex}`}
                       className={`h-8 w-8 rounded-full transition ${
                         newProfileColor === hex
-                          ? "scale-110 ring-2 ring-offset-2 ring-[#4338CA]"
+                          ? "scale-110 ring-2 ring-offset-2 ring-(--primary)"
                           : "opacity-75 hover:opacity-100"
                       }`}
                       style={{ backgroundColor: hex }}
@@ -912,7 +912,7 @@ export function StudioApp() {
               </div>
 
               <div>
-                <label className="text-studio-muted mb-1 block text-xs font-bold">
+                <label className="text-studio-muted mb-1 block text-xs font-semibold">
                   Daily XP Goal ({Math.round(newProfileGoal * 0.3)} min/day)
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -925,7 +925,7 @@ export function StudioApp() {
                       key={opt.xp}
                       type="button"
                       onClick={() => setNewProfileGoal(opt.xp)}
-                      className={`rounded-xl py-2 text-xs font-bold transition ${
+                      className={`rounded-xl py-2 text-xs font-semibold transition ${
                         newProfileGoal === opt.xp
                           ? "m3-btn-primary text-white"
                           : "m3-subcard text-studio-secondary"
@@ -942,7 +942,7 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={() => setShowNewProfile(false)}
-                className="m3-subcard text-studio-secondary rounded-full px-4 py-2.5 text-xs font-bold"
+                className="m3-subcard text-studio-secondary rounded-full px-4 py-2.5 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -950,7 +950,7 @@ export function StudioApp() {
                 type="button"
                 disabled={!newProfileName.trim()}
                 onClick={() => void handleCreateProfile()}
-                className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"
+                className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
               >
                 Create Profile
               </button>
@@ -968,7 +968,7 @@ export function StudioApp() {
         >
           <div className="m3-card max-h-[86vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-3xl p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
-              <h3 className="text-studio-primary flex items-center gap-2 text-lg font-extrabold sm:text-xl">
+              <h3 className="text-studio-primary flex items-center gap-2 text-lg font-bold sm:text-xl">
                 <Award className="h-6 w-6 text-amber-500" />
                 {LANGUAGE_THEMES[activeLang].englishName} CEFR Placement Check
               </h3>
@@ -990,16 +990,16 @@ export function StudioApp() {
                 <div className="text-studio-secondary text-sm font-semibold">
                   Spoken pronunciation: {placementModal.result.spoken_score}%
                 </div>
-                <div className="text-3xl font-extrabold text-[#4338CA] dark:text-indigo-300">
+                <div className="text-3xl font-bold text-(--primary-text) dark:text-brand-300">
                   Recommended Level: {placementModal.result.recommended_level}
                 </div>
-                <div className="text-studio-secondary text-sm font-bold">
+                <div className="text-studio-secondary text-sm font-semibold">
                   Exam Track: {placementModal.result.exam_badge}
                 </div>
                 <button
                   type="button"
                   onClick={closePlacement}
-                  className="m3-btn-primary mt-2 rounded-full px-7 py-3 text-sm font-extrabold text-white"
+                  className="m3-btn-primary mt-2 rounded-full px-7 py-3 text-sm font-semibold text-white"
                 >
                   Start {placementModal.result.recommended_level} Learning Path
                 </button>
@@ -1008,17 +1008,17 @@ export function StudioApp() {
               <div className="space-y-4">
                 {placementModal.questions.map((q, qi) => (
                   <div key={q.id} className="m3-subcard space-y-2.5 rounded-2xl p-4">
-                    <div className="text-xs font-extrabold text-[#4338CA] uppercase dark:text-indigo-300">
+                    <div className="text-xs font-semibold text-(--primary-text) uppercase dark:text-brand-300">
                       {q.level} Diagnostic
                     </div>
-                    <div className="text-studio-primary text-sm font-extrabold sm:text-base">
+                    <div className="text-studio-primary text-sm font-semibold sm:text-base">
                       {q.prompt}
                     </div>
                     {q.audio_text && (
                       <button
                         type="button"
                         onClick={() => void speakOffline(q.audio_text || "", dialectVariant || activeLang)}
-                        className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-bold"
+                        className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-semibold"
                       >
                         <Volume2 className="mr-1 inline h-4 w-4" /> Play listening prompt
                       </button>
@@ -1040,7 +1040,7 @@ export function StudioApp() {
                             }
                             className={`rounded-xl border px-4 py-2.5 text-left text-xs font-semibold transition sm:text-sm ${
                               chosen
-                                ? "border-[#4338CA] bg-indigo-600/12 text-[#4338CA] font-extrabold dark:text-indigo-200"
+                                ? "border-(--primary) bg-brand-600/12 text-(--primary-text) font-bold dark:text-brand-200"
                                 : "m3-card text-studio-secondary hover:text-studio-primary"
                             }`}
                           >
@@ -1054,10 +1054,10 @@ export function StudioApp() {
 
                 {placementModal.speaking_prompt && (
                   <div className="m3-subcard space-y-3 rounded-2xl p-4">
-                    <div className="text-xs font-extrabold text-[#4338CA] uppercase dark:text-indigo-300">
+                    <div className="text-xs font-semibold text-(--primary-text) uppercase dark:text-brand-300">
                       Spoken pronunciation check
                     </div>
-                    <p className="text-studio-primary text-sm font-extrabold">
+                    <p className="text-studio-primary text-sm font-semibold">
                       {placementModal.speaking_prompt.prompt}
                     </p>
                     <p className="text-studio-muted text-xs">
@@ -1066,7 +1066,7 @@ export function StudioApp() {
                     <button
                       type="button"
                       onClick={() => void recordPlacementSpeech()}
-                      className={`rounded-full px-4 py-2 text-xs font-extrabold ${
+                      className={`rounded-full px-4 py-2 text-xs font-semibold ${
                         placementSpeech.recording ? "bg-rose-600 text-white" : "m3-btn-tonal"
                       }`}
                     >
@@ -1085,7 +1085,7 @@ export function StudioApp() {
                 <button
                   type="button"
                   onClick={() => void submitPlacement()}
-                  className="m3-btn-primary w-full rounded-full py-3.5 text-sm font-extrabold text-white"
+                  className="m3-btn-primary w-full rounded-full py-3.5 text-sm font-semibold text-white"
                 >
                   Calculate Recommended CEFR Level
                 </button>

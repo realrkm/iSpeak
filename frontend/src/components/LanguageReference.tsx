@@ -139,17 +139,17 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-300">
           Grammar &amp; reference
         </p>
-        <h1 className="text-studio-primary mt-1 text-3xl font-extrabold">{REFERENCE[languageCode].title}</h1>
+        <h1 className="text-studio-primary mt-1 text-3xl font-bold">{REFERENCE[languageCode].title}</h1>
         <p className="text-studio-muted mt-2 text-sm">Quick reference and short writing practice for the selected language.</p>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {REFERENCE[languageCode].sections.map((section) => (
           <section key={section.title} className="m3-card rounded-3xl p-5">
-            <h2 className="text-studio-primary text-lg font-extrabold">{section.title}</h2>
+            <h2 className="text-studio-primary text-lg font-bold">{section.title}</h2>
             <p className="text-studio-secondary mt-2 text-sm leading-relaxed">{section.body}</p>
           </section>
         ))}
@@ -159,16 +159,16 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
         <section className="m3-card space-y-4 rounded-3xl p-5">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <h2 className="text-studio-primary text-xl font-extrabold">Interactive verb table</h2>
+              <h2 className="text-studio-primary text-xl font-bold">Interactive verb table</h2>
               <p className="text-studio-muted mt-1 text-sm">Choose a verb and tense to review each conjugation.</p>
             </div>
-            <label className="text-studio-muted text-xs font-bold">
+            <label className="text-studio-muted text-xs font-semibold">
               Verb
               <select value={verbName} onChange={(event) => { setSelectedVerb(event.target.value); setSelectedTense(""); }} className="m3-subcard mt-1 block rounded-xl px-3 py-2 text-sm">
                 {Object.keys(verbs).map((verb) => <option key={verb}>{verb}</option>)}
               </select>
             </label>
-            <label className="text-studio-muted text-xs font-bold">
+            <label className="text-studio-muted text-xs font-semibold">
               Tense
               <select value={tenseName} onChange={(event) => setSelectedTense(event.target.value)} className="m3-subcard mt-1 block rounded-xl px-3 py-2 text-sm">
                 {Object.keys(verbTenses).map((tense) => <option key={tense}>{tense}</option>)}
@@ -182,7 +182,7 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
                 {conjugations.map(([person, form]) => (
                   <tr key={person} className="border-b border-[var(--border-subtle)] last:border-0">
                     <th scope="row" className="text-studio-secondary px-3 py-2 font-semibold">{person}</th>
-                    <td className="text-studio-primary px-3 py-2 font-extrabold">{form}</td>
+                    <td className="text-studio-primary px-3 py-2 font-bold">{form}</td>
                   </tr>
                 ))}
               </tbody>
@@ -193,7 +193,7 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
 
       {languageCode === "ja" && (
         <section className="m3-card space-y-3 rounded-3xl p-5">
-          <h2 className="text-studio-primary text-xl font-extrabold">Hiragana &amp; Katakana chart</h2>
+          <h2 className="text-studio-primary text-xl font-bold">Hiragana &amp; Katakana chart</h2>
           <p className="text-studio-muted text-sm">Select a character to practice drawing it below.</p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[340px] text-center">
@@ -273,7 +273,7 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
       <section className="m3-card space-y-4 rounded-3xl p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-studio-primary text-xl font-extrabold">
+            <h2 className="text-studio-primary text-xl font-bold">
               {scriptPractice ? "Character writing canvas" : "Accent & spelling drill"}
             </h2>
             <p className="text-studio-muted mt-1 text-sm">
@@ -289,7 +289,7 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
               setManualTarget("");
               setTyped("");
             }}
-            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
+            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <RotateCcw className="h-4 w-4" /> New target
           </button>
@@ -304,8 +304,8 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
           </div>
         ) : (
           <div className="m3-subcard rounded-2xl p-4">
-            <label className="text-studio-muted block text-xs font-bold" htmlFor="orthography-input">Type this word</label>
-            <p className="text-studio-primary my-2 text-2xl font-extrabold" lang={languageCode}>{target}</p>
+            <label className="text-studio-muted block text-xs font-semibold" htmlFor="orthography-input">Type this word</label>
+            <p className="text-studio-primary my-2 text-2xl font-bold" lang={languageCode}>{target}</p>
             <input
               id="orthography-input"
               value={typed}
@@ -315,7 +315,7 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
               spellCheck={false}
             />
             {typed.length > 0 && (
-              <p className={`mt-2 text-sm font-bold ${typed.trim() === target ? "text-emerald-600" : "text-amber-600"}`}>
+              <p className={`mt-2 text-sm font-semibold ${typed.trim() === target ? "text-emerald-600" : "text-amber-600"}`}>
                 {typed.trim() === target ? "Correct spelling" : "Check the accents and spelling"}
               </p>
             )}
@@ -325,20 +325,20 @@ export function LanguageReference({ languageCode }: { languageCode: LanguageCode
 
       {languageCode === "sw" && (
         <section className="m3-card space-y-3 rounded-3xl p-5">
-          <h2 className="text-studio-primary text-xl font-extrabold">Swahili clock-time converter</h2>
+          <h2 className="text-studio-primary text-xl font-bold">Swahili clock-time converter</h2>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-studio-muted text-xs font-bold">
+            <label className="text-studio-muted text-xs font-semibold">
               Hour
               <input type="number" min="1" max="12" value={hour} onChange={(e) => setHour(e.target.value)} className="m3-subcard mt-1 block w-20 rounded-xl px-3 py-2 text-base" />
             </label>
-            <label className="text-studio-muted text-xs font-bold">
+            <label className="text-studio-muted text-xs font-semibold">
               Minute
               <input type="number" min="0" max="59" value={minute} onChange={(e) => setMinute(e.target.value)} className="m3-subcard mt-1 block w-20 rounded-xl px-3 py-2 text-base" />
             </label>
-            <select value={meridiem} onChange={(e) => setMeridiem(e.target.value as "AM" | "PM")} className="m3-subcard h-10 rounded-xl px-3 text-sm font-bold">
+            <select value={meridiem} onChange={(e) => setMeridiem(e.target.value as "AM" | "PM")} className="m3-subcard h-10 rounded-xl px-3 text-sm font-semibold">
               <option>AM</option><option>PM</option>
             </select>
-            <p className="text-studio-primary text-lg font-extrabold">
+            <p className="text-studio-primary text-lg font-bold">
               saa {swahiliHour(hour, meridiem)}{Number(minute) ? ` na dakika ${minute}` : ""} {meridiem === "AM" ? "asubuhi" : "mchana/jioni"}
             </p>
           </div>
@@ -360,14 +360,14 @@ function ReferenceTable({
 }) {
   return (
     <section className="m3-card space-y-3 rounded-3xl p-5">
-      <h2 className="text-studio-primary text-xl font-extrabold">{title}</h2>
+      <h2 className="text-studio-primary text-xl font-bold">{title}</h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] text-left text-sm">
           <thead><tr className="text-studio-muted border-b border-[var(--border-subtle)] text-xs uppercase">{headers.map((header) => <th key={header} className="px-3 py-2">{header}</th>)}</tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row[0]} className="border-b border-[var(--border-subtle)] last:border-0">
-                {row.map((cell, index) => <td key={`${row[0]}-${index}`} className={`px-3 py-2 ${index === 0 ? "text-studio-primary font-extrabold" : "text-studio-secondary"}`}>{cell}</td>)}
+                {row.map((cell, index) => <td key={`${row[0]}-${index}`} className={`px-3 py-2 ${index === 0 ? "text-studio-primary font-bold" : "text-studio-secondary"}`}>{cell}</td>)}
               </tr>
             ))}
           </tbody>
@@ -433,7 +433,7 @@ function DrawingCanvas() {
         onPointerMove={draw}
         onPointerUp={() => { drawing.current = false; }}
         onPointerCancel={() => { drawing.current = false; }}
-        className="h-48 w-full touch-none rounded-2xl border border-dashed border-indigo-400/50 bg-white dark:bg-slate-950"
+        className="h-48 w-full touch-none rounded-2xl border border-dashed border-brand-400/50 bg-white dark:bg-slate-950"
       />
       <button
         type="button"
@@ -441,7 +441,7 @@ function DrawingCanvas() {
           const canvas = canvasRef.current;
           canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
         }}
-        className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold"
+        className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold"
       >
         <Eraser className="h-4 w-4" /> Clear canvas
       </button>

@@ -12,7 +12,7 @@ interface PitchCanvasProps {
 export function PitchCanvas({
   referenceContour,
   userContour = [],
-  accentHex = "#4338CA",
+  accentHex = "#0B7285",
   label = "F0 Pitch & Tone Contour",
 }: PitchCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -91,7 +91,7 @@ export function PitchCanvas({
 
   return (
     <div className="m3-card rounded-2xl p-4">
-      <div className="text-studio-muted mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+      <div className="text-studio-muted mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
         <span className="tracking-wider uppercase">{label}</span>
         <div className="flex items-center gap-3.5">
           <span className="flex items-center gap-1.5">

@@ -29,7 +29,7 @@ function SkillRadar({ scores }: { scores: AssessmentAttempt["skill_scores"] }) {
 
   return (
     <div className="m3-subcard rounded-2xl p-4">
-      <h3 className="text-studio-primary mb-2 text-sm font-extrabold">Five-skill breakdown</h3>
+      <h3 className="text-studio-primary mb-2 text-sm font-semibold">Five-skill breakdown</h3>
       <svg viewBox="0 0 200 200" role="img" aria-label="Five-skill mastery radar" className="mx-auto w-full max-w-[260px]">
         {[25, 50, 75, 100].map((radius) => (
           <polygon
@@ -237,7 +237,7 @@ export function AssessmentCenter({
         <section className="m3-card space-y-5 rounded-3xl p-6">
           <div className="text-center">
             <Award className={`mx-auto h-12 w-12 ${attempt.passed ? "text-amber-500" : "text-slate-400"}`} />
-            <h1 className="text-studio-primary mt-2 text-2xl font-extrabold">
+            <h1 className="text-studio-primary mt-2 text-2xl font-bold">
               {attempt.passed ? `${attempt.exam_badge} complete` : "Keep practicing"}
             </h1>
             <p className="text-studio-secondary mt-1 text-sm">
@@ -246,7 +246,7 @@ export function AssessmentCenter({
                 : `${attempt.overall_score}% · ${assessment?.pass_threshold ?? 70}% needed and each skill must reach 50%`}
             </p>
             {attempt.passed && (
-              <span className="mt-3 inline-flex rounded-full bg-amber-500/12 px-3 py-1 text-xs font-extrabold text-amber-700 dark:text-amber-200">
+              <span className="mt-3 inline-flex rounded-full bg-amber-500/12 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-200">
                 Course completion badge earned
               </span>
             )}
@@ -259,12 +259,12 @@ export function AssessmentCenter({
               <p className="text-studio-muted mt-1">{report.score}% · {report.coaching_tip}</p>
             </div>
           ))}
-          <button type="button" onClick={reset} className="m3-btn-primary w-full rounded-full py-3 text-sm font-extrabold text-white">
+          <button type="button" onClick={reset} className="m3-btn-primary w-full rounded-full py-3 text-sm font-semibold text-white">
             <RotateCcw className="mr-2 inline h-4 w-4" /> Back to exams
           </button>
         </section>
         <aside className="m3-card h-fit rounded-3xl p-5">
-          <h2 className="text-studio-primary font-extrabold">Attempts</h2>
+          <h2 className="text-studio-primary font-bold">Attempts</h2>
           <ul className="mt-3 space-y-2">
             {(assessment?.attempts ?? []).map((oldAttempt) => (
               <li key={oldAttempt.id} className="m3-subcard rounded-xl p-3 text-sm">
@@ -282,14 +282,14 @@ export function AssessmentCenter({
     return (
       <section className="m3-card mx-auto max-w-3xl space-y-5 rounded-3xl p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <Award className="h-7 w-7 text-indigo-500" />
+          <Award className="h-7 w-7 text-brand-500" />
           <div>
-            <h1 className="text-studio-primary text-2xl font-extrabold">Course assessments</h1>
+            <h1 className="text-studio-primary text-2xl font-bold">Course assessments</h1>
             <p className="text-studio-secondary text-sm">Unit checkpoints and timed CEFR capstone mocks.</p>
           </div>
         </div>
         <div className="m3-subcard space-y-3 rounded-2xl p-4">
-          <label className="text-studio-primary block text-sm font-bold" htmlFor="exam-unit">
+          <label className="text-studio-primary block text-sm font-semibold" htmlFor="exam-unit">
             Exam scope
           </label>
           <select
@@ -306,7 +306,7 @@ export function AssessmentCenter({
           <p className="text-studio-muted text-xs">Includes listening, grammar, reading, vocabulary, and a spoken response. Passing requires 70% overall and at least 50% in every skill.</p>
         </div>
         {error && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-200">{error}</p>}
-        <button type="button" disabled={loading} onClick={() => void startExam()} className="m3-btn-primary w-full rounded-full py-3.5 text-sm font-extrabold text-white disabled:opacity-50">
+        <button type="button" disabled={loading} onClick={() => void startExam()} className="m3-btn-primary w-full rounded-full py-3.5 text-sm font-semibold text-white disabled:opacity-50">
           <Play className="mr-2 inline h-4 w-4" /> {loading ? "Preparing..." : "Start timed assessment"}
         </button>
         {assessment?.attempts.length ? (
@@ -323,10 +323,10 @@ export function AssessmentCenter({
     <div className="space-y-5">
       <header className="m3-card sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
         <div>
-          <span className="text-studio-muted text-xs font-extrabold">{assessment.exam_badge} · {unitId ? "Unit checkpoint" : "CEFR capstone"}</span>
-          <h1 className="text-studio-primary text-lg font-extrabold">Timed assessment</h1>
+          <span className="text-studio-muted text-xs font-semibold">{assessment.exam_badge} · {unitId ? "Unit checkpoint" : "CEFR capstone"}</span>
+          <h1 className="text-studio-primary text-lg font-bold">Timed assessment</h1>
         </div>
-        <div className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-extrabold ${remainingSeconds < 60 ? "bg-rose-500/15 text-rose-600" : "m3-subcard text-studio-primary"}`}>
+        <div className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${remainingSeconds < 60 ? "bg-rose-500/15 text-rose-600" : "m3-subcard text-studio-primary"}`}>
           <Clock3 className="h-4 w-4" /> {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
         </div>
       </header>
@@ -335,19 +335,19 @@ export function AssessmentCenter({
 
       <section className="m3-card space-y-5 rounded-3xl p-5 sm:p-7">
         <div className="flex items-center gap-2">
-          <Headphones className="h-5 w-5 text-indigo-500" />
-          <h2 className="text-studio-primary text-lg font-extrabold">Listening, grammar, vocabulary & reading</h2>
+          <Headphones className="h-5 w-5 text-brand-500" />
+          <h2 className="text-studio-primary text-lg font-bold">Listening, grammar, vocabulary & reading</h2>
         </div>
         {assessment.questions.map((question, index) => (
           <article key={question.id} className="m3-subcard space-y-3 rounded-2xl p-4">
-            <div className="text-studio-muted flex items-center justify-between text-[11px] font-extrabold uppercase">
+            <div className="text-studio-muted flex items-center justify-between text-[11px] font-semibold uppercase">
               <span>{question.skill}</span>
               <span>{index + 1} / {assessment.questions.length}</span>
             </div>
-            {question.passage && <p className="text-studio-primary rounded-xl bg-indigo-500/5 p-3 text-lg font-bold">{question.passage}</p>}
+            {question.passage && <p className="text-studio-primary rounded-xl bg-brand-500/5 p-3 text-lg font-bold">{question.passage}</p>}
             <p className="text-studio-primary text-sm font-semibold">{question.prompt}</p>
             {question.audio_text && (
-              <button type="button" onClick={() => void speakOffline(question.audio_text || "", dialectVariant || languageCode)} className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-bold">
+              <button type="button" onClick={() => void speakOffline(question.audio_text || "", dialectVariant || languageCode)} className="m3-btn-tonal rounded-full px-3 py-2 text-xs font-semibold">
                 <Headphones className="mr-1 inline h-4 w-4" /> Play prompt
               </button>
             )}
@@ -358,7 +358,7 @@ export function AssessmentCenter({
                   type="button"
                   disabled={remainingSeconds === 0}
                   onClick={() => setAnswers((current) => ({ ...current, [question.id]: optionIndex }))}
-                  className={`m3-subcard rounded-xl border px-3 py-2.5 text-left text-sm ${answers[question.id] === optionIndex ? "border-indigo-500 bg-indigo-500/10 font-bold" : "border-transparent"}`}
+                  className={`m3-subcard rounded-xl border px-3 py-2.5 text-left text-sm ${answers[question.id] === optionIndex ? "border-brand-500 bg-brand-500/10 font-bold" : "border-transparent"}`}
                 >
                   {option}
                 </button>
@@ -369,13 +369,13 @@ export function AssessmentCenter({
       </section>
 
       <section className="m3-card space-y-4 rounded-3xl p-5 sm:p-7">
-        <h2 className="text-studio-primary text-lg font-extrabold">Speaking roleplay</h2>
+        <h2 className="text-studio-primary text-lg font-bold">Speaking roleplay</h2>
         {assessment.speaking_prompts.map((prompt, index) => (
           <article key={`${prompt.unit_id}-${index}`} className="m3-subcard space-y-3 rounded-2xl p-4">
             <p className="text-studio-primary font-bold">{prompt.prompt}</p>
             <p className="text-studio-muted text-sm">{prompt.translation}</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={remainingSeconds === 0} onClick={() => void toggleMic(index)} className={`rounded-full px-4 py-2 text-xs font-extrabold ${activeMic === index ? "bg-rose-600 text-white" : "m3-btn-tonal"}`}>
+              <button type="button" disabled={remainingSeconds === 0} onClick={() => void toggleMic(index)} className={`rounded-full px-4 py-2 text-xs font-semibold ${activeMic === index ? "bg-rose-600 text-white" : "m3-btn-tonal"}`}>
                 <Mic className="mr-1 inline h-4 w-4" /> {activeMic === index ? "Stop recording" : "Record response"}
               </button>
             </div>
@@ -396,8 +396,8 @@ export function AssessmentCenter({
       <footer className="m3-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
         <span className="text-studio-muted text-xs">{Object.keys(answers).length} / {assessment.questions.length} questions answered</span>
         <div className="flex gap-2">
-          <button type="button" onClick={reset} className="m3-subcard rounded-full px-4 py-2.5 text-xs font-bold">Exit exam</button>
-          <button type="button" disabled={loading} onClick={() => void submitExam()} className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-extrabold text-white disabled:opacity-50">
+          <button type="button" onClick={reset} className="m3-subcard rounded-full px-4 py-2.5 text-xs font-semibold">Exit exam</button>
+          <button type="button" disabled={loading} onClick={() => void submitExam()} className="m3-btn-primary rounded-full px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50">
             <Send className="mr-1 inline h-4 w-4" /> {loading ? "Submitting..." : remainingSeconds === 0 ? "Submit (time expired)" : "Submit exam"}
           </button>
         </div>

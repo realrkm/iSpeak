@@ -85,8 +85,8 @@ function Toggle({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "bg-[#4338CA]" : "bg-slate-300 dark:bg-slate-700"
+      className={`relative h-7 w-12 shrink-0 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+        checked ? "bg-(--primary)" : "bg-slate-300 dark:bg-slate-700"
       }`}
     >
       <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${checked ? "left-6" : "left-1"}`} />
@@ -180,8 +180,8 @@ export function SettingsView({
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <header>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">Personalize iSpeak</p>
-        <h1 className="text-studio-primary mt-1 text-3xl font-extrabold">Settings</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-300">Personalize iSpeak</p>
+        <h1 className="text-studio-primary mt-1 text-3xl font-bold">Settings</h1>
         <p className="text-studio-muted mt-1 text-sm">Manage your local learning experience and preferences.</p>
       </header>
 
@@ -196,8 +196,8 @@ export function SettingsView({
                 type="button"
                 aria-current={active ? "page" : undefined}
                 onClick={() => setActiveSection(section.id)}
-                className={`mb-1 flex min-h-12 w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-bold transition last:mb-0 ${
-                  active ? "m3-btn-primary text-white" : "text-studio-secondary hover:bg-indigo-500/[0.07]"
+                className={`mb-1 flex min-h-12 w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-semibold transition last:mb-0 ${
+                  active ? "m3-btn-primary text-white" : "text-studio-secondary hover:bg-brand-500/[0.07]"
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
@@ -209,7 +209,7 @@ export function SettingsView({
 
         <section className="m3-card min-w-0 rounded-3xl p-4 sm:p-6">
           <div className="mb-5 border-b border-[var(--border-subtle)] pb-4">
-            <h2 className="text-studio-primary text-xl font-extrabold">{sectionHeading?.label}</h2>
+            <h2 className="text-studio-primary text-xl font-bold">{sectionHeading?.label}</h2>
             <p className="text-studio-muted mt-1 text-sm">
               {activeSection === "general" && "Appearance, language display, and interface behavior."}
               {activeSection === "language" && "Configure the learning track and your daily target."}
@@ -223,7 +223,7 @@ export function SettingsView({
           {activeSection === "general" && (
             <div className="space-y-5">
               <div>
-                <div className="text-studio-primary mb-2 text-sm font-bold">Theme</div>
+                <div className="text-studio-primary mb-2 text-sm font-semibold">Theme</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([
                     ["light", "Light", <Sun key="sun" className="h-4 w-4" />],
@@ -237,7 +237,7 @@ export function SettingsView({
                       onClick={() => onThemeChange(mode)}
                       className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                         themeMode === mode
-                          ? "border-indigo-500 bg-indigo-600/10 text-indigo-700 dark:text-indigo-200"
+                          ? "border-brand-500 bg-brand-600/10 text-brand-700 dark:text-brand-200"
                           : "m3-subcard text-studio-secondary border-transparent"
                       }`}
                     >
@@ -263,7 +263,7 @@ export function SettingsView({
 
           {activeSection === "language" && (
             <div className="space-y-4">
-              <label className="m3-subcard block rounded-2xl p-4 text-sm font-bold">
+              <label className="m3-subcard block rounded-2xl p-4 text-sm font-semibold">
                 <span className="text-studio-primary">Learning language</span>
                 <select
                   value={languageCode}
@@ -274,7 +274,7 @@ export function SettingsView({
                 </select>
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="m3-subcard rounded-2xl p-4 text-sm font-bold">
+                <label className="m3-subcard rounded-2xl p-4 text-sm font-semibold">
                   <span className="text-studio-primary">CEFR level</span>
                   <select
                     disabled={!profile || savingPreference}
@@ -285,7 +285,7 @@ export function SettingsView({
                     {["A1", "A2", "B1", "B2", "C1", "C2"].map((level) => <option key={level}>{level}</option>)}
                   </select>
                 </label>
-                <label className="m3-subcard rounded-2xl p-4 text-sm font-bold">
+                <label className="m3-subcard rounded-2xl p-4 text-sm font-semibold">
                   <span className="text-studio-primary">Dialect &amp; script</span>
                   <select
                     disabled={!profile || savingPreference}
@@ -297,7 +297,7 @@ export function SettingsView({
                   </select>
                 </label>
               </div>
-              <label className="m3-subcard block rounded-2xl p-4 text-sm font-bold">
+              <label className="m3-subcard block rounded-2xl p-4 text-sm font-semibold">
                 <span className="text-studio-primary">Daily learning goal</span>
                 <select
                   disabled={!profile || savingPreference}
@@ -310,7 +310,7 @@ export function SettingsView({
                   <option value={150}>150 XP · Intensive</option>
                 </select>
               </label>
-              <label className="m3-subcard block rounded-2xl p-4 text-sm font-bold">
+              <label className="m3-subcard block rounded-2xl p-4 text-sm font-semibold">
                 <span className="text-studio-primary">Learning scaffolding</span>
                 <select
                   disabled={!profile || savingPreference}
@@ -324,20 +324,20 @@ export function SettingsView({
                 </select>
               </label>
               <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.06] p-4">
-                <div className="text-studio-primary text-sm font-bold">Reset {LANGUAGE_NAMES[languageCode]} progress</div>
+                <div className="text-studio-primary text-sm font-semibold">Reset {LANGUAGE_NAMES[languageCode]} progress</div>
                 <p className="text-studio-muted mt-1 text-xs leading-relaxed">
                   Removes this language&apos;s lessons, reviews, exams, mistakes, conversations, and XP; other languages remain unchanged.
                 </p>
                 {resetError && <p role="alert" className="mt-3 text-xs font-semibold text-rose-600">{resetError}</p>}
                 {resetMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">{resetMessage}</p>}
                 {!resetConfirm ? (
-                  <button type="button" disabled={!profile || resetting} onClick={() => setResetConfirm(true)} className="mt-3 min-h-10 rounded-full border border-rose-500/40 px-4 py-2 text-xs font-extrabold text-rose-600 disabled:opacity-50">Reset this language</button>
+                  <button type="button" disabled={!profile || resetting} onClick={() => setResetConfirm(true)} className="mt-3 min-h-10 rounded-full border border-rose-500/40 px-4 py-2 text-xs font-semibold text-rose-600 disabled:opacity-50">Reset this language</button>
                 ) : (
                   <div className="mt-3">
-                    <p className="text-sm font-bold text-rose-700 dark:text-rose-300">Reset all {LANGUAGE_NAMES[languageCode]} learning progress permanently?</p>
+                    <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">Reset all {LANGUAGE_NAMES[languageCode]} learning progress permanently?</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" disabled={resetting} onClick={() => void resetLanguage()} className="min-h-10 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{resetting ? "Resetting…" : "Reset Permanently"}</button>
-                      <button type="button" disabled={resetting} onClick={() => setResetConfirm(false)} className="m3-subcard min-h-10 rounded-full px-4 py-2 text-xs font-bold text-studio-secondary">Cancel</button>
+                      <button type="button" disabled={resetting} onClick={() => void resetLanguage()} className="min-h-10 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{resetting ? "Resetting…" : "Reset Permanently"}</button>
+                      <button type="button" disabled={resetting} onClick={() => setResetConfirm(false)} className="m3-subcard min-h-10 rounded-full px-4 py-2 text-xs font-semibold text-studio-secondary">Cancel</button>
                     </div>
                   </div>
                 )}
@@ -351,7 +351,7 @@ export function SettingsView({
                 <Toggle checked={preferences.voiceAutoPlay} onChange={(value) => updatePreference("voiceAutoPlay", value)} label="Auto-play tutor replies" />
               </SettingRow>
               <SettingRow title="Offline speech" description="Speech recognition and synthesis use local engines or installed device voices only.">
-                <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">Offline only</span>
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Offline only</span>
               </SettingRow>
               {actionError && <p role="alert" className="text-sm font-semibold text-rose-600">{actionError}</p>}
             </div>
@@ -359,9 +359,9 @@ export function SettingsView({
 
           {activeSection === "notifications" && (
             <div className="m3-subcard flex items-start gap-3 rounded-2xl p-4">
-              <Bell className="mt-0.5 h-5 w-5 shrink-0 text-indigo-500" />
+              <Bell className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />
               <div>
-                <div className="text-studio-primary text-sm font-bold">Local reminder scheduling unavailable</div>
+                <div className="text-studio-primary text-sm font-semibold">Local reminder scheduling unavailable</div>
                 <p className="text-studio-secondary mt-1 text-sm">iSpeak does not use cloud push notifications or run a background scheduler. Your study plan and due reviews are available whenever you open the app.</p>
               </div>
             </div>
@@ -371,10 +371,10 @@ export function SettingsView({
             <div className="space-y-4">
               <div className="m3-subcard flex items-start gap-3 rounded-2xl p-4">
                 <CloudOff className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
-                <div><div className="text-studio-primary text-sm font-bold">On-device storage</div><div className="text-studio-secondary mt-1 text-sm">Profiles, progress, and preferences are stored locally. No learning data is uploaded.</div></div>
+                <div><div className="text-studio-primary text-sm font-semibold">On-device storage</div><div className="text-studio-secondary mt-1 text-sm">Profiles, progress, and preferences are stored locally. No learning data is uploaded.</div></div>
               </div>
               <SettingRow title="Backup and restore" description="Export or restore a complete local ZIP backup, including profiles and progress.">
-                <a href={api.backupUrl()} className="m3-btn-tonal inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-bold">Export ZIP</a>
+                <a href={api.backupUrl()} className="m3-btn-tonal inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-semibold">Export ZIP</a>
               </SettingRow>
               <SettingRow title="Restore backup" description="Restore learning data from the Profile page.">
                 <span className="text-studio-muted text-xs">Profile → Restore learning data</span>
@@ -384,7 +384,7 @@ export function SettingsView({
 
           {activeSection === "about" && (
             <div className="m3-subcard space-y-3 rounded-2xl p-5">
-              <h3 className="text-studio-primary text-lg font-extrabold">About iSpeak</h3>
+              <h3 className="text-studio-primary text-lg font-bold">About iSpeak</h3>
               <p className="text-studio-secondary text-sm">Private, offline-first multilingual learning with CEFR curriculum, FSRS review, local speech AI, and SQLite persistence.</p>
               <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm">
                 <span className="text-studio-muted">Version</span><span className="text-studio-primary font-semibold">1.0 · Local HTTPS Edition</span>
@@ -412,7 +412,7 @@ function SettingRow({
   return (
     <div className="m3-subcard flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
       <div className="min-w-0 flex-1">
-        <div className="text-studio-primary text-sm font-bold">{title}</div>
+        <div className="text-studio-primary text-sm font-semibold">{title}</div>
         <p className="text-studio-muted mt-1 text-xs leading-relaxed">{description}</p>
       </div>
       {children}

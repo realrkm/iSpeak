@@ -2,65 +2,126 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------ */
+/*  Design tokens that Tailwind should know about (utilities)          */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Brand ramp "Lagoon" — 700 is the primary. Replaces indigo/violet everywhere. */
+  --color-brand-50: #effafc;
+  --color-brand-100: #d5f2f7;
+  --color-brand-200: #a9e5ee;
+  --color-brand-300: #72d2e1;
+  --color-brand-400: #38b9cf;
+  --color-brand-500: #1596ad;
+  --color-brand-600: #0e8a9f;
+  --color-brand-700: #0b7285;
+  --color-brand-800: #0a5c6b;
+  --color-brand-900: #0a4756;
+  --color-brand-950: #052b36;
+
+  /* Tighter, more modern corner radii (was 12 / 16 / 24 px) */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
+}
+
+/* Fonts are injected by next/font as --font-inter / --font-manrope (see layout.tsx) */
+@theme inline {
+  --font-sans: var(--font-inter), "Noto Sans JP", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), "Noto Sans JP", "Noto Sans SC", system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Light theme                                                         */
+/* ------------------------------------------------------------------ */
 :root {
-  --bg-app: #f7f7fc;
-  --surface-0: #f7f7fc;
+  --bg-app: #f5f7f8;
+  --surface-0: #f5f7f8;
   --surface-1: #ffffff;
-  --surface-2: #f2f3fa;
-  --surface-3: #e9ebf6;
+  --surface-2: #eef2f4;
+  --surface-3: #e3e9ed;
   --surface-nav: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.9);
+  --surface-glass: rgba(255, 255, 255, 0.82);
 
-  --primary: #4338ca;
-  --primary-hover: #3730a3;
-  --primary-soft: rgba(67, 56, 202, 0.09);
-  --secondary: #7c3aed;
-  --secondary-soft: rgba(124, 58, 237, 0.1);
+  --primary: #0b7285;
+  --primary-hover: #095c6b;
+  --primary-text: #0b7285; /* use for links / icons / text on surfaces */
+  --primary-soft: rgba(11, 114, 133, 0.08);
+  --primary-soft-strong: rgba(11, 114, 133, 0.14);
+  --secondary: #0b3b4a; /* deep petrol — replaces violet */
+  --secondary-soft: rgba(11, 59, 74, 0.08);
+  --ink: #0a2530; /* hero / brand panels */
+  --ink-2: #0b3b4a;
 
-  --text-primary: #111b46;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #0b1b24;
+  --text-secondary: #3f5361;
+  --text-muted: #5a6d7b;
 
-  --border-subtle: rgba(17, 27, 70, 0.075);
-  --border-strong: rgba(17, 27, 70, 0.15);
+  --border-subtle: rgba(11, 27, 36, 0.08);
+  --border-strong: rgba(11, 27, 36, 0.16);
+  --track: rgba(11, 27, 36, 0.07);
 
-  --success: #16a34a;
-  --warning: #f59e0b;
-  --error: #e11d48;
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --error: #dc2626;
+  --error-soft: rgba(220, 38, 38, 0.08);
+  --streak: #ea580c;
+  --xp: #d97706;
 
-  --shadow-card: 0 8px 26px -10px rgba(17, 27, 70, 0.07), 0 2px 6px -1px rgba(17, 27, 70, 0.03);
-  --shadow-elevated: 0 18px 38px -12px rgba(67, 56, 202, 0.18), 0 4px 12px -2px rgba(17, 27, 70, 0.06);
+  --shadow-card: 0 1px 2px rgba(11, 27, 36, 0.05);
+  --shadow-elevated: 0 10px 28px -10px rgba(11, 27, 36, 0.16), 0 2px 6px rgba(11, 27, 36, 0.05);
+  --shadow-btn: 0 1px 2px rgba(11, 27, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  --radius-card: 16px;
+  --radius-sub: 12px;
+  --radius-btn: 12px;
   color-scheme: light;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Dark theme                                                          */
+/* ------------------------------------------------------------------ */
 .dark {
-  --bg-app: #0b0f1e;
-  --surface-0: #0b0f1e;
-  --surface-1: #12182d;
-  --surface-2: #19213b;
-  --surface-3: #222c4d;
-  --surface-nav: #0f1528;
-  --surface-glass: rgba(15, 21, 40, 0.88);
+  --bg-app: #090e12;
+  --surface-0: #090e12;
+  --surface-1: #0f161c;
+  --surface-2: #151e26;
+  --surface-3: #1d2832;
+  --surface-nav: #0c1217;
+  --surface-glass: rgba(12, 18, 23, 0.82);
 
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
-  --primary-soft: rgba(99, 102, 241, 0.16);
-  --secondary: #8b5cf6;
-  --secondary-soft: rgba(139, 92, 246, 0.16);
+  --primary: #0a7a8f; /* white text = 5.0:1 */
+  --primary-hover: #0c8ca3;
+  --primary-text: #5ccbdd; /* text/icons on dark surfaces = 9.6:1 */
+  --primary-soft: rgba(92, 203, 221, 0.1);
+  --primary-soft-strong: rgba(92, 203, 221, 0.17);
+  --secondary: #8fd8e5;
+  --secondary-soft: rgba(143, 216, 229, 0.12);
+  --ink: #06161d;
+  --ink-2: #0a2a35;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #eef3f6;
+  --text-secondary: #b4c3cd;
+  --text-muted: #8a9ca9;
 
-  --border-subtle: rgba(148, 163, 184, 0.13);
-  --border-strong: rgba(148, 163, 184, 0.24);
+  --border-subtle: rgba(160, 190, 205, 0.11);
+  --border-strong: rgba(160, 190, 205, 0.22);
+  --track: rgba(160, 190, 205, 0.12);
 
-  --success: #22c55e;
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
   --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.13);
   --error: #fb7185;
+  --error-soft: rgba(251, 113, 133, 0.11);
+  --streak: #fb923c;
+  --xp: #fbbf24;
 
-  --shadow-card: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-  --shadow-elevated: 0 22px 44px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(99, 102, 241, 0.24);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+  --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color-scheme: dark;
 }
 
@@ -72,14 +133,30 @@ html {
 body {
   background-color: var(--bg-app);
   color: var(--text-primary);
-  font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", "Noto Sans JP", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.55;
   overflow-x: hidden;
 }
 
-/* Material Design 3 Surfaces & Semantic Studio Utilities */
+/* Display face for headings and big numbers */
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+.tabular, .m3-card .font-bold, .m3-subcard .font-bold {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Language-aware fallbacks so CJK text never inherits Latin-only metrics */
+:lang(ja) { font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", var(--font-sans); }
+:lang(zh) { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--font-sans); }
+
+/* ------------------------------------------------------------------ */
+/*  Surfaces (class names unchanged so no component edits are needed)   */
+/* ------------------------------------------------------------------ */
 .m3-card,
 .studio-card {
   background-color: var(--surface-1);
@@ -91,11 +168,10 @@ body {
   background-color: var(--surface-1);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms ease;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms ease;
 }
-
 .m3-card-interactive:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-elevated);
   border-color: var(--border-strong);
 }
@@ -114,104 +190,88 @@ body {
   -webkit-backdrop-filter: blur(16px);
 }
 
+/* Primary button: solid brand colour, no gradient. Unlayered CSS beats the
+   `rounded-full` / `text-white` utilities, so existing markup keeps working. */
 .m3-btn-primary {
-  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  background: var(--primary);
   color: #ffffff;
-  box-shadow: 0 8px 20px -6px rgba(67, 56, 202, 0.48);
-  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms ease, filter 160ms ease;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-
 .m3-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -6px rgba(67, 56, 202, 0.56);
+  background: var(--primary-hover);
 }
-
 .m3-btn-primary:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(0.5px);
 }
 
 .m3-btn-tonal {
-  background-color: var(--primary-soft);
-  color: var(--primary);
-  transition: background-color 160ms ease, transform 160ms ease;
+  background-color: var(--primary-soft-strong);
+  color: var(--primary-text);
+  border-radius: var(--radius-btn);
+  transition: background-color 150ms ease;
 }
-
 .m3-btn-tonal:hover:not(:disabled) {
-  background-color: rgba(67, 56, 202, 0.15);
+  background-color: color-mix(in srgb, var(--primary-text) 22%, transparent);
 }
 
-.dark .m3-btn-tonal:hover:not(:disabled) {
-  background-color: rgba(99, 102, 241, 0.24);
-}
-
-.text-studio-primary {
-  color: var(--text-primary);
-}
-
-.text-studio-secondary {
-  color: var(--text-secondary);
-}
-
-.text-studio-muted {
-  color: var(--text-muted);
-}
+.text-studio-primary { color: var(--text-primary); }
+.text-studio-secondary { color: var(--text-secondary); }
+.text-studio-muted { color: var(--text-muted); }
 
 ruby rt {
   font-size: 0.68em;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
-/* 3D Flashcard Perspective & Flip Utilities */
-.perspective-1200 {
-  perspective: 1200px;
+/* Consistent keyboard focus ring */
+:where(button, a, input, select, textarea, [role="tab"]):focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
 }
 
-.preserve-3d {
-  transform-style: preserve-3d;
+/* Login / brand panel: deep petrol with soft glow + faint grid */
+.auth-hero {
+  position: relative;
+  background:
+    radial-gradient(640px 420px at 85% 8%, rgba(94, 234, 212, 0.18), transparent 70%),
+    radial-gradient(480px 360px at -5% 105%, rgba(94, 234, 212, 0.09), transparent 70%),
+    linear-gradient(135deg, #07202a 0%, #0a3140 55%, #0b4f61 100%);
+}
+.auth-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%);
 }
 
-.backface-hidden {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
+/* 3D flashcard utilities (unchanged) */
+.perspective-1200 { perspective: 1200px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
 
-.rotate-y-180 {
-  transform: rotateY(180deg);
-}
-
-/* Subtle Loading Shimmer */
 @keyframes m3-pulse {
-  0%, 100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 0.92;
-  }
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.92; }
 }
-
 .m3-skeleton {
   background-color: var(--surface-3);
   animation: m3-pulse 1.6s ease-in-out infinite;
 }
 
-/* Custom thin scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.28);
-  border-radius: 9999px;
-}
-
-/* Respect Reduced Motion Preferences */
 html.animations-disabled *,
 html.animations-disabled *::before,
 html.animations-disabled *::after {
@@ -222,16 +282,14 @@ html.animations-disabled *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
   .m3-card-interactive:hover,
-  .m3-btn-primary:hover:not(:disabled) {
+  .m3-btn-primary:active:not(:disabled) {
     transform: none !important;
   }
 }

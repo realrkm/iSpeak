@@ -42,11 +42,11 @@ export function OfflineEngineStatus({
           />
         </span>
         <div className="min-w-0">
-          <div className="text-studio-primary truncate text-xs font-bold">
+          <div className="text-studio-primary truncate text-xs font-semibold">
             Offline AI Engine
           </div>
           <div
-            className={`truncate text-xs font-extrabold ${
+            className={`truncate text-xs font-semibold ${
               isError
                 ? "text-rose-600 dark:text-rose-400"
                 : "text-emerald-600 dark:text-emerald-400"

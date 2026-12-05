@@ -31,25 +31,25 @@ const STAGE_VISUALS: Record<
     shortTitle: "Vocabulary Builder",
     icon: <BookOpen className="h-6 w-6" />,
     iconWrapClass:
-      "bg-gradient-to-br from-pink-500/15 via-amber-400/15 to-emerald-500/15 text-pink-600 dark:text-pink-300",
+      "bg-(--primary-soft-strong) text-(--primary-text)",
   },
   phonetics_lab: {
     shortTitle: "Phonetics Lab",
     icon: <Headphones className="h-6 w-6" />,
     iconWrapClass:
-      "bg-gradient-to-br from-indigo-500/15 to-sky-500/15 text-indigo-600 dark:text-indigo-300",
+      "bg-blue-600/10 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300",
   },
   guided_speaking: {
     shortTitle: "Guided Speaking",
     icon: <MessageCircle className="h-6 w-6" />,
     iconWrapClass:
-      "bg-gradient-to-br from-sky-500/18 to-amber-500/18 text-sky-600 dark:text-sky-300",
+      "bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300",
   },
   voice_roleplay: {
     shortTitle: "Voice Roleplay",
     icon: <Mic className="h-6 w-6" />,
     iconWrapClass:
-      "bg-gradient-to-br from-indigo-600/18 to-violet-600/18 text-[#4338CA] dark:text-indigo-300",
+      "bg-slate-900/[0.07] text-slate-800 dark:bg-white/10 dark:text-slate-100",
   },
 };
 
@@ -69,10 +69,10 @@ export function LessonStageCard({
       onClick={onStart}
       className={`group relative flex h-full w-full flex-col items-center justify-between rounded-2xl border p-4 text-center transition-all duration-200 hover:-translate-y-1 ${
         isRecommended
-          ? "border-[#4338CA] bg-[var(--surface-1)] shadow-lg shadow-indigo-600/12 ring-2 ring-[#4338CA]/15"
+          ? "border-(--primary) bg-[var(--surface-1)] shadow-[0_8px_20px_-10px_rgba(11,114,133,.4)] ring-[3px] ring-(--primary)/15"
           : completed
             ? "border-emerald-500/30 bg-[var(--surface-1)] hover:border-emerald-500/60 hover:shadow-md"
-            : "border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-indigo-400/50 hover:shadow-md"
+            : "border-[var(--border-subtle)] bg-[var(--surface-1)] hover:border-brand-400/50 hover:shadow-md"
       }`}
     >
       {/* Top-Left Step or Check Badge */}
@@ -83,9 +83,9 @@ export function LessonStageCard({
           </span>
         ) : (
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold ${
+            className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
               isRecommended
-                ? "bg-[#4338CA] text-white shadow-xs"
+                ? "bg-(--primary) text-white shadow-xs"
                 : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
             }`}
           >
@@ -108,7 +108,7 @@ export function LessonStageCard({
             ))}
           </span>
         ) : (
-          <span className="text-studio-muted text-[10px] font-bold">
+          <span className="text-studio-muted text-[10px] font-semibold">
             +{lesson.xp_reward} XP
           </span>
         )}
@@ -123,7 +123,7 @@ export function LessonStageCard({
 
       {/* Stage Title & Lesson Subtitle */}
       <div className="mb-3 space-y-1">
-        <div className="text-studio-primary text-sm font-extrabold leading-snug">
+        <div className="text-studio-primary text-sm font-semibold leading-snug">
           {vis.shortTitle}
         </div>
         <div className="text-studio-muted line-clamp-2 text-[11px] leading-tight font-medium">
@@ -133,15 +133,15 @@ export function LessonStageCard({
 
       {/* Bottom Status / CTA Pill */}
       {completed ? (
-        <span className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-emerald-500/12 px-3 py-1.5 text-xs font-bold text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+        <span className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-emerald-500/12 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
           Completed <Check className="h-3.5 w-3.5" />
         </span>
       ) : isRecommended ? (
-        <span className="m3-btn-primary inline-flex w-full items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-white">
+        <span className="m3-btn-primary inline-flex w-full items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white">
           Continue <ArrowRight className="h-3.5 w-3.5" />
         </span>
       ) : (
-        <span className="inline-flex w-full items-center justify-center rounded-full bg-indigo-500/[0.08] px-3 py-1.5 text-xs font-bold text-[#4338CA] dark:bg-indigo-500/15 dark:text-indigo-300">
+        <span className="inline-flex w-full items-center justify-center rounded-[10px] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold text-studio-secondary">
           Next Up
         </span>
       )}

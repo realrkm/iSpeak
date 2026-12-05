@@ -124,10 +124,10 @@ export function MasteryLedgerView({
           <LanguageFlag code={languageCode} size={42} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-studio-primary text-xl font-extrabold sm:text-2xl">
+              <h2 className="text-studio-primary text-xl font-bold sm:text-2xl">
                 Mastery &amp; Learning Analytics
               </h2>
-              <span className="rounded-full bg-indigo-600/12 px-2.5 py-0.5 text-xs font-extrabold text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+              <span className="rounded-full bg-brand-600/12 px-2.5 py-0.5 text-xs font-semibold text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                 {langTheme.englishName}
               </span>
             </div>
@@ -140,7 +140,7 @@ export function MasteryLedgerView({
         <div className="flex flex-wrap items-center gap-2.5">
           <a
             href={api.backupUrl()}
-            className="m3-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold text-white"
+            className="m3-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white"
           >
             <Download className="h-4 w-4" /> Export Offline ZIP
           </a>
@@ -148,7 +148,7 @@ export function MasteryLedgerView({
             <button
               type="button"
               onClick={() => void onClearClips()}
-              className="m3-subcard text-studio-secondary hover:text-studio-primary inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
+              className="m3-subcard text-studio-secondary hover:text-studio-primary inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
             >
               <Trash2 className="h-3.5 w-3.5" /> Clean Clips ({ledger.clips_storage.total_mb} MB)
             </button>
@@ -179,9 +179,9 @@ export function MasteryLedgerView({
           value={avgPronunciation > 0 ? `${avgPronunciation}%` : "—"}
           sublabel="F0 Acoustic"
           icon={<Activity className="h-6 w-6" />}
-          iconBgClass="bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300"
+          iconBgClass="bg-brand-500/12 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
           progressPct={avgPronunciation}
-          progressBarClass="bg-gradient-to-r from-[#7C3AED] to-[#4338CA]"
+          progressBarClass="bg-(--primary)"
         />
         <StatisticsCard
           label="Words Mastered"
@@ -199,10 +199,10 @@ export function MasteryLedgerView({
         {/* CEFR Progression Breakdown */}
         <section className="m3-card space-y-4 rounded-3xl p-6 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-studio-primary text-base font-extrabold">
+            <h3 className="text-studio-primary text-base font-bold">
               CEFR Level Progression (A1 → C2)
             </h3>
-            <span className="text-studio-muted text-xs font-bold">
+            <span className="text-studio-muted text-xs font-semibold">
               {completedLessonsAll} / {totalLessonsAll} lessons
             </span>
           </div>
@@ -211,7 +211,7 @@ export function MasteryLedgerView({
             {levels.map((lvl) => (
               <div key={lvl.cefr_level} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-studio-primary font-extrabold">
+                  <span className="text-studio-primary font-bold">
                     {lvl.cefr_level} · {lvl.title}{" "}
                     <span className="text-studio-muted font-medium">({lvl.exam_badge})</span>
                   </span>
@@ -219,9 +219,9 @@ export function MasteryLedgerView({
                     {lvl.completed_lessons}/{lvl.total_lessons} ({lvl.percent_complete}%)
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-500/12">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-brand-500/12">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-500"
+                    className="h-full rounded-full bg-(--primary) transition-all duration-500"
                     style={{ width: `${lvl.percent_complete}%` }}
                   />
                 </div>
@@ -233,11 +233,11 @@ export function MasteryLedgerView({
         {/* Language-Specific Achievements */}
         <section className="m3-card space-y-4 rounded-3xl p-6 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-studio-primary flex items-center gap-2 text-base font-extrabold">
+            <h3 className="text-studio-primary flex items-center gap-2 text-base font-bold">
               <Award className="h-5 w-5 text-amber-500" />
               {langTheme.englishName} Achievements
             </h3>
-            <span className="text-studio-muted text-xs font-bold">
+            <span className="text-studio-muted text-xs font-semibold">
               {achievements.filter((a) => a.unlocked).length} / {achievements.length} unlocked
             </span>
           </div>
@@ -248,21 +248,21 @@ export function MasteryLedgerView({
                 key={ach.id}
                 className={`flex items-start gap-3 rounded-2xl border p-3.5 transition ${
                   ach.unlocked
-                    ? "border-indigo-500/30 bg-indigo-500/[0.06] dark:bg-indigo-500/[0.12]"
+                    ? "border-brand-500/30 bg-brand-500/[0.06] dark:bg-brand-500/[0.12]"
                     : "m3-subcard opacity-60"
                 }`}
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     ach.unlocked
-                      ? "bg-gradient-to-br from-[#4338CA] to-[#7C3AED] text-white shadow-xs"
+                      ? "bg-(--primary) text-white shadow-xs"
                       : "bg-slate-500/15 text-slate-400"
                   }`}
                 >
                   {ach.icon}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-studio-primary truncate text-xs font-extrabold">
+                  <div className="text-studio-primary truncate text-xs font-semibold">
                     {ach.title}
                   </div>
                   <div className="text-studio-muted mt-0.5 text-[11px] leading-snug">
@@ -278,7 +278,7 @@ export function MasteryLedgerView({
       {/* Completed Lessons History */}
       <section className="m3-card space-y-4 rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-studio-primary text-base font-extrabold">
+          <h3 className="text-studio-primary text-base font-bold">
             Completed Lessons History
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -293,7 +293,7 @@ export function MasteryLedgerView({
                 key={f.id}
                 type="button"
                 onClick={() => setStageFilter(f.id)}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   stageFilter === f.id
                     ? "m3-btn-primary text-white"
                     : "m3-subcard text-studio-secondary hover:text-studio-primary"
@@ -321,7 +321,7 @@ export function MasteryLedgerView({
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                   <div>
-                    <div className="text-studio-primary font-extrabold">
+                    <div className="text-studio-primary font-bold">
                       {c.lesson_id} · {c.cefr_level}{" "}
                       <span className="text-studio-muted font-semibold capitalize">
                         ({c.stage_type.replace("_", " ")})
@@ -336,7 +336,7 @@ export function MasteryLedgerView({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
                   <span className="rounded-full bg-emerald-500/12 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">
                     Score {c.overall_score}%
                   </span>
@@ -365,17 +365,17 @@ export function MasteryLedgerView({
       {/* Saved Voice Roleplays & Audio Replay */}
       {conversations.length > 0 && (
         <section className="m3-card space-y-4 rounded-3xl p-6">
-          <h3 className="text-studio-primary text-base font-extrabold">
+          <h3 className="text-studio-primary text-base font-bold">
             Saved Voice Roleplays &amp; Offline Audio Replay
           </h3>
           <div className="space-y-3">
             {conversations.map((sess) => (
               <div key={sess.id} className="m3-subcard space-y-2.5 rounded-2xl p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="text-studio-primary font-extrabold">
+                  <span className="text-studio-primary font-bold">
                     {sess.cefr_level} · {sess.scenario_title}
                   </span>
-                  <span className="rounded-full bg-emerald-500/12 px-3 py-0.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <span className="rounded-full bg-emerald-500/12 px-3 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     Avg Pronunciation: {sess.avg_pronunciation_score}%
                   </span>
                 </div>

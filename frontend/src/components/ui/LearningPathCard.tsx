@@ -77,11 +77,11 @@ export function LearningPathCard({
         <section className="m3-card flex flex-col justify-between rounded-3xl p-6 xl:col-span-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600/12 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600/12 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-studio-primary text-lg font-extrabold tracking-tight">
+                <h3 className="text-studio-primary text-lg font-bold tracking-tight">
                   Your Learning Path
                 </h3>
                 {featuredUnit && (
@@ -101,7 +101,7 @@ export function LearningPathCard({
                   setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
                 }
               }}
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#4338CA] hover:underline dark:text-indigo-300"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-(--primary-text) hover:underline dark:text-brand-300"
             >
               <span>{showAllUnits ? "Collapse Units" : `View All (${units.length} Units)`}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export function LearningPathCard({
           {units.length > 1 && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-studio-muted mr-1 text-xs font-bold">
+                <span className="text-studio-muted mr-1 text-xs font-semibold">
                   {selectedLevel} Units:
                 </span>
                 {units.map((u) => {
@@ -158,9 +158,9 @@ export function LearningPathCard({
                             ?.scrollIntoView({ behavior: "smooth", block: "center" });
                         }, 80);
                       }}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                         isFeatured
-                          ? "bg-indigo-600/12 text-[#4338CA] dark:bg-indigo-500/25 dark:text-indigo-200"
+                          ? "bg-brand-600/12 text-(--primary-text) dark:bg-brand-500/25 dark:text-brand-200"
                           : isDone
                             ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300"
                             : "m3-subcard text-studio-secondary hover:text-studio-primary"
@@ -186,14 +186,14 @@ export function LearningPathCard({
           <section className="m3-card rounded-3xl p-5">
             <div className="mb-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Target className="h-4.5 w-4.5 text-[#4338CA] dark:text-indigo-400" />
-                <h3 className="text-studio-primary text-base font-extrabold">Today&apos;s Focus</h3>
+                <Target className="h-4.5 w-4.5 text-(--primary-text) dark:text-brand-400" />
+                <h3 className="text-studio-primary text-base font-bold">Today&apos;s Focus</h3>
               </div>
               {featuredUnit && recommendedLesson && (
                 <button
                   type="button"
                   onClick={() => onStartLesson(featuredUnit, recommendedLesson)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#4338CA] hover:underline dark:text-indigo-300"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-(--primary-text) hover:underline dark:text-brand-300"
                 >
                   View Details <ArrowRight className="h-3 w-3" />
                 </button>
@@ -203,7 +203,7 @@ export function LearningPathCard({
             <div className="flex items-start gap-3">
               <LanguageFlag code={languageCode} size={32} className="mt-0.5" />
               <div className="min-w-0">
-                <div className="text-studio-primary text-sm font-extrabold leading-snug">
+                <div className="text-studio-primary text-sm font-semibold leading-snug">
                   {focusStageCopy}
                 </div>
                 <p className="text-studio-muted mt-0.5 text-xs leading-relaxed">
@@ -222,7 +222,7 @@ export function LearningPathCard({
                   onStartLesson(featuredUnit, recommendedLesson);
                 }
               }}
-              className="m3-btn-primary mt-4 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              className="m3-btn-primary mt-4 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5 fill-white" />
               <span>Start Now</span>
@@ -233,15 +233,15 @@ export function LearningPathCard({
           <section className="m3-card flex-1 rounded-3xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4.5 w-4.5 text-[#4338CA] dark:text-indigo-400" />
-                <h3 className="text-studio-primary text-base font-extrabold">
+                <BarChart3 className="h-4.5 w-4.5 text-(--primary-text) dark:text-brand-400" />
+                <h3 className="text-studio-primary text-base font-bold">
                   Your Weekly Activity
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={onOpenLedger}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#4338CA] hover:underline dark:text-indigo-300"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-(--primary-text) hover:underline dark:text-brand-300"
               >
                 View Details <ArrowRight className="h-3 w-3" />
               </button>
@@ -257,27 +257,27 @@ export function LearningPathCard({
                   <div key={day.dayLabel} className="flex flex-col items-center gap-2">
                     <div className="relative flex h-24 w-full items-end justify-center">
                       {day.isToday && (
-                        <span className="absolute -top-5 rounded-full border border-indigo-500/30 bg-[var(--surface-1)] px-1.5 py-0.5 text-[10px] font-extrabold whitespace-nowrap text-[#4338CA] shadow-2xs dark:text-indigo-300">
+                        <span className="absolute -top-5 rounded-full border border-brand-500/30 bg-[var(--surface-1)] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-(--primary-text) shadow-2xs dark:text-brand-300">
                           {day.minutes > 0 ? `${day.minutes} min` : `${day.xp} XP`}
                         </span>
                       )}
-                      <div className="flex h-20 w-3.5 items-end overflow-hidden rounded-full bg-indigo-500/12 dark:bg-indigo-400/12">
+                      <div className="flex h-20 w-4 items-end overflow-hidden rounded-md bg-[var(--track)]">
                         <div
-                          className={`w-full rounded-full transition-all duration-500 ${
+                          className={`w-full rounded-md transition-all duration-500 ${
                             day.isToday
-                              ? "bg-gradient-to-t from-[#4338CA] to-[#7C3AED]"
+                              ? "bg-(--primary)"
                               : day.minutes > 0
-                                ? "bg-indigo-500/60 dark:bg-indigo-400/60"
-                                : "bg-indigo-500/20 dark:bg-indigo-400/20"
+                                ? "bg-brand-500/60 dark:bg-brand-400/60"
+                                : "bg-brand-500/20 dark:bg-brand-400/20"
                           }`}
                           style={{ height: `${barPct}%` }}
                         />
                       </div>
                     </div>
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-[11px] font-semibold ${
                         day.isToday
-                          ? "text-[#4338CA] dark:text-indigo-300"
+                          ? "text-(--primary-text) dark:text-brand-300"
                           : "text-studio-muted"
                       }`}
                     >
@@ -298,7 +298,7 @@ export function LearningPathCard({
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-studio-primary text-lg font-extrabold">
+            <h3 className="text-studio-primary text-lg font-bold">
               CEFR Proficiency Tracks (A1 Beginner → C2 Professional)
             </h3>
             <p className="text-studio-muted text-xs sm:text-sm">
@@ -308,7 +308,7 @@ export function LearningPathCard({
           <button
             type="button"
             onClick={onOpenPlacement}
-            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+            className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <Award className="h-4 w-4" /> Placement Check
           </button>
@@ -324,18 +324,18 @@ export function LearningPathCard({
                 onClick={() => onSelectLevel(lvl.cefr_level)}
                 className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all ${
                   active
-                    ? "m3-btn-primary border-transparent text-white"
-                    : "m3-subcard text-studio-primary hover:border-indigo-400/50"
+                    ? "border-(--primary) bg-(--primary-soft) text-studio-primary ring-[3px] ring-(--primary-soft)"
+                    : "m3-subcard text-studio-primary hover:border-(--primary)/40"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-base font-extrabold">{lvl.cefr_level}</span>
+                    <span className="text-base font-bold">{lvl.cefr_level}</span>
                     <span
-                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                         active
-                          ? "bg-white/20 text-white"
-                          : "bg-indigo-500/10 text-[#4338CA] dark:text-indigo-300"
+                          ? "bg-(--primary-soft-strong) text-(--primary-text)"
+                          : "bg-[var(--surface-3)] text-studio-secondary"
                       }`}
                     >
                       {lvl.exam_badge}
@@ -343,7 +343,7 @@ export function LearningPathCard({
                   </div>
                   <div
                     className={`mt-1 truncate text-xs font-semibold ${
-                      active ? "text-white/95" : "text-studio-secondary"
+                      "text-studio-secondary"
                     }`}
                   >
                     {lvl.title}
@@ -353,19 +353,19 @@ export function LearningPathCard({
                 <div className="mt-3">
                   <div
                     className={`h-1.5 w-full overflow-hidden rounded-full ${
-                      active ? "bg-white/25" : "bg-indigo-500/15"
+                      "bg-[var(--track)]"
                     }`}
                   >
                     <div
                       className={`h-full rounded-full ${
-                        active ? "bg-white" : "bg-[#4338CA] dark:bg-indigo-400"
+                        "bg-(--primary)"
                       }`}
                       style={{ width: `${lvl.percent_complete}%` }}
                     />
                   </div>
                   <div
                     className={`mt-1.5 text-[11px] font-semibold ${
-                      active ? "text-white/90" : "text-studio-muted"
+                      "text-studio-muted"
                     }`}
                   >
                     {lvl.completed_lessons}/{lvl.total_lessons} lessons
@@ -390,13 +390,13 @@ export function LearningPathCard({
             >
               <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                    <span className="rounded-full bg-indigo-600/12 px-3 py-1 text-[#4338CA] dark:bg-indigo-500/25 dark:text-indigo-200">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span className="rounded-full bg-brand-600/12 px-3 py-1 text-(--primary-text) dark:bg-brand-500/25 dark:text-brand-200">
                       Unit {unit.order} · {unit.cefr_level} · {unit.exam_badge}
                     </span>
                     <span className="text-studio-muted">{unit.domain}</span>
                   </div>
-                  <h4 className="text-studio-primary text-lg font-extrabold sm:text-xl">
+                  <h4 className="text-studio-primary text-lg font-bold sm:text-xl">
                     {unit.title}
                   </h4>
                   <p className="text-studio-secondary max-w-2xl text-sm">
@@ -408,7 +408,7 @@ export function LearningPathCard({
                   <Crown className="h-5 w-5 text-amber-500" />
                   <div>
                     <div className="text-studio-muted text-[11px] font-semibold">Progress</div>
-                    <div className="text-studio-primary text-sm font-extrabold">
+                    <div className="text-studio-primary text-sm font-semibold">
                       {doneCount} / {totalCount} Completed
                     </div>
                   </div>
@@ -435,10 +435,10 @@ export function LearningPathCard({
             <button
               type="button"
               onClick={() => setShowAllUnits(true)}
-              className="m3-card-interactive text-studio-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold"
+              className="m3-card-interactive text-studio-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
             >
               <span>Show All {units.length} Units in {selectedLevel}</span>
-              <ArrowRight className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" />
+              <ArrowRight className="h-4 w-4 text-(--primary-text) dark:text-brand-300" />
             </button>
           </div>
         )}

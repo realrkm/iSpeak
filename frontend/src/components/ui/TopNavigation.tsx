@@ -113,11 +113,11 @@ export function TopNavigation({
             onClick={onResetToDashboard}
             className="flex items-center gap-2 text-left focus:outline-none sm:gap-3"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F46E5] via-[#6D28D9] to-[#7C3AED] text-white shadow-md shadow-indigo-600/25 sm:h-11 sm:w-11">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-(--primary) text-white shadow-[var(--shadow-btn)] sm:h-10 sm:w-10">
               <Mic className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div>
-              <div className="text-studio-primary text-base font-extrabold tracking-tight leading-none sm:text-xl">
+              <div className="text-studio-primary text-base font-bold tracking-tight leading-none sm:text-xl">
                 iSpeak
               </div>
               <div className="text-studio-muted mt-1 hidden text-[11px] font-medium tracking-tight sm:block">
@@ -147,7 +147,7 @@ export function TopNavigation({
                   <Flame className="h-4 w-4 fill-orange-500" />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-studio-primary text-xs font-extrabold">
+                  <div className="text-studio-primary text-xs font-semibold">
                     {streak} {streak === 1 ? "day" : "days"}
                   </div>
                   <div className="text-studio-muted text-[11px] font-medium">Streak</div>
@@ -162,7 +162,7 @@ export function TopNavigation({
                   <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-studio-primary text-xs font-extrabold">{totalXp}</div>
+                  <div className="text-studio-primary text-xs font-semibold">{totalXp}</div>
                   <div className="text-studio-muted text-[11px] font-medium">XP</div>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export function TopNavigation({
 
           {/* Compact Streak Pill on Medium Screens */}
           {activeProfile && (
-            <div className="m3-subcard hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold text-orange-500 sm:flex xl:hidden">
+            <div className="m3-subcard hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-orange-500 sm:flex xl:hidden">
               <Flame className="h-3.5 w-3.5 fill-orange-500" />
               <span>{streak}d</span>
             </div>
@@ -190,7 +190,7 @@ export function TopNavigation({
             {darkMode ? (
               <Sun className="h-4 w-4 text-amber-400" />
             ) : (
-              <Moon className="h-4 w-4 text-indigo-600" />
+              <Moon className="h-4 w-4 text-brand-600" />
             )}
           </button>
 
@@ -207,7 +207,7 @@ export function TopNavigation({
 
             {settingsOpen && (
               <div className="m3-card absolute right-0 z-50 mt-2 w-64 space-y-2 rounded-2xl p-3 shadow-2xl">
-                <div className="text-studio-muted px-2 text-[11px] font-bold tracking-wider uppercase">
+                <div className="text-studio-muted px-2 text-[11px] font-semibold tracking-wider uppercase">
                   Studio Preferences
                 </div>
 
@@ -223,7 +223,7 @@ export function TopNavigation({
                     {darkMode ? (
                       <Sun className="h-4 w-4 text-amber-400" />
                     ) : (
-                      <Moon className="h-4 w-4 text-indigo-600" />
+                      <Moon className="h-4 w-4 text-brand-600" />
                     )}
                     <span>Appearance</span>
                   </span>

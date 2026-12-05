@@ -58,11 +58,11 @@ export function ResponsiveNavigation({
               {/* Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] text-white shadow">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-(--primary) text-white shadow">
                     <Mic className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-studio-primary text-base font-extrabold">iSpeak</div>
+                    <div className="text-studio-primary text-base font-bold">iSpeak</div>
                     <div className="text-studio-muted text-[11px]">Learn • Speak • Go Global</div>
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export function ResponsiveNavigation({
                       className={`flex min-h-[46px] w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left text-sm font-semibold transition ${
                         active
                           ? "m3-btn-primary text-white"
-                          : "text-studio-secondary hover:bg-indigo-500/[0.07]"
+                          : "text-studio-secondary hover:bg-brand-500/[0.07]"
                       }`}
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -100,7 +100,7 @@ export function ResponsiveNavigation({
                         <span className="min-w-0 flex-1 text-left leading-[1.15]">{item.label}</span>
                       </span>
                       {item.id === "review" && dueCardsCount > 0 && (
-                        <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs font-bold">
+                        <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-semibold">
                           {dueCardsCount}
                         </span>
                       )}
@@ -111,7 +111,7 @@ export function ResponsiveNavigation({
 
               {/* Language Quick Grid */}
               <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
-                <div className="text-studio-muted text-[11px] font-bold tracking-wider uppercase">
+                <div className="text-studio-muted text-[11px] font-semibold tracking-wider uppercase">
                   Languages
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -122,9 +122,9 @@ export function ResponsiveNavigation({
                         key={code}
                         type="button"
                         onClick={() => onSelectLanguage(code)}
-                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
+                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
                           selected
-                            ? "border-indigo-500/40 bg-indigo-600/12 text-indigo-700 dark:text-indigo-200"
+                            ? "border-brand-500/40 bg-brand-600/12 text-brand-700 dark:text-brand-200"
                             : "m3-subcard text-studio-primary border-transparent"
                         }`}
                       >
@@ -139,7 +139,7 @@ export function ResponsiveNavigation({
               {/* Dialect Variants */}
               {currentLangMeta && (
                 <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
-                  <div className="text-studio-muted text-[11px] font-bold tracking-wider uppercase">
+                  <div className="text-studio-muted text-[11px] font-semibold tracking-wider uppercase">
                     Dialect &amp; Script Variant
                   </div>
                   <div className="space-y-1.5">
@@ -150,7 +150,7 @@ export function ResponsiveNavigation({
                         onClick={() => onSelectVariant(v.code)}
                         className={`w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
                           dialectVariant === v.code
-                            ? "bg-indigo-600/12 text-indigo-700 dark:text-indigo-200"
+                            ? "bg-brand-600/12 text-brand-700 dark:text-brand-200"
                             : "m3-subcard text-studio-secondary"
                         }`}
                       >
@@ -164,7 +164,7 @@ export function ResponsiveNavigation({
                       onCloseDrawer();
                       onOpenPlacement();
                     }}
-                    className="m3-btn-tonal mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold"
+                    className="m3-btn-tonal mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold"
                   >
                     <Award className="h-4 w-4" /> Take CEFR Placement Check
                   </button>
@@ -185,7 +185,7 @@ export function ResponsiveNavigation({
               <button
                 type="button"
                 onClick={onToggleDarkMode}
-                className="m3-subcard text-studio-primary flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold"
+                className="m3-subcard text-studio-primary flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold"
               >
                 <span>Theme Mode</span>
                 <span className="inline-flex items-center gap-1.5">
@@ -195,7 +195,7 @@ export function ResponsiveNavigation({
                     </>
                   ) : (
                     <>
-                      <Moon className="h-3.5 w-3.5 text-indigo-600" /> Light
+                      <Moon className="h-3.5 w-3.5 text-brand-600" /> Light
                     </>
                   )}
                 </span>
@@ -219,22 +219,22 @@ export function ResponsiveNavigation({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition ${
+                className={`relative flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition ${
                   active
-                    ? "text-indigo-600 dark:text-indigo-300"
+                    ? "text-brand-600 dark:text-brand-300"
                     : "text-studio-muted hover:text-studio-primary"
                 }`}
               >
                 <span
                   className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
-                    active ? "bg-indigo-600/14 dark:bg-indigo-500/25" : ""
+                    active ? "bg-brand-600/14 dark:bg-brand-500/25" : ""
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="max-w-full truncate">{item.shortLabel}</span>
                 {item.id === "review" && dueCardsCount > 0 && (
-                  <span className="absolute top-1 right-2.5 h-2 w-2 rounded-full bg-indigo-600" />
+                  <span className="absolute top-1 right-2.5 h-2 w-2 rounded-full bg-brand-600" />
                 )}
               </button>
             );

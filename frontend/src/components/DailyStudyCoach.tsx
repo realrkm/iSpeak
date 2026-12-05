@@ -89,10 +89,10 @@ export function DailyStudyCoach({
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-300">
           Guided study
         </p>
-        <h1 className="text-studio-primary mt-1 text-3xl font-extrabold">Today&apos;s 15-Minute Plan</h1>
+        <h1 className="text-studio-primary mt-1 text-3xl font-bold">Today&apos;s 15-Minute Plan</h1>
         <p className="text-studio-muted mt-2 text-sm">
           A short sequence that balances recall, new material, pronunciation, and conversation.
         </p>
@@ -148,10 +148,10 @@ export function DailyStudyCoach({
         <section className="m3-card space-y-4 rounded-3xl p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-studio-primary text-xl font-extrabold">{drill.title}</h2>
+              <h2 className="text-studio-primary text-xl font-bold">{drill.title}</h2>
               <p className="text-studio-muted mt-1 text-sm">{drill.instructions}</p>
             </div>
-            <span className="shrink-0 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-200">
+            <span className="shrink-0 rounded-full bg-brand-500/10 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-200">
               {drill.engine}
             </span>
           </div>
@@ -160,8 +160,8 @@ export function DailyStudyCoach({
               <article key={`${item.target}-${index}`} className="m3-subcard rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-studio-primary text-lg font-extrabold">{item.target}</p>
-                    <p className="text-indigo-600 text-xs font-semibold dark:text-indigo-300">{item.phonetic}</p>
+                    <p className="text-studio-primary text-lg font-bold">{item.target}</p>
+                    <p className="text-brand-600 text-xs font-semibold dark:text-brand-300">{item.phonetic}</p>
                     <p className="text-studio-secondary mt-2 text-sm">{item.english}</p>
                   </div>
                   <button
@@ -183,10 +183,10 @@ export function DailyStudyCoach({
       <section className="m3-card space-y-4 rounded-3xl p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-studio-primary text-xl font-extrabold">Fix My Mistakes</h2>
+            <h2 className="text-studio-primary text-xl font-bold">Fix My Mistakes</h2>
             <p className="text-studio-muted mt-1 text-sm">Missed quiz items and pronunciation weak points.</p>
           </div>
-          <span className="rounded-full bg-rose-500/10 px-3 py-1 text-sm font-extrabold text-rose-700 dark:text-rose-200">
+          <span className="rounded-full bg-rose-500/10 px-3 py-1 text-sm font-semibold text-rose-700 dark:text-rose-200">
             {mistakes.length}
           </span>
         </div>
@@ -200,15 +200,15 @@ export function DailyStudyCoach({
               <article key={mistake.id} className="m3-subcard flex flex-wrap items-start justify-between gap-4 rounded-2xl p-4">
                 <div className="min-w-0">
                   <p className="text-studio-primary font-bold">{mistake.prompt}</p>
-                  <p className="mt-1 text-lg font-extrabold">{mistake.target}</p>
-                  <p className="text-indigo-600 text-xs dark:text-indigo-300">{mistake.phonetic}</p>
+                  <p className="mt-1 text-lg font-bold">{mistake.target}</p>
+                  <p className="text-brand-600 text-xs dark:text-brand-300">{mistake.phonetic}</p>
                   <p className="text-studio-secondary mt-1 text-sm">{mistake.english}</p>
                   {mistake.notes && <p className="text-studio-muted mt-2 text-xs">{mistake.notes}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => void resolveMistake(mistake.id)}
-                  className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold"
+                  className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold"
                 >
                   <Check className="h-4 w-4" /> Mark fixed
                 </button>
@@ -241,10 +241,10 @@ function PlanStep({
   return (
     <div className="m3-subcard flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-sm font-extrabold text-indigo-700 dark:text-indigo-200">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500/10 text-sm font-semibold text-brand-700 dark:text-brand-200">
           {number}
         </span>
-        <span className="text-indigo-600 dark:text-indigo-300">{icon}</span>
+        <span className="text-brand-600 dark:text-brand-300">{icon}</span>
         <span>
           <span className="text-studio-primary block font-bold">{title}</span>
           <span className="text-studio-muted text-xs">{detail}</span>
@@ -254,7 +254,7 @@ function PlanStep({
         type="button"
         disabled={disabled}
         onClick={onAction}
-        className="m3-btn-tonal rounded-full px-4 py-2 text-xs font-extrabold disabled:cursor-not-allowed disabled:opacity-50"
+        className="m3-btn-tonal rounded-full px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
       >
         {actionLabel}
       </button>

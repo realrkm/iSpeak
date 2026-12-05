@@ -65,11 +65,11 @@ export function OfflineModelsView({
       <section className="m3-card relative overflow-hidden rounded-3xl p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
               100% Local &amp; Private · Zero Cloud Telemetry
             </div>
-            <h2 className="text-studio-primary text-2xl font-extrabold tracking-tight">
+            <h2 className="text-studio-primary text-2xl font-bold tracking-tight">
               Offline AI Engine &amp; Model Manager
             </h2>
             <p className="text-studio-secondary max-w-2xl text-sm">
@@ -78,7 +78,7 @@ export function OfflineModelsView({
             {models?.models_dir && (
               <div className="text-studio-muted pt-1 text-xs font-medium">
                 Local weights directory:{" "}
-                <code className="rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono font-bold text-[#4338CA] dark:text-indigo-300">
+                <code className="rounded-md bg-brand-500/10 px-2 py-0.5 font-mono font-bold text-(--primary-text) dark:text-brand-300">
                   {models.models_dir}
                 </code>
               </div>
@@ -88,16 +88,16 @@ export function OfflineModelsView({
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={`${API_BASE}/api/cert/ca`}
-              className="m3-btn-tonal inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+              className="m3-btn-tonal inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
             >
               Trust Local HTTPS Root CA
             </a>
             <button
               type="button"
               onClick={onRefresh}
-              className="m3-subcard text-studio-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold hover:border-indigo-400"
+              className="m3-subcard text-studio-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold hover:border-brand-400"
             >
-              <RefreshCw className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" />
+              <RefreshCw className="h-4 w-4 text-(--primary-text) dark:text-brand-300" />
               Refresh Status
             </button>
           </div>
@@ -106,7 +106,7 @@ export function OfflineModelsView({
         {/* Live Server Status Strip */}
         <div className="m3-subcard mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 font-extrabold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
               <Server className="h-4 w-4" />
               FastAPI HTTPS Engine: Online
             </span>
@@ -127,7 +127,7 @@ export function OfflineModelsView({
             </span>
           </div>
           {models?.active_engine_mode && (
-            <span className="rounded-full bg-indigo-600/12 px-3 py-1 font-extrabold text-[#4338CA] uppercase dark:bg-indigo-500/20 dark:text-indigo-300">
+            <span className="rounded-full bg-brand-600/12 px-3 py-1 font-bold text-(--primary-text) uppercase dark:bg-brand-500/20 dark:text-brand-300">
               Mode: {models.active_engine_mode}
             </span>
           )}
@@ -157,22 +157,22 @@ export function OfflineModelsView({
           value={`~${installedRamMb || 650} MB`}
           sublabel="< 3.5 GB Budget"
           icon={<MemoryStick className="h-6 w-6" />}
-          iconBgClass="bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300"
+          iconBgClass="bg-brand-500/12 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
           progressPct={Math.min(100, Math.round(((installedRamMb || 650) / 3500) * 100))}
-          progressBarClass="bg-gradient-to-r from-[#7C3AED] to-[#4338CA]"
+          progressBarClass="bg-(--primary)"
         />
       </div>
 
       <section className="m3-card space-y-4 rounded-3xl p-5">
         <div>
-          <h2 className="text-studio-primary text-xl font-extrabold">Offline Speech Readiness</h2>
+          <h2 className="text-studio-primary text-xl font-bold">Offline Speech Readiness</h2>
           <p className="text-studio-muted mt-1 text-sm">Voice playback and transcription status on this device.</p>
         </div>
         {speechError ? (
           <p role="alert" className="rounded-2xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-200">{speechError}</p>
         ) : speechStatus ? (
           <>
-            <p className={`text-sm font-bold ${speechStatus.asr.ready ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
+            <p className={`text-sm font-semibold ${speechStatus.asr.ready ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
               Local Whisper.cpp ASR: {speechStatus.asr.ready ? "ready" : "runtime or model missing"}
             </p>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,7 +186,7 @@ export function OfflineModelsView({
               ].map((voice) => (
                 <div key={voice.label} className="m3-subcard flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs">
                   <span className="text-studio-primary font-semibold">{voice.label}</span>
-                  <span className={`font-extrabold ${voice.ready ? "text-emerald-600 dark:text-emerald-300" : "text-amber-600 dark:text-amber-300"}`}>
+                  <span className={`font-bold ${voice.ready ? "text-emerald-600 dark:text-emerald-300" : "text-amber-600 dark:text-amber-300"}`}>
                     {voice.ready ? "Neural ready" : "Voice not provisioned"}
                   </span>
                 </div>

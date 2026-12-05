@@ -41,13 +41,13 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                 model.status === "ready"
                   ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
-                  : "bg-indigo-600/12 text-[#4338CA] dark:bg-indigo-500/20 dark:text-indigo-300"
+                  : "bg-brand-600/12 text-(--primary-text) dark:bg-brand-500/20 dark:text-brand-300"
               }`}
             >
               <Cpu className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-studio-primary truncate text-base font-extrabold">
+              <h3 className="text-studio-primary truncate text-base font-bold">
                 {model.name}
               </h3>
               <div className="text-studio-muted truncate font-mono text-[11px]">
@@ -56,7 +56,7 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
             </div>
           </div>
 
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusPill.cls}`}>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusPill.cls}`}>
             {statusPill.label}
           </span>
         </div>
@@ -67,15 +67,15 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
         </p>
 
         {/* Storage & RAM Chips */}
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1">
-            <HardDrive className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+            <HardDrive className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
             Storage: ~{model.size_mb} MB
           </span>
           <span className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1">
             RAM: ~{model.ram_mb} MB
           </span>
-          <span className="rounded-xl bg-indigo-500/[0.08] px-2.5 py-1 text-[#4338CA] dark:bg-indigo-500/18 dark:text-indigo-300">
+          <span className="rounded-xl bg-brand-500/[0.08] px-2.5 py-1 text-(--primary-text) dark:bg-brand-500/18 dark:text-brand-300">
             {model.required_for}
           </span>
         </div>
@@ -83,17 +83,17 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
         {/* Download Progress Bar */}
         {model.status === "downloading" && (
           <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-[#4338CA] dark:text-indigo-300">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="text-(--primary-text) dark:text-brand-300">
                 Downloading weights...
               </span>
               <span className="text-studio-secondary">
                 {Math.round(model.downloaded_mb)} / {model.size_mb} MB ({model.progress_pct}%)
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-500/15">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-brand-500/15">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+                className="h-full rounded-full bg-(--primary) transition-all duration-300"
                 style={{ width: `${model.progress_pct}%` }}
               />
             </div>
@@ -111,7 +111,7 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
       {/* Action Button */}
       <div className="border-t border-[var(--border-subtle)] pt-3.5">
         {model.status === "ready" ? (
-          <div className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-emerald-500/12 px-4 py-2 text-xs font-extrabold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+          <div className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-emerald-500/12 px-4 py-2 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
             <CheckCircle2 className="h-4 w-4" />
             Offline Weight Verified ({model.actual_mb || model.size_mb} MB)
           </div>
@@ -119,16 +119,16 @@ export function ModelManagementCard({ model, onDownload }: ModelManagementCardPr
           <button
             type="button"
             disabled
-            className="m3-subcard text-studio-secondary flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold opacity-80"
+            className="m3-subcard text-studio-secondary flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold opacity-80"
           >
-            <Loader2 className="h-4 w-4 animate-spin text-[#4338CA]" />
+            <Loader2 className="h-4 w-4 animate-spin text-(--primary-text)" />
             Installing Locally ({model.progress_pct}%)...
           </button>
         ) : (
           <button
             type="button"
             onClick={() => onDownload(model.id)}
-            className="m3-btn-primary flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold text-white"
+            className="m3-btn-primary flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white"
           >
             <Download className="h-4 w-4" />
             Download &amp; Provision Locally

@@ -42,6 +42,15 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines.slice(0, 4);
 }
 
+/** next/font renames families (e.g. "__Manrope_a1b2c3"), so canvas must read them from the CSS variables. */
+function canvasFamilies() {
+  const css = getComputedStyle(document.documentElement);
+  const display = css.getPropertyValue("--font-manrope").trim() || "Manrope";
+  const text = css.getPropertyValue("--font-inter").trim() || "Inter";
+  const cjk = '"Noto Sans JP", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+  return { display: `${display}, ${text}, ${cjk}`, text: `${text}, ${cjk}` };
+}
+
 function createCardFaceTexture(opts: {
   badge: string;
   headline: string;
@@ -54,14 +63,15 @@ function createCardFaceTexture(opts: {
   canvas.width = 1024;
   canvas.height = 600;
   const ctx = canvas.getContext("2d")!;
+  const fam = canvasFamilies();
 
-  // Rich Indigo-Slate Studio Card Face
+  // Deep petrol studio card face
   const grad = ctx.createLinearGradient(0, 0, 1024, 600);
   if (opts.isBack) {
     grad.addColorStop(0, "#0F2928");
     grad.addColorStop(1, "#0B192C");
   } else {
-    grad.addColorStop(0, "#1E1B4B");
+    grad.addColorStop(0, "#07202A");
     grad.addColorStop(1, "#0F172A");
   }
   ctx.fillStyle = grad;
@@ -82,20 +92,20 @@ function createCardFaceTexture(opts: {
   ctx.fillRect(0, 0, 1024, 600);
 
   // Crisp inner frame
-  ctx.strokeStyle = opts.isBack ? "rgba(52, 211, 153, 0.55)" : "rgba(165, 180, 252, 0.5)";
+  ctx.strokeStyle = opts.isBack ? "rgba(52, 211, 153, 0.55)" : "rgba(94, 234, 212, 0.5)";
   ctx.lineWidth = 5;
   ctx.strokeRect(22, 22, 980, 556);
 
   // Top badge
-  ctx.fillStyle = opts.isBack ? "#6EE7B7" : "#C7D2FE";
-  ctx.font = '700 23px "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif';
+  ctx.fillStyle = opts.isBack ? "#6EE7B7" : "#99F6E4";
+  ctx.font = `700 23px ${fam.display}`;
   ctx.textAlign = "left";
   ctx.fillText(opts.badge.toUpperCase(), 56, 74);
 
   // Center headline (supports Spanish, Japanese, Chinese, Kiswahili, French)
   ctx.fillStyle = opts.isBack ? "#ECFDF5" : "#FFFFFF";
   const baseFontSize = opts.headline.length > 36 ? 38 : opts.headline.length > 22 ? 46 : 56;
-  ctx.font = `800 ${baseFontSize}px "Plus Jakarta Sans", "Inter", "Segoe UI", "Noto Sans JP", "Microsoft YaHei", sans-serif`;
+  ctx.font = `700 ${baseFontSize}px ${fam.display}`;
   ctx.textAlign = "center";
   const lines = wrapLines(ctx, opts.headline, 890);
   const lineH = baseFontSize * 1.32;
@@ -106,9 +116,9 @@ function createCardFaceTexture(opts: {
 
   // Phonetic / subtitle
   if (opts.subline) {
-    ctx.fillStyle = opts.isBack ? "#A7F3D0" : "#A5B4FC";
+    ctx.fillStyle = opts.isBack ? "#A7F3D0" : "#5EEAD4";
     ctx.font =
-      '600 26px "Plus Jakarta Sans", "Inter", "Segoe UI", "Noto Sans JP", "Microsoft YaHei", sans-serif';
+      `500 26px ${fam.text}`;
     const subLines = wrapLines(ctx, opts.subline, 880).slice(0, 2);
     subLines.forEach((sl, i) => {
       ctx.fillText(sl, 512, startY + lines.length * lineH + 28 + i * 36);
@@ -117,7 +127,7 @@ function createCardFaceTexture(opts: {
 
   // Footer prompt
   ctx.fillStyle = "#CBD5E1";
-  ctx.font = '600 21px "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif';
+  ctx.font = `500 21px ${fam.text}`;
   ctx.textAlign = "center";
   ctx.fillText(opts.footer, 512, 545);
 
@@ -130,7 +140,7 @@ function createCardFaceTexture(opts: {
 
 export function FlashcardDeck3D({
   items,
-  accentHex = "#4338CA",
+  accentHex = "#0B7285",
   showPhonetics,
   onPlayAudio,
   onSelectToken,
@@ -191,7 +201,7 @@ export function FlashcardDeck3D({
     keyLight.position.set(3, 4, 6);
     scene.add(keyLight);
 
-    const accentLight = new THREE.PointLight(new THREE.Color("#7C3AED"), 3.2, 18);
+    const accentLight = new THREE.PointLight(new THREE.Color("#38B9CF"), 3.2, 18);
     accentLight.position.set(-3.5, 2.2, 4.5);
     scene.add(accentLight);
 
@@ -222,7 +232,7 @@ export function FlashcardDeck3D({
     const pGeom = new THREE.BufferGeometry();
     pGeom.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
     const pMat = new THREE.PointsMaterial({
-      color: new THREE.Color("#A5B4FC"),
+      color: new THREE.Color("#5EEAD4"),
       size: 0.06,
       transparent: true,
       opacity: 0.55,
@@ -344,12 +354,12 @@ export function FlashcardDeck3D({
       {/* Header Progress & Reverse Toggle */}
       <div className="m3-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-studio-primary font-extrabold">
+          <span className="text-studio-primary font-bold">
             3D Card {idx + 1} of {items.length}
           </span>
-          <div className="h-2 w-28 overflow-hidden rounded-full bg-indigo-500/15">
+          <div className="h-2 w-28 overflow-hidden rounded-full bg-brand-500/15">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#4338CA] to-[#7C3AED] transition-all duration-300"
+              className="h-full rounded-full bg-(--primary) transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -364,9 +374,9 @@ export function FlashcardDeck3D({
             setReverseMode((r) => !r);
             setFlipped(false);
           }}
-          className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold hover:border-indigo-400"
+          className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold hover:border-brand-400"
         >
-          <ArrowLeftRight className="h-3.5 w-3.5 text-[#4338CA] dark:text-indigo-300" />
+          <ArrowLeftRight className="h-3.5 w-3.5 text-(--primary-text) dark:text-brand-300" />
           {reverseMode ? "English → Target" : "Target → English"}
         </button>
       </div>
@@ -392,10 +402,10 @@ export function FlashcardDeck3D({
         onMouseLeave={() => {
           hoverRef.current = { x: 0, y: 0 };
         }}
-        className="relative mx-auto w-full max-w-3xl cursor-pointer overflow-hidden rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-[#1E1B4B] via-[#0F172A] to-[#2E1065] shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/35"
+        className="relative mx-auto w-full max-w-3xl cursor-pointer overflow-hidden rounded-3xl border border-brand-500/25 bg-gradient-to-br from-[#07202A] via-[#0A2530] to-[#0B3B4A] shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/35"
       >
         <div ref={mountRef} className="h-[310px] w-full sm:h-[320px]" />
-        <div className="pointer-events-none absolute top-3 right-4 rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-bold tracking-wider text-indigo-100 uppercase backdrop-blur-xs">
+        <div className="pointer-events-none absolute top-3 right-4 rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-brand-100 uppercase backdrop-blur-xs">
           3D Interactive · Tap to Flip
         </div>
       </div>
@@ -406,21 +416,21 @@ export function FlashcardDeck3D({
           <button
             type="button"
             onClick={() => onPlayAudio(item.target, 1.0)}
-            className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
+            className="m3-subcard text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-brand-400"
           >
-            <Volume2 className="h-4 w-4 text-[#4338CA] dark:text-indigo-300" /> Listen 1.0x
+            <Volume2 className="h-4 w-4 text-(--primary-text) dark:text-brand-300" /> Listen 1.0x
           </button>
           <button
             type="button"
             onClick={() => onPlayAudio(item.target, 0.7)}
-            className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-amber-600 hover:border-amber-400 dark:text-amber-300"
+            className="m3-subcard inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-amber-600 hover:border-amber-400 dark:text-amber-300"
           >
             <Gauge className="h-4 w-4" /> 0.7x Slow
           </button>
           <button
             type="button"
             onClick={() => setFlipped((f) => !f)}
-            className="m3-subcard text-studio-secondary hover:text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
+            className="m3-subcard text-studio-secondary hover:text-studio-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
           >
             <RotateCw className="h-3.5 w-3.5" /> Flip Card
           </button>
@@ -430,14 +440,14 @@ export function FlashcardDeck3D({
           <button
             type="button"
             onClick={() => markCard(false)}
-            className="rounded-xl border border-amber-500/35 bg-amber-500/12 px-3.5 py-2 text-xs font-bold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+            className="rounded-xl border border-amber-500/35 bg-amber-500/12 px-3.5 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
           >
             Practice Again
           </button>
           <button
             type="button"
             onClick={() => markCard(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500"
           >
             <CheckCircle2 className="h-4 w-4" /> Mastered!
           </button>
@@ -447,7 +457,7 @@ export function FlashcardDeck3D({
       {/* Clickable Word-by-Word Gloss Chips */}
       {item.tokens && item.tokens.length > 0 && (
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
-          <span className="text-studio-muted text-[11px] font-bold tracking-wider uppercase">
+          <span className="text-studio-muted text-[11px] font-semibold tracking-wider uppercase">
             Word Breakdown:
           </span>
           {item.tokens.map((tok, ti) => (
@@ -458,9 +468,9 @@ export function FlashcardDeck3D({
                 onSelectToken?.(tok);
                 onPlayAudio(tok.text, 0.85);
               }}
-              className="m3-card text-studio-primary rounded-xl px-3 py-1.5 text-xs font-medium transition hover:border-[#4338CA]"
+              className="m3-card text-studio-primary rounded-xl px-3 py-1.5 text-xs font-medium transition hover:border-(--primary)"
             >
-              <span className="font-extrabold">{tok.text}</span>
+              <span className="font-bold">{tok.text}</span>
               <span className="text-studio-muted ml-1.5">· {tok.meaning}</span>
             </button>
           ))}
@@ -472,7 +482,7 @@ export function FlashcardDeck3D({
         <button
           type="button"
           onClick={() => goTo(idx - 1)}
-          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
+          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-brand-400"
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </button>
@@ -482,7 +492,7 @@ export function FlashcardDeck3D({
             <button
               type="button"
               onClick={onStartGames}
-              className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+              className="m3-btn-tonal inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
             >
               <Gamepad2 className="h-4 w-4" /> Play Games
             </button>
@@ -491,7 +501,7 @@ export function FlashcardDeck3D({
             <button
               type="button"
               onClick={onStartQuiz}
-              className="m3-btn-primary rounded-xl px-4 py-2 text-xs font-bold text-white"
+              className="m3-btn-primary rounded-xl px-4 py-2 text-xs font-semibold text-white"
             >
               Take Lesson Quiz →
             </button>
@@ -501,7 +511,7 @@ export function FlashcardDeck3D({
         <button
           type="button"
           onClick={() => goTo(idx + 1)}
-          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold hover:border-indigo-400"
+          className="m3-card text-studio-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold hover:border-brand-400"
         >
           Next <ChevronRight className="h-4 w-4" />
         </button>
